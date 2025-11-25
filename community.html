@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌐 Business Community</title>
+  <style>
+    /* 🔥 Futuristic Background */
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #050505, #000);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 50px;
+      background: linear-gradient(90deg, #00f2fe33, #4facfe33);
+      border-bottom: 2px solid #0ff;
+      box-shadow: 0 0 20px #00f2feaa;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-size: 28px;
+      text-shadow: 0 0 15px #0ff, 0 0 25px #0ff;
+    }
+
+    .btn-nav {
+      padding: 8px 18px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #0ff, #00f2fe);
+      color: #000;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      margin-left: 10px;
+      transition: 0.3s;
+    }
+    .btn-nav:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #0ff;
+    }
+
+    /* Feed Section */
+    .feed {
+      max-width: 1000px;
+      margin: 30px auto;
+      display: grid;
+      gap: 25px;
+    }
+
+    .post {
+      border: 2px solid transparent;
+      border-radius: 15px;
+      padding: 20px;
+      background: rgba(0,255,255,0.05);
+      position: relative;
+      transition: 0.4s;
+      animation: glow 4s infinite linear;
+    }
+    .post:hover {
+      transform: scale(1.03);
+    }
+    .post h3 {
+      margin: 0;
+      color: #0ff;
+    }
+    .post p.role {
+      font-size: 14px;
+      color: #aaa;
+    }
+
+    @keyframes glow {
+      0% { border-image: linear-gradient(90deg, #0ff, #00f2fe) 1; }
+      50% { border-image: linear-gradient(90deg, #ff00f2, #00f2fe) 1; }
+      100% { border-image: linear-gradient(90deg, #0ff, #00f2fe) 1; }
+    }
+
+    /* Matchmaking */
+    .matchmaking {
+      margin: 40px auto;
+      max-width: 900px;
+      padding: 20px;
+      border: 2px solid #ff0;
+      border-radius: 15px;
+      background: rgba(255,255,0,0.05);
+      box-shadow: 0 0 25px #ff0a;
+    }
+    .matchmaking h2 {
+      color: #ff0;
+    }
+    .suggestion {
+      padding: 15px;
+      border-bottom: 1px solid #444;
+    }
+    .suggestion strong {
+      color: #ff0;
+    }
+
+    /* Poll Section */
+    .poll {
+      margin: 40px auto;
+      max-width: 600px;
+      padding: 20px;
+      border: 2px solid #0f0;
+      border-radius: 15px;
+      background: rgba(0,255,0,0.05);
+      box-shadow: 0 0 20px #0f0a;
+    }
+    .poll button {
+      margin: 6px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #43e97b, #38f9d7);
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .poll button:hover {
+      transform: scale(1.1);
+    }
+    .result-bar {
+      height: 15px;
+      background: #333;
+      border-radius: 8px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .result-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #43e97b, #38f9d7);
+      width: 0;
+      transition: width 0.4s;
+    }
+
+    /* Discussion Rooms */
+    .rooms {
+      max-width: 1000px;
+      margin: 50px auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .room {
+      padding: 20px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #ff512f, #dd2476);
+      box-shadow: 0 0 20px #ff0080aa;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .room:hover {
+      transform: translateY(-5px);
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🌐 Business Community</h1>
+    <div>
+      <button class="btn-nav">⬅ Back</button>
+      <button class="btn-nav">Next ➡</button>
+    </div>
+  </header>
+
+  <!-- Live Feed -->
+  <div class="feed" id="feed"></div>
+
+  <!-- Matchmaking -->
+  <div class="matchmaking">
+    <h2>🤝 Suggested Connections</h2>
+    <div id="matches"></div>
+  </div>
+
+  <!-- Poll -->
+  <div class="poll">
+    <h2>📊 Poll: Biggest Business Challenge?</h2>
+    <button onclick="vote('funding')">Funding</button>
+    <button onclick="vote('market')">Market Reach</button>
+    <button onclick="vote('tech')">Technology</button>
+    <div class="result-bar">
+      <div class="result-fill" id="pollBar"></div>
+    </div>
+    <p id="pollResult">Votes: 0</p>
+  </div>
+
+  <!-- Rooms -->
+  <div class="rooms">
+    <div class="room">🌱 Organic Farming Room</div>
+    <div class="room">🚜 AgriTech Innovators</div>
+    <div class="room">📦 Export & Trade</div>
+    <div class="room">💰 Finance & Subsidy Talk</div>
+  </div>
+
+  <script>
+    // Dynamic Feed
+    const posts = [
+      { user: "Amit Singh", role: "AgriTech Founder", content: "Launching a smart irrigation system with AI sensors 💧" },
+      { user: "Priya Nair", role: "Organic Farmer", content: "Looking for partners to expand into exports 🌍" },
+      { user: "Karthik", role: "Agri Investor", content: "Funding available for innovative agri projects 💰" },
+      { user: "Meena", role: "Rice Exporter", content: "Tips for sustainable paddy exports 🚢" }
+    ];
+    let feed = document.getElementById("feed");
+    posts.forEach(p => {
+      let el = document.createElement("div");
+      el.className = "post";
+      el.innerHTML = `<h3>${p.user}</h3><p class="role">${p.role}</p><p>${p.content}</p>`;
+      feed.appendChild(el);
+    });
+
+    // Matchmaking
+    const matches = [
+      "Vikram (Agri IoT Specialist)",
+      "Sneha (Export Consultant)",
+      "Raj (Drone Farming Expert)",
+      "Anita (Cold Storage Entrepreneur)"
+    ];
+    let matchDiv = document.getElementById("matches");
+    matches.forEach(m => {
+      let el = document.createElement("div");
+      el.className = "suggestion";
+      el.innerHTML = `<strong>${m}</strong> – Suggested for you 🔗`;
+      matchDiv.appendChild(el);
+    });
+
+    // Poll
+    let votes = { funding:0, market:0, tech:0 };
+    let totalVotes = 0;
+    function vote(option){
+      votes[option]++;
+      totalVotes++;
+      let percent = (votes[option]/totalVotes)*100;
+      document.getElementById("pollBar").style.width = percent + "%";
+      document.getElementById("pollResult").innerText = `Votes: ${totalVotes}`;
+    }
+  </script>
+</body>
+</html>

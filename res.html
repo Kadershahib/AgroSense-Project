@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>🔬 Research Papers Hub — AgroSense</title>
+
+<!-- Chart.js for publication chart -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  :root{
+    --bg1: #071017;
+    --bg2: #052b1f;
+    --glass: rgba(255,255,255,0.05);
+    --accent1: #00ffc2;
+    --accent2: #4affc4;
+    --accent3: #5ee7ff;
+    --muted: rgba(255,255,255,0.7);
+    --card: rgba(255,255,255,0.04);
+    --radius: 14px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0; font-family: "Poppins", system-ui, Arial; background: radial-gradient(1200px 600px at 10% 10%, rgba(5,43,31,0.6), transparent), linear-gradient(180deg,var(--bg1),var(--bg2)); color:#eafaf1}
+  .wrap{max-width:1200px;margin:28px auto;padding:22px;border-radius:20px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow: 0 10px 40px rgba(0,0,0,0.6);}
+
+  header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .title {display:flex;gap:14px;align-items:center}
+  .logo {width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent3));display:flex;align-items:center;justify-content:center;font-weight:700;color:#012; box-shadow:0 6px 20px rgba(0,255,200,0.08)}
+  h1{font-size:1.45rem;margin:0;letter-spacing:0.6px}
+  p.lead{margin:0;color:var(--muted);font-size:0.95rem}
+
+  /* controls */
+  .controls{display:flex;gap:12px;align-items:center;margin:18px 0;flex-wrap:wrap}
+  .search {
+    flex:1 1 380px; display:flex; align-items:center;
+    background:var(--glass); border-radius:999px; padding:10px 12px; gap:10px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+  .search input{flex:1;border:none;background:transparent;color:inherit;padding:8px 6px;font-size:1rem;outline:none}
+  .filterbar {display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  select, input[type="number"] {
+    background:var(--card); border:1px solid rgba(255,255,255,0.04); color:inherit;padding:8px 10px;border-radius:10px; outline:none;
+  }
+  .control-btn {
+    padding:10px 14px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--accent2),var(--accent3));color:#012;font-weight:600;cursor:pointer;box-shadow:0 8px 26px rgba(0,200,170,0.08);
+  }
+  .muted-btn { background:transparent;border:1px solid rgba(255,255,255,0.06); color:var(--muted); }
+
+  /* layout */
+  .grid{display:grid;grid-template-columns: 1fr 360px; gap:18px}
+  @media (max-width:980px){ .grid{grid-template-columns:1fr} .right-col{order:2} }
+
+  /* paper list */
+  .papers {display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .paper {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.03);
+    transition: transform .22s, box-shadow .22s; cursor:pointer; display:flex;flex-direction:column; gap:8px;
+  }
+  .paper:hover{ transform:translateY(-8px); box-shadow: 0 12px 40px rgba(0,0,0,0.6); border-color: rgba(0,255,200,0.08) }
+  .paper .meta {display:flex;align-items:center;gap:10px}
+  .paper .icon {width:44px;height:44;border-radius:8px;background:linear-gradient(135deg,var(--accent1),var(--accent3));display:flex;align-items:center;justify-content:center;color:#013;font-weight:700;box-shadow:0 4px 18px rgba(0,255,200,0.06)}
+  .paper h3{margin:0;font-size:1.02rem;line-height:1.15}
+  .paper p.desc{margin:0;color:rgba(255,255,255,0.8);font-size:0.9rem;min-height:40px}
+  .paper .tags {display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+  .tag { background: rgba(255,255,255,0.03); padding:6px 8px;border-radius:999px;font-size:0.82rem; color: #c9fff0 }
+
+  /* right column */
+  .right {position:relative;padding:14px;border-radius:12px;background:linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03)}
+  .panel {margin-bottom:14px}
+  .panel h4{margin:0 0 10px 0}
+  #chartContainer{height:200px}
+
+  /* modal */
+  .modalWrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(0deg, rgba(0,0,0,0.55), rgba(0,0,0,0.7));z-index:9999;padding:20px}
+  .modal {width:100%;max-width:920px;background:linear-gradient(180deg,#03181a, #072326);padding:18px;border-radius:12px;color:#e9fff6;box-shadow:0 30px 80px rgba(0,0,0,0.7)}
+  .modal .top {display:flex;gap:14px;align-items:flex-start}
+  .modal .meta {flex:1}
+  .modal h2{margin:0 0 8px}
+  .modal p{margin:6px 0;color:rgba(255,255,255,0.88)}
+  .modal .actions{display:flex;gap:8px;margin-top:12px}
+  .modal .pdfView{margin-top:12px;border-radius:10px;height:420px;background:#000;display:flex;align-items:center;justify-content:center;color:#777;font-size:0.95rem}
+
+  /* upload area */
+  .uploadArea{border:2px dashed rgba(255,255,255,0.04);padding:12px;border-radius:12px;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,0.01), transparent)}
+  input[type="file"]{display:none}
+
+  /* small helpers */
+  .small{font-size:0.9rem;color:var(--muted)}
+  .bookmark {margin-left:auto;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,0.02);font-weight:700;color:var(--muted);cursor:pointer}
+  .bookmarked {background:linear-gradient(90deg,var(--accent2),var(--accent3));color:#012}
+  footer{margin-top:18px;text-align:center;color:rgba(255,255,255,0.6);font-size:0.9rem}
+</style>
+</head>
+<body>
+
+<div class="wrap" role="main" aria-labelledby="hubTitle">
+  <header>
+    <div class="title">
+      <div class="logo">R</div>
+      <div>
+        <h1 id="hubTitle">🔬 Research Papers Hub</h1>
+        <p class="lead">Explore, upload, organize and get AI-style recommendations for agri & farming research.</p>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="control-btn" id="viewBookmarksBtn" title="View Bookmarks">★ Bookmarks</button>
+      <button class="control-btn muted-btn" id="resetBtn" title="Reset demo">Reset</button>
+    </div>
+  </header>
+
+  <!-- controls -->
+  <div class="controls" aria-hidden="false">
+    <div class="search" role="search" aria-label="Search papers">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="rgba(0,0,0,0.6)" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="searchInput" placeholder="Search title, abstract, author or tags..." />
+      <button class="control-btn muted-btn" id="clearSearch">Clear</button>
+    </div>
+
+    <div class="filterbar">
+      <select id="yearFilter" title="Filter by year"><option value="all">All years</option></select>
+      <select id="tagFilter" title="Filter by tag"><option value="all">All tags</option></select>
+      <select id="sortBy"><option value="relevance">Sort: Relevance</option><option value="date">Date</option><option value="citations">Citations</option></select>
+      <input type="number" id="minCitations" placeholder="min citations" min="0" style="width:120px" />
+
+      <label class="uploadArea" title="Upload PDF + metadata">
+        <input type="file" id="pdfUpload" accept="application/pdf" />
+        ➕ Upload paper (PDF) & metadata
+      </label>
+    </div>
+  </div>
+
+  <div class="grid" role="region">
+    <!-- left: results -->
+    <div>
+      <section class="papers" id="papersList" aria-live="polite"></section>
+    </div>
+
+    <!-- right: panels -->
+    <div class="right right-col">
+      <div class="panel">
+        <h4>🔎 Quick Actions</h4>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="control-btn" id="addSamplePaper">Generate Sample Paper</button>
+          <button class="control-btn muted-btn" id="recommendBtn">Show Recommendations</button>
+          <button class="control-btn muted-btn" id="exportBib">Export Bookmarks (BibTeX)</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4>📊 Publications / Year</h4>
+        <div id="chartContainer"><canvas id="pubChart"></canvas></div>
+        <div class="small" style="margin-top:8px">Dynamic — updates as you add papers.</div>
+      </div>
+
+      <div class="panel">
+        <h4>🏷️ Tag Cloud</h4>
+        <div id="tagCloud" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+
+      <div class="panel">
+        <h4>📥 Upload / Metadata</h4>
+        <div class="small">When you upload a PDF it will be stored locally (in memory) for preview & download.</div>
+        <div style="display:grid;gap:8px;margin-top:8px">
+          <input id="metaTitle" placeholder="Title (or leave -> from PDF simulated)">
+          <input id="metaAuthors" placeholder="Authors (comma separated)">
+          <input id="metaYear" placeholder="Year" type="number" min="1900" max="2099">
+          <input id="metaTags" placeholder="Tags (comma separated)">
+          <button class="control-btn" id="saveUpload">➕ Save Upload</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Tip: click any card to open full metadata, preview PDF, speak abstract, or save as bookmark. Everything is client-side and dynamic.</footer>
+</div>
+
+<!-- Modal -->
+<div class="modalWrap" id="modalWrap" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal" role="document" aria-labelledby="modalTitle">
+    <div class="top">
+      <div class="meta">
+        <h2 id="modalTitle">Title</h2>
+        <div style="display:flex;gap:8px;align-items:center"><div id="modalAuthors" class="small"></div><div id="modalYear" class="small" style="margin-left:8px"></div></div>
+        <p id="modalAbstract" style="margin-top:12px">Abstract</p>
+        <div class="actions">
+          <button class="control-btn" id="readAloudBtn">🔈 Read Abstract</button>
+          <button class="control-btn muted-btn" id="downloadPdfBtn">⬇ Download PDF</button>
+          <button class="control-btn muted-btn" id="exportBibBtn">📚 BibTeX</button>
+          <button class="control-btn muted-btn bookmark" id="modalBookmarkBtn">☆ Bookmark</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pdfView" id="pdfView">PDF preview (uploaded PDFs show here)</div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <a id="prevBtn" class="control-btn muted-btn" href="index.html">⬅ Back</a>
+      <a id="nextBtn" class="control-btn" href="index.html">Next ➡</a>
+      <button class="control-btn muted-btn" id="closeModal" style="margin-left:8px">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== Data model ========== */
+/*
+  papers: array of objects:
+  {
+    id, title, authors (array), year, abstract, tags (array),
+    citations (number), pdfDataUrl (optional), uploaded (bool)
+  }
+*/
+let papers = [];
+const papersListEl = document.getElementById("papersList");
+const searchInput = document.getElementById("searchInput");
+const yearFilter = document.getElementById("yearFilter");
+const tagFilter = document.getElementById("tagFilter");
+const sortBy = document.getElementById("sortBy");
+const minCitations = document.getElementById("minCitations");
+const tagCloud = document.getElementById("tagCloud");
+const modalWrap = document.getElementById("modalWrap");
+const pubChartCtx = document.getElementById("pubChart").getContext("2d");
+let pubChart;
+let bookmarks = JSON.parse(localStorage.getItem("researchBookmarks")||"[]");
+const pdfUpload = document.getElementById("pdfUpload");
+
+function uid(prefix="id"){return prefix + Math.random().toString(36).slice(2,9)}
+
+/* ========== Sample generator (dynamic) ========== */
+const sampleTitles = [
+  "Deep NDVI Models for Paddy Yield Estimation",
+  "Soil Microbiome Effects on Organic Fertilizers",
+  "AI-assisted Pest Detection using Smartphones",
+  "Climate Resilience in Millet Cultivation",
+  "Precision Drip Irrigation Optimization with IoT",
+  "Remote Sensing for Early Blight Detection",
+  "Genetic Markers for Drought Tolerant Rice",
+  "Economics of Contract Farming in Small Holders"
+];
+const sampleTags = ["remote-sensing","ndvi","soil","fertilizer","pest","irrigation","drought","genetics","economics","climate","drone","data"];
+const sampleAuthors = ["A. Kumar","S. Patel","J. Lee","M. Roberts","X. Zhang","R. Fernandez","N. Iyer"];
+function randomFrom(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+
+function createSamplePaper(){
+  const title = randomFrom(sampleTitles) + " — " + (Math.random()<0.4? "A Field Study":"Model & Validation");
+  const tags = Array.from(new Set([randomFrom(sampleTags), randomFrom(sampleTags), randomFrom(sampleTags)])).slice(0,4);
+  const authors = Array.from(new Set([randomFrom(sampleAuthors), randomFrom(sampleAuthors)])).slice(0,3);
+  const year = 2016 + Math.floor(Math.random()*8);
+  const citations = randInt(0, 480);
+  const abstract = `This paper investigates ${tags.join(", ")} and presents experimental results using field datasets. It demonstrates improvements in accuracy and resource use. Data & code available on request.`;
+  const p = { id: uid("p"), title, authors, year, abstract, tags, citations, uploaded:false };
+  papers.unshift(p);
+  refreshUI();
+}
+
+/* create 8 initial dynamic papers */
+for(let i=0;i<8;i++) createSamplePaper();
+
+/* ========== Rendering ========== */
+function refreshUI(){
+  renderPapers();
+  populateFilters();
+  updateTagCloud();
+  updateChart();
+  saveState();
+}
+
+function renderPapers(){
+  const q = (searchInput.value||"").trim().toLowerCase();
+  const yf = yearFilter.value;
+  const tf = tagFilter.value;
+  const sort = sortBy.value;
+  const minC = parseInt(minCitations.value) || 0;
+
+  // filter
+  let out = papers.filter(p=>{
+    if(yf !== 'all' && String(p.year)!==yf) return false;
+    if(tf !== 'all' && !p.tags.includes(tf)) return false;
+    if(p.citations < minC) return false;
+    if(!q) return true;
+    const hay = (p.title + " " + p.abstract + " " + p.authors.join(" ") + " " + p.tags.join(" ")).toLowerCase();
+    return hay.includes(q);
+  });
+
+  // sort
+  if(sort === 'date') out.sort((a,b)=>b.year - a.year);
+  else if(sort === 'citations') out.sort((a,b)=>b.citations - a.citations);
+  else { // relevance simulated: citations + recency weight
+    out.sort((a,b)=> (b.citations + (b.year*0.1)) - (a.citations + (a.year*0.1)) );
+  }
+
+  // render cards
+  papersListEl.innerHTML = "";
+  if(out.length === 0){
+    papersListEl.innerHTML = `<div class="small" style="padding:12px">No papers found. Try changing filters or add new papers.</div>`;
+    return;
+  }
+  out.forEach(p=>{
+    const el = document.createElement("article");
+    el.className = "paper";
+    el.setAttribute("tabindex","0");
+    el.innerHTML = `
+      <div class="meta">
+        <div class="icon">${p.title.split(" ").slice(0,1)[0].slice(0,1)}</div>
+        <div style="flex:1">
+          <h3>${p.title}</h3>
+          <div class="small">${p.authors.slice(0,3).join(", ")} · ${p.year} · ${p.citations} citations</div>
+        </div>
+        <div class="bookmark ${isBookmarked(p.id)?'bookmarked':''}" data-id="${p.id}" title="Toggle bookmark">${isBookmarked(p.id)?"★":"☆"}</div>
+      </div>
+      <p class="desc">${p.abstract.slice(0,160)}${p.abstract.length>160? '…' : ''}</p>
+      <div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+    `;
+    // click opens modal
+    el.addEventListener("click",(e)=>{ if(!e.target.classList.contains('bookmark')) openModal(p.id) });
+    // keyboard enter
+    el.addEventListener("keydown", (e)=>{ if(e.key==="Enter") openModal(p.id) });
+
+    // bookmark toggler
+    el.querySelector(".bookmark").addEventListener("click",(ev)=>{
+      ev.stopPropagation();
+      toggleBookmark(ev.currentTarget.dataset.id);
+      renderPapers();
+    });
+
+    papersListEl.appendChild(el);
+  });
+}
+
+/* ========== Filters & Tag cloud & Chart ========== */
+function populateFilters(){
+  const years = Array.from(new Set(papers.map(p=>p.year))).sort((a,b)=>b-a);
+  yearFilter.innerHTML = `<option value="all">All years</option>` + years.map(y=>`<option value="${y}">${y}</option>`).join("");
+  // tags
+  const tagCounts = {};
+  papers.forEach(p=>p.tags.forEach(t=>tagCounts[t] = (tagCounts[t]||0)+1));
+  tagFilter.innerHTML = `<option value="all">All tags</option>` + Object.keys(tagCounts).sort().map(t=>`<option value="${t}">${t} (${tagCounts[t]})</option>`).join("");
+}
+
+function updateTagCloud(){
+  const counts = {};
+  papers.forEach(p=>p.tags.forEach(t=>counts[t]=(counts[t]||0)+1));
+  tagCloud.innerHTML = "";
+  Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,20).forEach(([tag,c])=>{
+    const el = document.createElement("button");
+    el.className="control-btn muted-btn";
+    el.style.opacity = 0.9;
+    el.style.fontSize = (12 + Math.min(c*3, 18)) + "px";
+    el.textContent = `${tag} (${c})`;
+    el.addEventListener("click", ()=>{ tagFilter.value = tag; renderPapers(); });
+    tagCloud.appendChild(el);
+  });
+}
+
+function updateChart(){
+  const counts = {};
+  papers.forEach(p=>counts[p.year] = (counts[p.year]||0)+1);
+  const years = Object.keys(counts).sort();
+  const values = years.map(y=>counts[y]);
+  if(pubChart) { pubChart.data.labels = years; pubChart.data.datasets[0].data = values; pubChart.update(); return; }
+  pubChart = new Chart(pubChartCtx, {
+    type: 'bar',
+    data: { labels: years, datasets:[{ label:'Papers', data: values, backgroundColor: 'rgba(0,255,200,0.6)' }]},
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+  });
+}
+
+/* ========== Modal / actions ========== */
+const modalTitle = document.getElementById("modalTitle");
+const modalAuthors = document.getElementById("modalAuthors");
+const modalYear = document.getElementById("modalYear");
+const modalAbstract = document.getElementById("modalAbstract");
+const pdfView = document.getElementById("pdfView");
+const modalBookmarkBtn = document.getElementById("modalBookmarkBtn");
+const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+const exportBibBtn = document.getElementById("exportBibBtn");
+
+function openModal(id){
+  const p = papers.find(x=>x.id===id);
+  if(!p) return;
+  modalTitle.textContent = p.title;
+  modalAuthors.textContent = p.authors.join(", ");
+  modalYear.textContent = p.year;
+  modalAbstract.textContent = p.abstract;
+  modalBookmarkBtn.textContent = isBookmarked(p.id) ? "★ Bookmarked" : "☆ Bookmark";
+  modalBookmarkBtn.classList.toggle("bookmarked", isBookmarked(p.id));
+  modalBookmarkBtn.dataset.id = p.id;
+  if(p.pdfDataUrl){
+    pdfView.innerHTML = `<iframe src="${p.pdfDataUrl}" style="width:100%;height:420px;border:none;border-radius:10px"></iframe>`;
+    downloadPdfBtn.style.display = "inline-block";
+    downloadPdfBtn.onclick = ()=> downloadFileFromDataUrl(p.pdfDataUrl, sanitizeFilename(p.title) + ".pdf");
+  } else {
+    pdfView.innerHTML = `<div style="padding:18px;color:var(--muted)">No PDF attached. You can upload a PDF using the upload control</div>`;
+    downloadPdfBtn.style.display = "none";
+    downloadPdfBtn.onclick = null;
+  }
+  // open modal
+  modalWrap.style.display = "flex";
+  modalWrap.setAttribute("aria-hidden","false");
+}
+
+document.getElementById("closeModal").addEventListener("click",closeModal);
+modalWrap.addEventListener("click",(e)=>{ if(e.target === modalWrap) closeModal() });
+function closeModal(){ modalWrap.style.display = "none"; modalWrap.setAttribute("aria-hidden","true"); }
+
+/* ========== Bookmarks ========== */
+function isBookmarked(id){ return bookmarks.includes(id); }
+function toggleBookmark(id){
+  if(isBookmarked(id)){ bookmarks = bookmarks.filter(x=>x!==id); }
+  else bookmarks.push(id);
+  localStorage.setItem("researchBookmarks", JSON.stringify(bookmarks));
+  renderPapers();
+}
+
+document.getElementById("modalBookmarkBtn").addEventListener("click",(e)=>{
+  toggleBookmark(e.currentTarget.dataset.id);
+  e.currentTarget.classList.toggle("bookmarked");
+  e.currentTarget.textContent = isBookmarked(e.currentTarget.dataset.id) ? "★ Bookmarked" : "☆ Bookmark";
+});
+
+/* View bookmarks */
+document.getElementById("viewBookmarksBtn").addEventListener("click",()=>{
+  if(bookmarks.length===0){ alert("No bookmarks yet"); return;}
+  const list = bookmarks.map(id => {
+    const p = papers.find(x=>x.id===id);
+    return `${p.title} — ${p.authors.join(", ")} (${p.year})`;
+  }).join("\n\n");
+  alert("Bookmarks:\n\n" + list);
+});
+
+/* Export bookmarks as BibTeX */
+document.getElementById("exportBib").addEventListener("click", exportBookmarksBib);
+
+function exportBookmarksBib(){
+  if(bookmarks.length===0){ alert("No bookmarks"); return; }
+  const bib = bookmarks.map(id=>{
+    const p = papers.find(x=>x.id===id);
+    return bibTexFor(p);
+  }).join("\n\n");
+  downloadText(bib, "bookmarks.bib", "application/x-bibtex");
+}
+
+/* BibTeX utility */
+function bibTexFor(p){
+  const key = p.authors[0].split(" ").slice(-1) + p.year;
+  const author = p.authors.join(" and ");
+  return `@article{${key},
+  title = {${p.title}},
+  author = {${author}},
+  year = {${p.year}},
+  note = {Citations: ${p.citations}, tags: ${p.tags.join(", ")}}
+}`;
+}
+
+/* ========== Upload handling ========== */
+let lastUploadedDataUrl = null;
+pdfUpload.addEventListener("change", async (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  if(file.type !== "application/pdf"){ alert("Please upload a PDF"); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    lastUploadedDataUrl = reader.result;
+    alert("PDF loaded into memory. Fill metadata and click 'Save Upload'.");
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("saveUpload").addEventListener("click", ()=>{
+  const t = document.getElementById("metaTitle").value.trim() || ("Uploaded Paper " + (papers.length+1));
+  const a = (document.getElementById("metaAuthors").value || "Unknown").split(",").map(s=>s.trim()).filter(Boolean);
+  const y = parseInt(document.getElementById("metaYear").value) || (new Date().getFullYear());
+  const tags = (document.getElementById("metaTags").value || "").split(",").map(s=>s.trim()).filter(Boolean);
+  if(!lastUploadedDataUrl){
+    alert("Please upload a PDF file first.");
+    return;
+  }
+  const p = { id: uid("p"), title:t, authors:a.length? a: ["Unknown"], year:y, abstract: "User uploaded paper. Abstract not provided.", tags: tags.length?tags:["uploaded"], citations: randInt(0,120), pdfDataUrl: lastUploadedDataUrl, uploaded:true };
+  papers.unshift(p);
+  lastUploadedDataUrl = null;
+  // clear inputs
+  document.getElementById("metaTitle").value = "";
+  document.getElementById("metaAuthors").value = "";
+  document.getElementById("metaYear").value = "";
+  document.getElementById("metaTags").value = "";
+  pdfUpload.value = "";
+  refreshUI();
+  alert("Uploaded paper saved and indexed.");
+});
+
+/* ========== Recommendations (simple tag-similarity) ========== */
+document.getElementById("recommendBtn").addEventListener("click", ()=>{
+  const top = papers.slice(0,6);
+  // choose a random paper and show 3 recommendations by tag overlap
+  const seed = top[Math.floor(Math.random()*top.length)];
+  const rec = papers.filter(p=>p.id!==seed.id).map(p=>{
+    const overlap = p.tags.filter(t=>seed.tags.includes(t)).length;
+    return {p,score:overlap + (p.citations/200)};
+  }).sort((a,b)=>b.score-a.score).slice(0,4).map(x=>x.p);
+  if(rec.length===0) return alert("No recommendations found.");
+  const message = `Recommendations based on tags of \n"${seed.title}"\n\n` + rec.map(r=>`- ${r.title} (${r.year}) [${r.tags.join(", ")}]`).join("\n");
+  alert(message);
+});
+
+/* ========== Utilities ========== */
+function sanitizeFilename(s){ return s.replace(/[^a-z0-9_\-\.]/gi,"_").slice(0,80) }
+function downloadText(text, filename, mime="text/plain"){
+  const blob = new Blob([text], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+function downloadFileFromDataUrl(dataUrl, filename){
+  const a = document.createElement("a"); a.href = dataUrl; a.download = filename; a.click();
+}
+
+/* ========== BibTeX export (modal) ========== */
+exportBibBtn.addEventListener("click", ()=>{
+  // get currently viewed modal paper by title
+  const title = modalTitle.textContent;
+  const p = papers.find(x=>x.title === title);
+  if(!p) return alert("Paper not found");
+  const bib = bibTexFor(p);
+  downloadText(bib, sanitizeFilename(p.title)+".bib", "application/x-bibtex");
+});
+
+/* ========== Read Aloud ======= */
+document.getElementById("readAloudBtn").addEventListener("click", ()=>{
+  const txt = modalAbstract.textContent;
+  const s = new SpeechSynthesisUtterance(txt);
+  s.lang = "en-IN"; s.rate = 1.05; window.speechSynthesis.cancel(); window.speechSynthesis.speak(s);
+});
+
+/* ========== Search & Filters =========*/
+searchInput.addEventListener("input", ()=> renderPapers());
+document.getElementById("clearSearch").addEventListener("click", ()=> { searchInput.value=""; renderPapers(); });
+
+yearFilter.addEventListener("change", renderPapers);
+tagFilter.addEventListener("change", renderPapers);
+sortBy.addEventListener("change", renderPapers);
+minCitations.addEventListener("input", renderPapers);
+
+/* ========== Chart init ========== */
+updateChart();
+
+/* ========== Persist papers to localStorage (for demo) ========== */
+function saveState(){
+  try{
+    localStorage.setItem("papersDemo_v1", JSON.stringify(papers.map(p=>{
+      // remove PDF data URLs for storage size; keep uploaded flag and minimal data
+      const copy = Object.assign({}, p);
+      if(copy.pdfDataUrl) copy.pdfDataUrl = ""; // do not persist raw data to limit size in demo
+      return copy;
+    })));
+  }catch(e){}
+}
+
+/* ========== Reset demo ========== */
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(!confirm("Reset demo to initial state? This will clear bookmarks.")) return;
+  bookmarks = []; localStorage.removeItem("researchBookmarks"); localStorage.removeItem("papersDemo_v1");
+  papers = [];
+  for(let i=0;i<8;i++) createSamplePaper();
+  refreshUI();
+});
+
+/* ========== Add sample paper button ========== */
+document.getElementById("addSamplePaper").addEventListener("click", ()=>{ createSamplePaper(); alert("Sample paper added."); });
+
+/* ========== Bookmarks export via button ========== */
+document.getElementById("exportBib").addEventListener("click", ()=>{
+  if(bookmarks.length===0){ alert("No bookmarks to export"); return; }
+  exportBookmarksBib();
+});
+
+/* ========== Load persisted (if any) ========== */
+(function tryLoad(){
+  try{
+    const loaded = JSON.parse(localStorage.getItem("papersDemo_v1")||"null");
+    if(loaded && Array.isArray(loaded) && loaded.length>0){
+      // merge loaded with any generated (keep generated at end)
+      papers = loaded.map(x=>Object.assign({},x));
+      // ensure there are at least some entries
+      for(let i=0;i<4;i++) createSamplePaper();
+      refreshUI();
+      return;
+    }
+  }catch(e){}
+  // default (already generated)
+  refreshUI();
+})();
+
+/* keyboard: Esc to close modal */
+document.addEventListener("keydown",(e)=>{ if(e.key === "Escape") closeModal(); });
+
+</script>
+</body>
+</html>

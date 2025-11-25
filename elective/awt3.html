@@ -1,0 +1,30 @@
+
+<html>
+<body>
+
+  <h2>Simple Client-Server App</h2>
+  <button id="getBtn">Get Message</button>
+  <p id="msg"></p>
+
+  <input type="text" id="inputBox" placeholder="Enter message">
+  <button id="sendBtn">Send</button>
+  <p id="output"></p>
+
+  <script>
+    
+    document.getElementById("getBtn").onclick = function() {
+      document.getElementById("msg").textContent = "Hello from server!";
+    };
+
+    document.getElementById("sendBtn").onclick = function() {  
+
+      const text = document.getElementById("inputBox").value;
+            if (text.trim() === "") {
+        document.getElementById("output").textContent = "Please type something!";
+      } else {
+        document.getElementById("output").textContent = "Server received: " + text;
+      }
+    };
+  </script>
+</body>
+</html>

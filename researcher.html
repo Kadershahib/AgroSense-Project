@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Researcher - AgroSense</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to bottom, #0f2027, #203a43, #2c5364);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    h1 {
+      margin: 20px 0;
+      font-size: 3rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #00e5ff, #7c4dff, #18ffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s infinite linear;
+      letter-spacing: 2px;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    /* Grid layout */
+    .tool-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      padding: 30px;
+    }
+
+    /* Tool cards */
+    .tool-card {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      text-decoration: none;
+      display: block;
+      color: inherit;
+    }
+    .tool-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 0 25px rgba(124, 77, 255, 0.7);
+    }
+    .tool-card h3 {
+      color: #00e5ff;
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+    }
+    .tool-card p {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Back button */
+    .back-btn {
+      display: inline-block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      background: linear-gradient(135deg, #00e5ff, #7c4dff);
+      color: white;
+      font-size: 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: 0.3s;
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+    }
+    .back-btn:hover {
+      background: linear-gradient(135deg, #7c4dff, #00e5ff);
+      box-shadow: 0 0 25px rgba(124, 77, 255, 0.9);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🔬 Researcher Tools</h1>
+
+  <div class="tool-container">
+    <a href="cropss.html" class="tool-card">
+      <h3>📊 AI Crop Growth Predictor</h3>
+      <p>Forecast crop growth patterns using AI models.</p>
+    </a>
+    <a href="pes.html" class="tool-card">
+      <h3>🔬 Pest & Disease Database</h3>
+      <p>Search for pest/disease details with treatment info.</p>
+    </a>
+    <a href="sate.html" class="tool-card">
+      <h3>🛰️ Satellite & Drone Analyzer</h3>
+      <p>Analyze fields using satellite and drone imagery.</p>
+    </a>
+    <a href="soils.html" class="tool-card">
+      <h3>🧪 Soil & Fertilizer Analyzer</h3>
+      <p>Input soil data and get fertilizer recommendations.</p>
+    </a>
+    <a href="res.html" class="tool-card">
+      <h3>📚 Research Papers Hub</h3>
+      <p>Explore latest agriculture and AI research papers.</p>
+    </a>
+    <a href="aii.html" class="tool-card">
+      <h3>🧠 AI Experiment Mode</h3>
+      <p>Run small machine learning experiments with datasets.</p>
+    </a>
+    <a href="sim.html" class="tool-card">
+      <h3>🌍 Climate Impact Simulator</h3>
+      <p>Simulate the effect of climate change on crops.</p>
+    </a>
+    <a href="water.html" class="tool-card">
+      <h3>💧 Water Usage Optimizer</h3>
+      <p>Plan smart irrigation schedules with AI support.</p>
+    </a>
+    <a href="plant.html" class="tool-card">
+      <h3>🧬 Plant Genetics Analyzer</h3>
+      <p>Explore crop DNA and genetic information.</p>
+    </a>
+    <a href="agro.html" class="tool-card">
+      <h3>🏭 Agro-Tech Innovations</h3>
+      <p>Discover latest agriculture technology innovations.</p>
+    </a>
+    <a href="mar.html" class="tool-card">
+      <h3>📈 Market & Yield Prediction</h3>
+      <p>Predict yield outputs and market prices with AI.</p>
+    </a>
+    <a href="smar.html" class="tool-card">
+      <h3>⚡ Smart Lab Dashboard</h3>
+      <p>Access all your research tools in one smart hub.</p>
+    </a>
+  </div>
+
+  <a class="back-btn" href="index.html">⬅ Back to Roles</a>
+  <a class="back-btn" href="agri.html">Next</a>
+
+</body>
+</html>

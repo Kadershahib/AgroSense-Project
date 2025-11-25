@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Guidance for Agri Students</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: radial-gradient(circle at 20% 20%, #0a0f1e, #00111d, #01091c);
+  color: #fff;
+  overflow-x: hidden;
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+header {
+  text-align: center;
+  font-size: 2.8rem;
+  font-weight: 800;
+  background: linear-gradient(90deg,#00ffff,#00ccff,#00ff99);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 25px #00ffff;
+  animation: glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 15px #00ffcc; }
+  to { text-shadow: 0 0 35px #00ffff; }
+}
+
+.search-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 30px 0;
+  gap: 15px;
+}
+
+.search-box input, .search-box select {
+  padding: 12px 18px;
+  border-radius: 30px;
+  border: none;
+  outline: none;
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+  font-size: 1rem;
+  box-shadow: 0 0 10px #00ffff55;
+  transition: 0.3s;
+}
+
+.search-box input:focus, .search-box select:focus {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px #00ffff;
+}
+
+.search-box button {
+  background: linear-gradient(90deg,#00ffff,#00ccff,#00ff99);
+  padding: 12px 22px;
+  border-radius: 30px;
+  border: none;
+  color: #00111a;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.4s;
+  box-shadow: 0 0 15px #00ffff66;
+}
+
+.search-box button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px #00ffff;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(320px,1fr));
+  gap: 25px;
+  justify-content: center;
+}
+
+.card {
+  position: relative;
+  background: rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 25px;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  transition: all 0.5s ease;
+  border: 1px solid rgba(0,255,255,0.1);
+}
+
+.card:hover {
+  transform: translateY(-10px) scale(1.03);
+  box-shadow: 0 0 35px rgba(0,255,255,0.6);
+  border: 1px solid #00ffff88;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(from 0deg, transparent 0%, #00ffff44 30%, transparent 60%);
+  animation: rotate 6s linear infinite;
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+.card h3 {
+  color: #00ffff;
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+}
+
+.card p {
+  font-size: 0.95rem;
+  opacity: 0.85;
+  margin-bottom: 10px;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.skill {
+  background: linear-gradient(90deg,#00ccff,#00ff99);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  color: #00111a;
+  font-weight: 600;
+}
+
+.chart-container {
+  max-width: 800px;
+  margin: 60px auto 0;
+  background: rgba(255,255,255,0.05);
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 0 25px #00ffff55;
+}
+
+#salaryChart {
+  width: 100%;
+  height: 400px;
+}
+
+.suggestion {
+  text-align: center;
+  margin-top: 50px;
+  background: rgba(255,255,255,0.07);
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 0 20px #00ffff55;
+  animation: fadeIn 1.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<header>🌾 Career Guidance for Agri Students</header>
+
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="Search career or interest (AI, Farm, Drone...)">
+  <select id="categorySelect">
+    <option value="">All Fields</option>
+    <option value="tech">AgriTech</option>
+    <option value="management">Management</option>
+    <option value="research">Research</option>
+    <option value="marketing">Marketing</option>
+  </select>
+  <button onclick="filterCareers()">Search</button>
+</div>
+
+<div class="container" id="careerContainer"></div>
+
+<div class="chart-container">
+  <canvas id="salaryChart"></canvas>
+</div>
+
+<div class="suggestion" id="suggestionBox"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const careers = [
+  { title:"Agricultural Data Scientist", field:"tech", desc:"Use AI and big data to optimize crop yields.", salary:15, skills:["Python","AI","ML","Data Science"] },
+  { title:"Soil Research Analyst", field:"research", desc:"Analyze soil data and fertility for productivity.", salary:10, skills:["Soil Science","Lab Tools","GIS","Research"] },
+  { title:"Agri Drone Operator", field:"tech", desc:"Use drones for crop monitoring & irrigation mapping.", salary:8, skills:["Drone Tech","Sensors","GIS","Remote Sensing"] },
+  { title:"Farm Automation Engineer", field:"tech", desc:"Design automated irrigation & harvesting systems.", salary:12, skills:["IoT","Automation","Sensors","Robotics"] },
+  { title:"Crop Biotechnologist", field:"research", desc:"Develop advanced hybrid crops using biotech.", salary:14, skills:["Genetics","Biotech","DNA Analysis"] },
+  { title:"Climate Risk Consultant", field:"research", desc:"Assess and forecast climate impact on agriculture.", salary:13, skills:["Climate Modelling","Data","Analytics"] },
+  { title:"Farm Business Manager", field:"management", desc:"Plan and manage modern agri operations.", salary:9, skills:["Leadership","Finance","Agri Laws"] },
+  { title:"Agri Product Marketing Specialist", field:"marketing", desc:"Promote and sell agricultural innovations.", salary:8, skills:["Digital Marketing","Agri Market","Branding"] },
+  { title:"Agribusiness Consultant", field:"management", desc:"Guide startups and investors in agri ventures.", salary:15, skills:["Strategy","Business","Planning"] },
+  { title:"Food Technologist", field:"tech", desc:"Work on food processing and packaging innovation.", salary:10, skills:["Food Tech","Quality","Nutrition"] },
+  { title:"Hydroponic Expert", field:"tech", desc:"Grow crops efficiently without soil using nutrients.", salary:9, skills:["Hydroponics","Sensors","Growth Control"] },
+  { title:"Precision Farming Specialist", field:"tech", desc:"Use smart tech and AI for optimal farm management.", salary:12, skills:["IoT","Sensors","AI","Data Visualization"] },
+  { title:"Agri Financial Advisor", field:"management", desc:"Help farmers manage loans and agri funds.", salary:8, skills:["Finance","Advisory","Market Analysis"] },
+  { title:"Greenhouse Automation Engineer", field:"tech", desc:"Automate greenhouse control systems.", salary:11, skills:["Automation","IoT","Climate Control"] },
+  { title:"Organic Farming Specialist", field:"management", desc:"Promote eco-friendly sustainable farming.", salary:7, skills:["Soil Health","Eco Practices","Marketing"] },
+  { title:"Seed Production Officer", field:"research", desc:"Develop and evaluate high-yield seed varieties.", salary:9, skills:["Genetics","Breeding","Field Research"] },
+  { title:"Farm Software Developer", field:"tech", desc:"Build digital solutions for farm management.", salary:14, skills:["JavaScript","APIs","AI","Cloud"] },
+  { title:"Agricultural Economist", field:"research", desc:"Analyze market data & trends in agriculture.", salary:13, skills:["Economics","Statistics","Market Study"] },
+  { title:"Agri Drone Technician", field:"tech", desc:"Repair and calibrate agricultural drones.", salary:7, skills:["Electronics","Flight Systems","Sensors"] },
+  { title:"Agri AI Trainer", field:"tech", desc:"Train AI models for crop recognition and diseases.", salary:16, skills:["AI","Deep Learning","Computer Vision"] }
+];
+
+const container = document.getElementById("careerContainer");
+
+function displayCareers(list){
+  container.innerHTML = "";
+  list.forEach(c=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`
+      <h3>${c.title}</h3>
+      <p>${c.desc}</p>
+      <p><strong>💰 Salary:</strong> ₹${c.salary} LPA</p>
+      <div class="skills">
+        ${c.skills.map(s=>`<span class="skill">${s}</span>`).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+displayCareers(careers);
+
+function filterCareers(){
+  const keyword=document.getElementById("searchInput").value.toLowerCase();
+  const category=document.getElementById("categorySelect").value;
+  const filtered=careers.filter(c=>
+    (c.title.toLowerCase().includes(keyword) || c.desc.toLowerCase().includes(keyword))
+    && (category? c.field===category : true)
+  );
+  displayCareers(filtered);
+  suggestCareer(keyword);
+}
+
+function suggestCareer(keyword){
+  const suggestionBox=document.getElementById("suggestionBox");
+  if(keyword.includes("ai")||keyword.includes("data"))
+    suggestionBox.innerHTML=`<h2>💡 Smart Suggestion:</h2><p>AI & Data Science in AgriTech — Build intelligent solutions for farming!</p>`;
+  else if(keyword.includes("farm"))
+    suggestionBox.innerHTML=`<h2>🌾 Career Path:</h2><p>Farm Management & Precision Farming — Master automation & analytics!</p>`;
+  else if(keyword.includes("drone"))
+    suggestionBox.innerHTML=`<h2>🚁 Path for You:</h2><p>Drone Operations & Mapping — Be a certified agri drone pilot!</p>`;
+  else
+    suggestionBox.innerHTML=`<h2>✨ Explore More:</h2><p>Search “AI”, “Farm”, “Research”, “Drone” to see suggestions!</p>`;
+}
+
+// Salary Visualization Chart
+const ctx=document.getElementById('salaryChart');
+new Chart(ctx,{
+  type:'bar',
+  data:{
+    labels:careers.map(c=>c.title),
+    datasets:[{
+      label:'Average Salary (LPA)',
+      data:careers.map(c=>c.salary),
+      backgroundColor:'rgba(0,255,255,0.6)',
+      borderColor:'#00ffff',
+      borderWidth:1.5
+    }]
+  },
+  options:{
+    scales:{
+      x:{ticks:{color:'#00ffff',display:false}},
+      y:{ticks:{color:'#00ffff'}}
+    },
+    plugins:{legend:{labels:{color:'#00ffff'}}}
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroSense - Virtual Lab Simulations</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at top left, #001f29, #003b46, #005f73);
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  header {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    padding: 20px;
+    background: linear-gradient(90deg,#00ffcc,#33ccff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .lab-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding: 20px;
+  }
+
+  .sim-card {
+    width: 80%;
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 0 25px rgba(0,255,255,0.3);
+    backdrop-filter: blur(12px);
+  }
+
+  h2 {
+    color: #00ffd9;
+    text-align: center;
+  }
+
+  label {
+    display: block;
+    margin: 10px 0 5px;
+    color: #00ccff;
+  }
+
+  input[type=range], select {
+    width: 100%;
+    accent-color: #00ffcc;
+  }
+
+  .chart-container {
+    width: 100%;
+    max-width: 500px;
+    margin: auto;
+  }
+
+  .ai-output {
+    background: rgba(0,255,204,0.1);
+    padding: 15px;
+    border-radius: 15px;
+    text-align: center;
+    font-weight: 500;
+    color: #b9fff4;
+    margin-top: 20px;
+    box-shadow: 0 0 20px rgba(0,255,204,0.3);
+  }
+
+  button {
+    margin-top: 15px;
+    background: linear-gradient(90deg,#00ffaa,#33ccff);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 15px;
+    cursor: pointer;
+    color: #00303d;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #00ffcc;
+  }
+
+</style>
+</head>
+<body>
+<header>🧪 AgroSense - Virtual Lab Simulations</header>
+
+<div class="lab-container">
+
+  <!-- Soil Test Simulation -->
+  <div class="sim-card">
+    <h2>🌱 Soil Test Simulator</h2>
+    <label>Soil Type:</label>
+    <select id="soilType">
+      <option value="clay">Clay</option>
+      <option value="sandy">Sandy</option>
+      <option value="loamy">Loamy</option>
+    </select>
+    
+    <label>pH Level: <span id="phValue">7</span></label>
+    <input type="range" min="3" max="9" value="7" id="phSlider">
+
+    <div class="chart-container">
+      <canvas id="soilChart"></canvas>
+    </div>
+
+    <div class="ai-output" id="soilAdvice">Adjust pH to see soil nutrient change...</div>
+  </div>
+
+  <!-- Crop Growth Simulation -->
+  <div class="sim-card">
+    <h2>🌾 Crop Growth Simulation</h2>
+    <label>Sunlight Intensity: <span id="lightValue">50</span>%</label>
+    <input type="range" min="0" max="100" value="50" id="lightSlider">
+
+    <label>Water Level: <span id="waterValue">50</span>%</label>
+    <input type="range" min="0" max="100" value="50" id="waterSlider">
+
+    <label>Soil Health: <span id="healthValue">70</span>%</label>
+    <input type="range" min="0" max="100" value="70" id="healthSlider">
+
+    <button onclick="runSimulation()">Run Simulation</button>
+
+    <div class="chart-container">
+      <canvas id="growthChart"></canvas>
+    </div>
+    
+    <div class="ai-output" id="growthAdvice">Adjust sliders and click “Run Simulation”.</div>
+  </div>
+
+</div>
+
+<script>
+  // Soil Simulation Data
+  const ctxSoil = document.getElementById('soilChart');
+  const soilChart = new Chart(ctxSoil, {
+    type: 'bar',
+    data: {
+      labels: ['Nitrogen', 'Phosphorus', 'Potassium'],
+      datasets: [{
+        label: 'Nutrient Levels',
+        data: [50, 50, 50],
+        backgroundColor: ['#00ffcc','#33ccff','#00ffaa']
+      }]
+    },
+    options: { scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+
+  const phSlider = document.getElementById('phSlider');
+  const soilAdvice = document.getElementById('soilAdvice');
+  phSlider.oninput = function(){
+    document.getElementById('phValue').innerText = this.value;
+    let ph = this.value;
+    let nutrients = [100 - Math.abs(7-ph)*10, 80 - Math.abs(6.5-ph)*10, 90 - Math.abs(7.5-ph)*10];
+    soilChart.data.datasets[0].data = nutrients.map(v => Math.max(10,v));
+    soilChart.update();
+    if(ph < 5) soilAdvice.innerText = "Soil too acidic! Add lime to balance.";
+    else if(ph > 8) soilAdvice.innerText = "Soil too alkaline! Add organic compost.";
+    else soilAdvice.innerText = "Perfect soil for most crops 🌾!";
+  }
+
+  // Crop Growth Simulation
+  const ctxGrowth = document.getElementById('growthChart');
+  const growthChart = new Chart(ctxGrowth, {
+    type: 'line',
+    data: {
+      labels: ['Day 1','Day 2','Day 3','Day 4','Day 5'],
+      datasets: [{
+        label: 'Growth Rate (%)',
+        data: [0,0,0,0,0],
+        borderColor: '#00ffcc',
+        fill: true,
+        backgroundColor: 'rgba(0,255,204,0.2)'
+      }]
+    },
+    options: { scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+
+  function runSimulation(){
+    const light = document.getElementById('lightSlider').value;
+    const water = document.getElementById('waterSlider').value;
+    const health = document.getElementById('healthSlider').value;
+    document.getElementById('lightValue').innerText = light;
+    document.getElementById('waterValue').innerText = water;
+    document.getElementById('healthValue').innerText = health;
+
+    let avg = (parseInt(light)+parseInt(water)+parseInt(health))/3;
+    let growthData = Array.from({length:5},(_,i)=>Math.min(100, avg + (Math.random()*10-5)));
+    growthChart.data.datasets[0].data = growthData;
+    growthChart.update();
+
+    let msg = avg > 70 ? "Excellent growth potential 🌻!" : avg > 40 ? "Moderate growth, optimize water/light." : "Poor growth, adjust parameters.";
+    document.getElementById('growthAdvice').innerText = msg;
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🛰️ Satellite & Drone Analyzer</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: radial-gradient(circle at top, #020024, #090979, #00d4ff);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 2rem;
+      font-weight: bold;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #00f7ff;
+      color: #00f7ff;
+      text-shadow: 0 0 15px #00f7ff, 0 0 30px #00f7ff;
+      letter-spacing: 1px;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      backdrop-filter: blur(15px);
+      padding: 1.5rem;
+      box-shadow: 0 0 15px rgba(0, 247, 255, 0.3);
+      transition: 0.3s;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 0 25px rgba(0, 247, 255, 0.6);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #00f7ff;
+      font-size: 1.4rem;
+      text-shadow: 0 0 5px #00f7ff;
+    }
+
+    #globe {
+      width: 100%;
+      height: 350px;
+      background: radial-gradient(circle, #002, #004, #006);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .satellite {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: #ff4444;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    #drone-feed {
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(135deg, #333, #111);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #drone-feed::after {
+      content: "LIVE DRONE FEED";
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 0.8rem;
+      background: rgba(255,0,0,0.7);
+      padding: 3px 7px;
+      border-radius: 4px;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 50%, 100% { opacity: 1; }
+      25%, 75% { opacity: 0; }
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .stat {
+      background: rgba(0,0,0,0.3);
+      padding: 1rem;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 1rem;
+      color: #fff;
+      border: 1px solid rgba(0,255,255,0.2);
+      transition: 0.3s;
+    }
+
+    .stat:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #00f7ff;
+    }
+
+    .alert {
+      background: rgba(255,0,0,0.15);
+      color: #ff4444;
+      border: 1px solid #ff4444;
+      padding: 1rem;
+      border-radius: 10px;
+      font-weight: bold;
+      animation: alert-glow 1s infinite alternate;
+      margin-top: 1rem;
+    }
+
+    @keyframes alert-glow {
+      from { box-shadow: 0 0 5px red; }
+      to { box-shadow: 0 0 20px red; }
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.9rem;
+      background: rgba(0,0,0,0.5);
+      border-top: 1px solid rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+<body>
+  <header>🛰️ Satellite & Drone Analyzer</header>
+
+  <div class="dashboard">
+    <!-- Satellite Globe -->
+    <div class="card">
+      <h2>🌍 Live Satellite Monitoring</h2>
+      <div id="globe"></div>
+      <p>Tracking real-time crop health & soil moisture from satellites.</p>
+    </div>
+
+    <!-- Drone Control -->
+    <div class="card">
+      <h2>🚁 Drone Feed & Control</h2>
+      <div id="drone-feed"></div>
+      <div class="stats">
+        <div class="stat">Battery: <span id="battery">85%</span></div>
+        <div class="stat">Altitude: <span id="altitude">120m</span></div>
+        <div class="stat">Coverage: <span id="coverage">56%</span></div>
+        <div class="stat">Signal: <span id="signal">Strong</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Insights -->
+  <div class="dashboard">
+    <div class="card">
+      <h2>📊 AI Crop Health Analysis</h2>
+      <ul id="analysis">
+        <li>🌾 Rice fields show 78% healthy growth.</li>
+        <li>🌽 Maize crop under moderate stress.</li>
+        <li>🍅 Tomato field shows possible fungal infection.</li>
+      </ul>
+      <div id="alertBox" class="alert" style="display:none;">
+        ⚠️ ALERT: High risk of pest infestation detected in Tomato field!
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔍 Prediction Panel</h2>
+      <p><strong>Next 7 Days Forecast:</strong></p>
+      <ul>
+        <li>Rainfall: +60mm expected in Rice fields.</li>
+        <li>Soil moisture to increase by 12%.</li>
+        <li>Drone scanning required for Wheat region.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>© 2025 AgriSmart AI | Satellite + Drone Real-Time Analytics</footer>
+
+  <script>
+    // Simulated Satellite movement
+    const globe = document.getElementById("globe");
+    setInterval(() => {
+      const sat = document.createElement("div");
+      sat.className = "satellite";
+      sat.style.top = Math.random() * 320 + "px";
+      sat.style.left = Math.random() * 520 + "px";
+      globe.appendChild(sat);
+      setTimeout(() => sat.remove(), 4000);
+    }, 2000);
+
+    // Simulated Drone stats updates
+    function updateDroneStats() {
+      document.getElementById("battery").textContent = Math.floor(Math.random()*50+50) + "%";
+      document.getElementById("altitude").textContent = Math.floor(Math.random()*200+50) + "m";
+      document.getElementById("coverage").textContent = Math.floor(Math.random()*100) + "%";
+      const signals = ["Strong", "Moderate", "Weak"];
+      document.getElementById("signal").textContent = signals[Math.floor(Math.random()*3)];
+    }
+    setInterval(updateDroneStats, 3000);
+
+    // AI Alert simulation
+    setInterval(() => {
+      document.getElementById("alertBox").style.display =
+        Math.random() > 0.7 ? "block" : "none";
+    }, 5000);
+  </script>
+</body>
+</html>

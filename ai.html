@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Features for Agriculture</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #eaffea, #f9fff0, #fffbea);
+      background-size: 400% 400%;
+      animation: bgAnimate 10s infinite alternate;
+      color: #222;
+      text-align: center;
+    }
+    @keyframes bgAnimate {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    h1 {
+      margin: 30px 0 10px;
+      font-size: 2.8rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #2e7d32, #c0ca33, #ffb300);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: #444;
+      margin-bottom: 30px;
+    }
+
+    #searchInput {
+      width: 65%;
+      max-width: 520px;
+      padding: 14px 20px;
+      border: 2px solid #4caf50;
+      border-radius: 40px;
+      font-size: 1rem;
+      background: #fff url('https://cdn-icons-png.flaticon.com/512/2909/2909763.png') no-repeat 14px center;
+      background-size: 24px;
+      padding-left: 50px;
+      transition: 0.3s;
+      outline: none;
+    }
+    #searchInput:focus {
+      box-shadow: 0 0 14px #4caf50;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      padding: 40px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(15px);
+      border-radius: 18px;
+      padding: 25px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: #222;
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover {
+      transform: translateY(-12px) scale(1.05);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      border: 2px solid #4caf50;
+    }
+
+    .icon {
+      font-size: 2.8rem;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      background: linear-gradient(135deg, #4caf50, #cddc39);
+      color: white;
+      box-shadow: 0 0 12px #4caf50;
+      transition: 0.3s;
+    }
+    .card:hover .icon {
+      transform: scale(1.15) rotate(10deg);
+      box-shadow: 0 0 20px #66bb6a;
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      color: #2e7d32;
+    }
+    .card p {
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    /* Back & Next Buttons */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+    }
+    .nav-buttons a {
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #4caf50, #cddc39);
+      color: white;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    .nav-buttons a:hover {
+      background: linear-gradient(135deg, #388e3c, #9ccc65);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      transform: translateY(-3px);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌾 AI Features for Agriculture</h1>
+  <div class="subtitle">Empowering Farmers with Next-Gen AI Tools</div>
+
+  <input type="text" id="searchInput" placeholder="Search AI Features...">
+
+  <main class="grid">
+    <a href="aicrop.html" class="card" data-title="AI Crop Disease Detector" data-tags="disease,leaf,plant">
+      <div class="icon">🌱</div>
+      <h2>AI Crop Disease Detector</h2>
+      <p>Upload plant leaf photos, AI detects disease & cure instantly.</p>
+    </a>
+
+    <a href="aisoil.html" class="card" data-title="AI Soil Fertility Analyzer" data-tags="soil,fertility,crop">
+      <div class="icon">🪱</div>
+      <h2>AI Soil Fertility Analyzer</h2>
+      <p>Analyze soil data & suggest crops and fertilizers.</p>
+    </a>
+
+    <a href="aiw.html" class="card" data-title="AI Weather Forecaster" data-tags="weather,rain,climate">
+      <div class="icon">☀️</div>
+      <h2>AI Weather & Climate Forecaster</h2>
+      <p>Get hyperlocal forecasts, monsoon & rainfall predictions.</p>
+    </a>
+
+    <a href="aiy.html" class="card" data-title="AI Yield Estimator" data-tags="yield,harvest,production">
+      <div class="icon">📊</div>
+      <h2>AI Yield & Growth Estimator</h2>
+      <p>Predict expected harvest using crop & satellite data.</p>
+    </a>
+
+    <a href="aiirri.html" class="card" data-title="AI Smart Irrigation" data-tags="irrigation,water,save">
+      <div class="icon">💧</div>
+      <h2>AI Smart Irrigation</h2>
+      <p>AI recommends irrigation schedules to save water.</p>
+    </a>
+
+    <a href="aimar.html" class="card" data-title="AI Market Price Predictor" data-tags="market,price,crops">
+      <div class="icon">📈</div>
+      <h2>AI Market Price Predictor</h2>
+      <p>Predict crop prices & suggest best selling time.</p>
+    </a>
+
+    <a href="pestai.html" class="card" data-title="AI Pest & Weed Identifier" data-tags="pest,weed,insects">
+      <div class="icon">🐛</div>
+      <h2>AI Pest & Weed Identifier</h2>
+      <p>Detect harmful pests & weeds using photo recognition.</p>
+    </a>
+
+    <a href="aifarm.html" class="card" data-title="AI Sustainable Farming Planner" data-tags="sustainable,organic,rotation">
+      <div class="icon">🌍</div>
+      <h2>AI Sustainable Farming Planner</h2>
+      <p>Plan eco-friendly, organic & regenerative farming methods.</p>
+    </a>
+  </main>
+
+  <!-- Back & Next Buttons -->
+  <div class="nav-buttons">
+    <a href="index.html">⬅ Back</a>
+    <a href="agropage.html">Next ➡</a>
+  </div>
+
+  <script>
+    // search filter
+    const search = document.getElementById('searchInput');
+    const cards = document.querySelectorAll('.card');
+    search.addEventListener('input', (e) => {
+      const q = (e.target.value || '').trim().toLowerCase();
+      cards.forEach(card => {
+        const title = (card.dataset.title||'').toLowerCase();
+        const tags = (card.dataset.tags||'').toLowerCase();
+        if(!q || title.includes(q) || tags.includes(q)) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👩‍🌾 Community Support</title>
+<style>
+  body {
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background: linear-gradient(160deg,#c6f1d6,#f0fff4);
+    min-height:100vh;
+    overflow-x:hidden;
+    color:#222;
+    position:relative;
+  }
+
+  /* Animated clouds */
+  .cloud {
+    position:absolute;
+    background: #fff;
+    border-radius:50%;
+    opacity:0.7;
+    filter: blur(8px);
+    animation: float 60s linear infinite;
+  }
+  @keyframes float {
+    0% {transform: translateX(-200px);}
+    100% {transform: translateX(120%);}
+  }
+
+  /* Birds */
+  .bird {
+    position:absolute;
+    width: 20px;
+    height: 20px;
+    background:#222;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    animation: fly 20s linear infinite;
+  }
+  @keyframes fly {
+    0% {transform: translate(-50px, 50px);}
+    50% {transform: translate(50vw, 150px);}
+    100% {transform: translate(100vw, 50px);}
+  }
+
+  h1 {
+    text-align:center;
+    font-size:3rem;
+    margin:30px 0;
+    background: linear-gradient(90deg,#2e7d32,#66bb6a,#a5d6a7);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    text-shadow:0 0 15px rgba(0,0,0,0.2);
+  }
+
+  .filter-container {
+    text-align:center;
+    margin-bottom:25px;
+  }
+  .filter-btn {
+    background:linear-gradient(90deg,#2e7d32,#66bb6a);
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    padding:8px 15px;
+    margin:0 5px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+  }
+  .filter-btn:hover {
+    box-shadow:0 0 15px #66bb6a;
+  }
+
+  .card-container {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:20px;
+    padding:0 20px;
+  }
+
+  .post-card {
+    background: linear-gradient(145deg,#ffffff,#e0f7e0);
+    border-radius:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.1);
+    padding:20px;
+    transition:transform 0.3s,box-shadow 0.3s;
+    cursor:pointer;
+    position:relative;
+  }
+  .post-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow:0 12px 30px rgba(0,0,0,0.25);
+  }
+
+  .post-header {
+    font-size:1.2rem;
+    font-weight:600;
+    color:#2e7d32;
+    margin-bottom:5px;
+  }
+
+  .post-tags {
+    font-size:0.8rem;
+    color:#555;
+    margin-bottom:12px;
+  }
+
+  .post-body {
+    font-size:0.95rem;
+    color:#444;
+    margin-bottom:12px;
+  }
+
+  .post-actions {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .like-btn {
+    padding:6px 10px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    background:linear-gradient(90deg,#66bb6a,#2e7d32);
+    color:#fff;
+    transition:0.3s;
+  }
+  .like-btn:hover {
+    box-shadow:0 0 12px #66bb6a;
+  }
+
+  .comments-section {
+    display:none;
+    flex-direction:column;
+    margin-top:12px;
+    gap:8px;
+  }
+
+  .comment {
+    background:#f0fff0;
+    border-radius:12px;
+    padding:8px 12px;
+    font-size:0.9rem;
+    color:#222;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  .comment-input-container {
+    display:flex;
+    gap:8px;
+    margin-top:8px;
+  }
+  .comment-input-container input {
+    flex:1;
+    padding:10px;
+    border-radius:12px;
+    border:1px solid #2e7d32;
+    outline:none;
+    font-size:0.9rem;
+  }
+  .comment-input-container button {
+    padding:10px 14px;
+    border-radius:12px;
+    border:none;
+    background:linear-gradient(90deg,#2e7d32,#66bb6a);
+    color:#fff;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+  }
+  .comment-input-container button:hover {
+    box-shadow:0 0 12px #66bb6a;
+  }
+
+  .nav-buttons {
+    display:flex;
+    justify-content:space-between;
+    margin-top:30px;
+    padding:0 20px;
+  }
+  .nav-btn {
+    padding:12px 20px;
+    border-radius:12px;
+    border:none;
+    font-size:1rem;
+    font-weight:bold;
+    cursor:pointer;
+    color:#fff;
+    background:linear-gradient(90deg,#2e7d32,#66bb6a);
+    text-decoration:none;
+    transition:0.3s;
+  }
+  .nav-btn:hover {
+    box-shadow:0 0 15px #66bb6a;
+  }
+
+</style>
+</head>
+<body>
+
+  <!-- Animated clouds and birds -->
+  <div class="cloud" style="width:100px;height:60px;top:50px;left:10%;"></div>
+  <div class="cloud" style="width:150px;height:80px;top:120px;left:30%;"></div>
+  <div class="cloud" style="width:120px;height:70px;top:200px;left:60%;"></div>
+  <div class="bird" style="top:80px; left:0;"></div>
+  <div class="bird" style="top:150px; left:0;"></div>
+
+  <h1>👨‍🌾 Community Support</h1>
+
+  <div class="filter-container">
+    <button class="filter-btn" onclick="filterPosts('all')">All</button>
+    <button class="filter-btn" onclick="filterPosts('crop')">#Crop</button>
+    <button class="filter-btn" onclick="filterPosts('irrigation')">#Irrigation</button>
+    <button class="filter-btn" onclick="filterPosts('market')">#Market</button>
+  </div>
+
+  <div class="card-container">
+    <div class="post-card" data-tag="crop">
+      <div class="post-header">🌱 Best Fertilizers for Tomatoes?</div>
+      <div class="post-tags">#Crop #Fertilizer</div>
+      <div class="post-body">Looking for suggestions on effective fertilizers for healthy tomato plants.</div>
+      <div class="post-actions">
+        <button class="like-btn" onclick="likePost(this)">👍 12</button>
+        <button onclick="toggleComments(this)">💬 4 Comments</button>
+      </div>
+      <div class="comments-section">
+        <div class="comment">User1: I recommend organic compost and neem cake.</div>
+        <div class="comment-input-container">
+          <input type="text" placeholder="Write a reply...">
+          <button onclick="addComment(this)">Post</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="post-card" data-tag="irrigation">
+      <div class="post-header">💧 Efficient Drip Irrigation Tips</div>
+      <div class="post-tags">#Irrigation #WaterSaving</div>
+      <div class="post-body">Share your experiences and methods for saving water using drip irrigation.</div>
+      <div class="post-actions">
+        <button class="like-btn" onclick="likePost(this)">👍 8</button>
+        <button onclick="toggleComments(this)">💬 3 Comments</button>
+      </div>
+      <div class="comments-section">
+        <div class="comment">User2: Adjust the water flow based on soil moisture sensors.</div>
+        <div class="comment-input-container">
+          <input type="text" placeholder="Write a reply...">
+          <button onclick="addComment(this)">Post</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="post-card" data-tag="market">
+      <div class="post-header">🛒 Best Time to Sell Wheat?</div>
+      <div class="post-tags">#Market #Selling</div>
+      <div class="post-body">Looking for advice on selling wheat for the best market prices.</div>
+      <div class="post-actions">
+        <button class="like-btn" onclick="likePost(this)">👍 15</button>
+        <button onclick="toggleComments(this)">💬 5 Comments</button>
+      </div>
+      <div class="comments-section">
+        <div class="comment">User3: Sell after the local co-op harvest festival for higher rates.</div>
+        <div class="comment-input-container">
+          <input type="text" placeholder="Write a reply...">
+          <button onclick="addComment(this)">Post</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav Buttons -->
+  <div class="nav-buttons">
+    <a class="nav-btn" href="truck.html">⬅ Back</a>
+    <a class="nav-btn" href="#">Next ➡</a>
+  </div>
+
+<script>
+  function toggleComments(btn) {
+    const comments = btn.closest('.post-card').querySelector('.comments-section');
+    comments.style.display = comments.style.display === 'flex' ? 'none' : 'flex';
+    comments.style.flexDirection = 'column';
+  }
+
+  function addComment(btn) {
+    const input = btn.previousElementSibling;
+    const text = input.value.trim();
+    if(!text) return;
+
+    const commentDiv = document.createElement('div');
+    commentDiv.className = 'comment';
+    commentDiv.textContent = "You: " + text;
+
+    const commentsSection = btn.closest('.comments-section');
+    commentsSection.insertBefore(commentDiv, btn.parentElement);
+
+    input.value = '';
+  }
+
+  function likePost(btn) {
+    let count = parseInt(btn.textContent.split(' ')[1]);
+    count++;
+    btn.textContent = "👍 " + count;
+  }
+
+  function filterPosts(tag) {
+    document.querySelectorAll('.post-card').forEach(card => {
+      if(tag === 'all' || card.dataset.tag === tag) card.style.display = '';
+      else card.style.display = 'none';
+    });
+  }
+</script>
+
+</body>
+</html>

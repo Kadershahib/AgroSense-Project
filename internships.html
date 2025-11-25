@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroSense - Internship & Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color: #fff;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2.5rem;
+    background: linear-gradient(90deg,#00ffcc,#33ccff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .controls select, .controls input {
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(0,255,255,0.4);
+    transition: 0.3s;
+  }
+
+  .controls select:hover, .controls input:focus {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(0,255,255,0.6);
+  }
+
+  .internship-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+    gap: 20px;
+  }
+
+  .internship-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 5px 30px rgba(0,255,255,0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+  }
+
+  .internship-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 40px rgba(0,255,255,0.6);
+  }
+
+  .job-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg,#ff33aa,#33ffcc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .job-details {
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+    line-height: 1.3rem;
+  }
+
+  .job-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .job-actions button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(90deg,#00ffaa,#33ccff);
+    color: #00111a;
+    transition: 0.3s;
+    box-shadow: 0 0 10px #00ffcc;
+  }
+
+  .job-actions button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #00ffcc;
+  }
+
+  /* Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.8);
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  .modal-content {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(15px);
+    padding: 30px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    text-align: center;
+    box-shadow: 0 5px 40px rgba(0,255,255,0.4);
+  }
+
+  .modal-content h2 {
+    background: linear-gradient(90deg,#ff33aa,#33ffcc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .modal-content p {
+    margin: 20px 0;
+    font-size: 1rem;
+  }
+
+  .modal-content button {
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(90deg,#ff0080,#ff8c00);
+    color: #00111a;
+    transition: 0.3s;
+    box-shadow: 0 0 15px #ff0080;
+  }
+
+  .modal-content button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px #ff0080;
+  }
+</style>
+</head>
+<body>
+
+<h1>🚜 Internship & Training Hub</h1>
+
+<div class="controls">
+  <input type="text" id="searchInput" placeholder="Search jobs by title or company">
+  <select id="categorySelect">
+    <option value="">All Categories</option>
+    <option value="Crop Science">Crop Science</option>
+    <option value="Agri-Tech">Agri-Tech</option>
+    <option value="Soil & Irrigation">Soil & Irrigation</option>
+    <option value="Horticulture">Horticulture</option>
+  </select>
+  <select id="locationSelect">
+    <option value="">All Locations</option>
+    <option value="Chennai">Chennai</option>
+    <option value="Bangalore">Bangalore</option>
+    <option value="Delhi">Delhi</option>
+    <option value="Punjab">Punjab</option>
+  </select>
+  <button onclick="filterJobs()">Search</button>
+</div>
+
+<div class="internship-container" id="internshipContainer"></div>
+
+<div class="modal" id="modal">
+  <div class="modal-content" id="modalContent">
+    <h2>Apply for Internship</h2>
+    <p id="modalText"></p>
+    <button onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+const internships = [
+  {title:"Crop Science Intern", company:"AgroCorp", category:"Crop Science", location:"Chennai", stipend:"₹10,000", duration:"2 Months"},
+  {title:"Soil Analysis Trainee", company:"SoilTech", category:"Soil & Irrigation", location:"Bangalore", stipend:"₹12,000", duration:"3 Months"},
+  {title:"Agri-Tech Developer", company:"SmartFarms", category:"Agri-Tech", location:"Delhi", stipend:"₹15,000", duration:"6 Months"},
+  {title:"Horticulture Assistant", company:"GreenLeaf", category:"Horticulture", location:"Punjab", stipend:"₹8,000", duration:"2 Months"},
+  {title:"Organic Farming Intern", company:"FarmOrganic", category:"Crop Science", location:"Chennai", stipend:"₹9,500", duration:"3 Months"},
+  {title:"Precision Agri Intern", company:"AgroTech Solutions", category:"Agri-Tech", location:"Bangalore", stipend:"₹14,000", duration:"4 Months"},
+  {title:"Irrigation Specialist Intern", company:"WaterSmart", category:"Soil & Irrigation", location:"Delhi", stipend:"₹12,500", duration:"3 Months"},
+  {title:"Greenhouse Management Trainee", company:"EcoFarms", category:"Horticulture", location:"Punjab", stipend:"₹11,000", duration:"3 Months"},
+  {title:"Farm Data Analyst", company:"AgroData", category:"Agri-Tech", location:"Chennai", stipend:"₹15,000", duration:"6 Months"},
+  {title:"Crop Protection Intern", company:"PestControl Inc.", category:"Crop Science", location:"Bangalore", stipend:"₹10,500", duration:"2 Months"},
+  {title:"Soil Fertility Analyst", company:"SoilSmart", category:"Soil & Irrigation", location:"Delhi", stipend:"₹13,000", duration:"4 Months"},
+  {title:"Agri-Software Trainee", company:"FarmTech", category:"Agri-Tech", location:"Punjab", stipend:"₹16,000", duration:"6 Months"},
+  {title:"Urban Farming Intern", company:"CityFarms", category:"Horticulture", location:"Chennai", stipend:"₹9,000", duration:"2 Months"},
+  {title:"Smart Irrigation Intern", company:"AquaTech", category:"Soil & Irrigation", location:"Bangalore", stipend:"₹12,500", duration:"3 Months"},
+  {title:"Agro-Digital Marketing Intern", company:"AgroBuzz", category:"Agri-Tech", location:"Delhi", stipend:"₹14,500", duration:"4 Months"},
+  {title:"Seed Development Intern", company:"SeedGrow", category:"Crop Science", location:"Punjab", stipend:"₹11,000", duration:"3 Months"},
+  {title:"Hydroponics Trainee", company:"GreenSolutions", category:"Horticulture", location:"Chennai", stipend:"₹10,500", duration:"2 Months"},
+  {title:"Precision Soil Mapping Intern", company:"SoilTech", category:"Soil & Irrigation", location:"Bangalore", stipend:"₹13,500", duration:"4 Months"},
+  {title:"Farm Robotics Intern", company:"AgroBotics", category:"Agri-Tech", location:"Delhi", stipend:"₹15,500", duration:"6 Months"},
+  {title:"Plant Health Intern", company:"CropCare", category:"Crop Science", location:"Punjab", stipend:"₹12,000", duration:"3 Months"}
+];
+
+const internshipContainer = document.getElementById("internshipContainer");
+const searchInput = document.getElementById("searchInput");
+const categorySelect = document.getElementById("categorySelect");
+const locationSelect = document.getElementById("locationSelect");
+const modal = document.getElementById("modal");
+const modalText = document.getElementById("modalText");
+
+function renderJobs(list){
+  internshipContainer.innerHTML = "";
+  list.forEach(job => {
+    const card = document.createElement("div");
+    card.className = "internship-card";
+    card.innerHTML = `
+      <div class="job-title">${job.title}</div>
+      <div class="job-details">
+        Company: ${job.company}<br>
+        Category: ${job.category}<br>
+        Location: ${job.location}<br>
+        Stipend: ${job.stipend}<br>
+        Duration: ${job.duration}
+      </div>
+      <div class="job-actions">
+        <button onclick="applyJob('${job.title}','${job.company}')">Apply Now</button>
+      </div>
+    `;
+    internshipContainer.appendChild(card);
+  });
+}
+
+function applyJob(title, company){
+  modalText.innerText = `You have applied for "${title}" at "${company}". Good luck! 🚀`;
+  modal.style.display = "flex";
+}
+
+function closeModal(){
+  modal.style.display = "none";
+}
+
+function filterJobs(){
+  const keyword = searchInput.value.toLowerCase();
+  const category = categorySelect.value;
+  const location = locationSelect.value;
+
+  const filtered = internships.filter(job => 
+    (job.title.toLowerCase().includes(keyword) || job.company.toLowerCase().includes(keyword)) &&
+    (category ? job.category === category : true) &&
+    (location ? job.location === location : true)
+  );
+
+  renderJobs(filtered);
+}
+
+// Initial render
+renderJobs(internships);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgroSense — Crop Science Learning Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-1: #07131a;
+      --bg-2: #072629;
+      --glass: rgba(255,255,255,0.04);
+      --accent: #19c37d;
+      --accent-2: #00d4ff;
+      --card: rgba(255,255,255,0.03);
+      --muted: rgba(255,255,255,0.6);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(25,195,125,0.08), transparent),
+                  linear-gradient(180deg,var(--bg-1),var(--bg-2));
+      color:#e9f7f1;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:28px;
+      display:flex;
+      gap:24px;
+      align-items:flex-start;
+      justify-content:center;
+    }
+
+    /* Layout */
+    .shell{
+      width:1200px;
+      max-width:95%;
+      display:grid;
+      grid-template-columns: 420px 1fr 320px;
+      gap:22px;
+      align-items:start;
+    }
+
+    /* Left column - Explorer + modules */
+    .panel{
+      background:var(--card);
+      border-radius:14px;
+      padding:18px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.6);
+      backdrop-filter: blur(6px);
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:12px; margin-bottom:10px;
+    }
+    .logo{
+      width:54px; height:54px; border-radius:12px;
+      background:linear-gradient(180deg,var(--accent),#0aa26f);
+      display:flex; align-items:center; justify-content:center; font-weight:800; color:#042018;
+      box-shadow:0 6px 18px rgba(25,195,125,0.14), inset 0 -6px 18px rgba(0,0,0,0.12);
+    }
+    .title{font-size:1.05rem; font-weight:700; letter-spacing:0.2px}
+    .subtitle{font-size:0.78rem; color:var(--muted)}
+
+    /* Crop explorer */
+    .explorer{
+      margin-top:14px;
+    }
+    .explorer h3{margin:0 0 10px 0; font-size:1rem}
+    .plant-stage{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:12px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .plant-canvas{
+      width:120px; height:120px; border-radius:10px; overflow:hidden; position:relative;
+      background:linear-gradient(180deg,#052622, #0b2b1f);
+      box-shadow: inset 0 -10px 20px rgba(0,0,0,0.4);
+      display:flex; align-items:flex-end; justify-content:center;
+    }
+
+    /* simple procedural plant layers */
+    .plant-layer{ position:absolute; bottom:12px; width:80%; left:10%; transform-origin:bottom center; }
+    .stem{ width:6px; height:40px; background:linear-gradient(180deg,#64d08c,#0b6f44); border-radius:6px; margin:0 auto; }
+    .leaf{ width:40px; height:18px; background:linear-gradient(90deg,#19c37d,#0a8d53); border-radius:24px; position:absolute; left:50%; top:40%; transform-origin:left center; box-shadow:0 4px 10px rgba(0,0,0,0.35); }
+    .leaf.r{ transform:rotate(20deg) translateX(4px); }
+    .leaf.l{ transform:rotate(-20deg) translateX(-4px); }
+
+    .slider-row{ display:flex; gap:10px; align-items:center; margin-top:12px; }
+    input[type=range]{ width:100%; accent-color:var(--accent); }
+
+    .metrics{
+      display:flex; gap:10px; margin-top:12px; justify-content:space-between;
+      font-size:0.85rem; color:var(--muted);
+    }
+
+    /* Modules list */
+    .modules h4{ margin:8px 0; font-size:0.95rem; }
+    .module-list{ display:grid; gap:10px; max-height:300px; overflow:auto; padding-right:6px; }
+    .module{
+      display:flex; gap:10px; align-items:center; padding:10px; border-radius:10px;
+      background:linear-gradient(180deg, rgba(0,0,0,0.12), rgba(255,255,255,0.02));
+      transition:transform .22s, box-shadow .22s;
+      cursor:pointer;
+    }
+    .module:hover{ transform:translateY(-6px); box-shadow:0 8px 30px rgba(11,120,70,0.12); }
+    .module .badge{ width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#042018; background:linear-gradient(180deg,var(--accent),#0aa26f); }
+    .module .m-info{ flex:1 }
+    .m-title{ font-weight:600; font-size:0.95rem }
+    .m-desc{ font-size:0.78rem; color:var(--muted) }
+
+    /* Center area - content reader, TTS, quiz */
+    .center{
+      display:flex; flex-direction:column; gap:16px;
+    }
+    .reader{
+      padding:18px; border-radius:14px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      min-height:250px; box-shadow:0 8px 30px rgba(0,0,0,0.6);
+    }
+    .reader h2{ margin:0; font-size:1.25rem }
+    .reader .meta{ color:var(--muted); margin-top:6px; font-size:0.88rem }
+    .reader .content{ margin-top:12px; line-height:1.55; color:#e6fff4 }
+    .controls-row{ display:flex; gap:10px; margin-top:14px; align-items:center; flex-wrap:wrap }
+    .btn{
+      padding:10px 14px; border-radius:12px; border:none; background:linear-gradient(90deg,var(--accent),#0fb070); color:#042018; font-weight:700;
+      cursor:pointer; box-shadow:0 6px 18px rgba(25,195,125,0.12);
+    }
+    .btn.secondary{ background:transparent; border:1px solid rgba(255,255,255,0.08); color:var(--muted); font-weight:600; box-shadow:none; }
+    .tts-status{ font-size:0.86rem; color:var(--muted); margin-left:6px }
+
+    /* Quiz card */
+    .quiz{
+      margin-top:12px; padding:12px; border-radius:12px; background:rgba(255,255,255,0.02);
+    }
+    .question{ font-weight:700; margin-bottom:8px }
+    .options{ display:grid; gap:8px }
+    .opt{
+      padding:10px; border-radius:10px; cursor:pointer; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.02);
+    }
+    .opt.correct{ background:linear-gradient(90deg,#d5ffd8,#a5ffc8); color:#052018; border-color:rgba(0,255,132,0.3) }
+    .opt.wrong{ background:linear-gradient(90deg,#ffd6d6,#ffc2c2); color:#3b0000; border-color:rgba(255,0,0,0.15) }
+
+    /* Right column - search, weather, progress */
+    .panel-right{ display:flex; flex-direction:column; gap:12px; min-height:300px; }
+    .searchbox{ display:flex; gap:8px; align-items:center; background:var(--glass); padding:10px; border-radius:12px; }
+    .searchbox input{ flex:1; padding:8px 10px; border-radius:8px; border:none; outline:none; background:transparent; color:inherit }
+    .search-results{ max-height:240px; overflow:auto; margin-top:8px; display:grid; gap:8px; }
+
+    .small-card{ padding:12px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); }
+    .weather{ display:flex; gap:12px; align-items:center; justify-content:space-between }
+    .weather .left{ display:flex; gap:10px; align-items:center }
+    .weather .temp{ font-size:1.6rem; font-weight:800; color:var(--accent) }
+    .progress{ padding:10px; border-radius:10px; background:linear-gradient(90deg,#021b17,#07322a); }
+    .progress-bar{ height:12px; background:rgba(255,255,255,0.06); border-radius:10px; overflow:hidden }
+    .progress-fill{ height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); width:0%; transition:width .8s ease }
+
+    /* footer small */
+    .meta-footer{ font-size:0.78rem; color:var(--muted); margin-top:6px; text-align:right }
+
+    /* responsiveness */
+    @media (max-width:1100px){
+      .shell{ grid-template-columns: 1fr; }
+      .panel-right{ order:3 }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" role="application" aria-label="AgroSense Crop Science Hub">
+
+    <!-- LEFT: Explorer & Modules -->
+    <div class="panel" aria-hidden="false">
+      <div class="brand" aria-hidden="false">
+        <div class="logo">AS</div>
+        <div>
+          <div class="title">AgroSense — Crop Science</div>
+          <div class="subtitle">Interactive learning for students & practitioners</div>
+        </div>
+      </div>
+
+      <!-- Plant Explorer -->
+      <div class="explorer" aria-labelledby="explorerTitle">
+        <h3 id="explorerTitle">Interactive Crop Explorer</h3>
+        <div class="plant-stage" role="group" aria-label="plant growth preview">
+          <div class="plant-canvas" id="plantCanvas" aria-hidden="false">
+            <!-- plant layers inserted by JS -->
+          </div>
+          <div style="flex:1">
+            <div style="display:flex;flex-direction:column;height:100%">
+              <label style="font-size:0.86rem;color:var(--muted)">Growth stage</label>
+              <div class="slider-row" style="align-items:center">
+                <input id="growthSlider" type="range" min="0" max="4" value="0" />
+              </div>
+              <div class="metrics">
+                <div id="gStage">Stage: Seedling</div>
+                <div id="gHealth">Health: Good 🌿</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button id="autoGrow" class="btn">Auto Play Growth</button>
+          <button id="resetPlant" class="btn secondary">Reset</button>
+          <button id="downloadPNG" class="btn secondary">Export Image</button>
+        </div>
+      </div>
+
+      <!-- Learning modules -->
+      <div class="modules" style="margin-top:16px">
+        <h4>Smart Learning Modules</h4>
+        <div class="module-list" id="moduleList" role="list">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: Reader, TTS, Quiz -->
+    <div class="center">
+      <div class="reader" role="region" aria-live="polite" aria-label="Learning content">
+        <h2 id="readerTitle">Welcome — Crop Science Learning Hub</h2>
+        <div class="meta" id="readerMeta">Select a module to start • Voice narration available</div>
+        <div class="content" id="readerContent">
+          Choose a learning module on the left. Use the TTS buttons to listen. Your progress and quiz scores are saved locally.
+        </div>
+
+        <div class="controls-row" aria-hidden="false">
+          <button id="playTTS" class="btn">🔊 Play Narration</button>
+          <button id="stopTTS" class="btn secondary">⏹ Stop</button>
+          <button id="bookmark" class="btn secondary">🔖 Bookmark</button>
+          <div class="tts-status" id="ttsStatus">TTS: idle</div>
+        </div>
+
+        <!-- Quiz area -->
+        <div class="quiz" id="quizArea" aria-live="polite" hidden>
+          <div class="question" id="qText"></div>
+          <div class="options" id="qOptions"></div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button id="nextQ" class="btn secondary">Next Question</button>
+            <button id="finishQ" class="btn">Finish Quiz</button>
+            <div style="margin-left:auto;color:var(--muted)" id="quizProgress">0/0</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Additional center tools: search knowledge & simulator -->
+      <div style="display:flex;gap:12px">
+        <div class="panel" style="flex:1">
+          <h4 style="margin:0 0 8px 0">AI Crop Knowledge Search</h4>
+          <input id="aiSearch" type="text" placeholder="Type crop name (e.g., rice, maize)" style="width:100%;padding:10px;border-radius:10px;border:none;outline:none;background:rgba(255,255,255,0.03);color:inherit">
+          <div id="aiResult" style="margin-top:10px;color:var(--muted)">Try: "rice", "maize", "wheat"</div>
+        </div>
+
+        <div class="panel" style="width:260px">
+          <h4 style="margin:0 0 8px 0">Quick Simulator</h4>
+          <div style="display:grid;gap:8px">
+            <label style="font-size:0.85rem;color:var(--muted)">Soil moisture (%)</label>
+            <input id="simMoist" type="range" min="10" max="90" value="45">
+            <label style="font-size:0.85rem;color:var(--muted)">Temperature (°C)</label>
+            <input id="simTemp" type="range" min="10" max="40" value="28">
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="runSim" class="btn">Run</button>
+              <div id="simResult" style="color:var(--muted);font-size:0.9rem">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Search, weather, progress -->
+    <div class="panel panel-right" aria-hidden="false">
+      <div class="small-card searchbox" role="search">
+        <input id="globalSearch" placeholder="Search modules, terms, quizzes..." aria-label="Search modules">
+        <button id="searchBtn" class="btn secondary">Search</button>
+      </div>
+
+      <div class="small-card weather" role="status" aria-live="polite">
+        <div class="left">
+          <div style="font-size:1.1rem;font-weight:700">Local Weather</div>
+          <div style="color:var(--muted)">Auto-simulated • uses device location when allowed</div>
+        </div>
+        <div style="text-align:right">
+          <div class="temp" id="wTemp">--°C</div>
+          <div id="wIcon" style="font-size:1.2rem">☀️</div>
+        </div>
+        <div style="width:100%;margin-top:10px;color:var(--muted);font-size:0.88rem" id="wSummary">Fetching...</div>
+      </div>
+
+      <div class="small-card progress" aria-hidden="false">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:700">Learning Progress</div>
+          <div id="progPercent">0%</div>
+        </div>
+        <div style="margin-top:8px" class="progress-bar" aria-hidden="false"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="meta-footer">Progress saved locally</div>
+      </div>
+
+      <div class="small-card" style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:700">Bookmarks</div>
+          <button id="clearBookmarks" class="btn secondary">Clear</button>
+        </div>
+        <div id="bookmarksList" style="min-height:60px;color:var(--muted)"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+  /************************************************************************
+   * Data & helpers
+   *************************************************************************/
+  const modules = [
+    { id:'crop-phys', title:'Crop Physiology', desc:'Growth stages, photosynthesis, water relations, and yield formation.',
+      content: `<p><strong>Crop physiology</strong> studies how crops grow from seed to harvest. Key topics: germination, vegetative growth, reproductive stage, photosynthesis, and partitioning of assimilates to yield.</p>
+                <p>Water relations, stomatal behavior, and nutrient uptake are core to maximizing productivity.</p>`,
+      quiz: [
+        { q:'Which stage follows germination?', a:['Vegetative','Maturity','Dormancy','Harvest'], correct:0 },
+        { q:'Photosynthesis primarily occurs in which organ?', a:['Leaf','Root','Stem','Flower'], correct:0 }
+      ]
+    },
+    { id:'soil-health', title:'Soil Health & Fertility', desc:'Soil structure, pH, nutrients, testing, and amendments.',
+      content: `<p>Soil health depends on physical structure, chemistry (pH, salts), and biology (microbes). <em>Soil tests</em> guide fertilizer and lime application.</p>`,
+      quiz: [
+        { q:'Soil pH affects nutrient availability. True or False?', a:['True','False'], correct:0 },
+        { q:'Which nutrient is macronutrient?', a:['Nitrogen','Iron','Zinc','Manganese'], correct:0 }
+      ]
+    },
+    { id:'irrigation', title:'Irrigation & Water Management', desc:'Drip, sprinkler, scheduling, sensors and water use efficiency.',
+      content: `<p>Smart irrigation optimizes crop water use. Techniques include <strong>drip</strong> and <strong>micro-sprinkler</strong> systems. Soil moisture sensors enable precision scheduling.</p>`,
+      quiz: [
+        { q:'Which irrigation is best for water saving?', a:['Drip','Flood','Sprinkler','Furrow'], correct:0 },
+        { q:'Sensors measure soil moisture in what units?', a:['% or VWC','ppm','kg','m'], correct:0 }
+      ]
+    },
+    { id:'pest-disease', title:'Pest & Disease Management', desc:'Identify, scout, and manage pests using IPM principles.',
+      content: `<p>Integrated Pest Management (IPM) includes monitoring, cultural practices, biological control, and targeted pesticides when needed.</p>`,
+      quiz: [
+        { q:'IPM stands for?', a:['Integrated Pest Management','Immediate Pest Measure','Internal Pest Module','Integrated Planting Method'], correct:0 },
+        { q:'Scout fields to determine?', a:['Pest pressure','Soil pH','Market price','Seed size'], correct:0 }
+      ]
+    },
+    { id:'crop-rot', title:'Crop Rotation & Systems', desc:'Rotations, intercropping, and sustainable systems.',
+      content: `<p>Crop rotation reduces pests, improves soil fertility, and diversifies farm output. Intercropping can increase resilience.</p>`,
+      quiz: [
+        { q:'Rotation reduces which of the following?', a:['Pest buildup','Harvest speed','Soil depth','Sunlight'], correct:0 },
+        { q:'Legume rotation adds which nutrient?', a:['Nitrogen','Phosphorus','Potassium','Calcium'], correct:0 }
+      ]
+    },
+    { id:'precision', title:'Precision Farming', desc:'Sensors, drones, satellite & data-driven decisions.',
+      content: `<p>Precision agriculture uses sensors, GPS, drones and analytics to apply inputs variably across fields, improving efficiency.</p>`,
+      quiz: [
+        { q:'Precision farming reduces what?', a:['Input wastage','Crop variety','Market demand','Labor laws'], correct:0 },
+        { q:'Which platform is commonly used for field maps?', a:['GIS/Leaflet/Google Earth (maps)','Word processor','Spreadsheet','Email'], correct:0 }
+      ]
+    }
+  ];
+
+  function $(s){ return document.querySelector(s) }
+  function createEl(tag,attrs={},children=[]){
+    const el=document.createElement(tag);
+    for(const k in attrs) el.setAttribute(k, attrs[k]);
+    for(const c of children) el.append(c);
+    return el;
+  }
+
+  /************************************************************************
+   * Plant explorer: procedural simplified plant renderer
+   *************************************************************************/
+  const plantCanvas = $('#plantCanvas');
+  const growthSlider = $('#growthSlider');
+  const gStage = $('#gStage');
+  const gHealth = $('#gHealth');
+  const autoGrowBtn = $('#autoGrow');
+  const resetPlantBtn = $('#resetPlant');
+  const downloadPNG = $('#downloadPNG');
+
+  const stageNames = ['Seedling','Vegetative','Early Reproductive','Grain Filling','Maturity'];
+  let autoInterval = null;
+
+  function renderPlant(stage){
+    plantCanvas.innerHTML = ''; // clear
+    // pot / soil
+    const soil = document.createElement('div');
+    soil.style.position='absolute';
+    soil.style.bottom='0'; soil.style.left='0'; soil.style.right='0';
+    soil.style.height='28px'; soil.style.background='linear-gradient(180deg,#4b2c12,#2f1608)';
+    plantCanvas.appendChild(soil);
+
+    // stem length by stage
+    const stemHeight = 24 + stage*28; // px
+    const stem = document.createElement('div');
+    stem.className = 'plant-layer stem';
+    stem.style.height = stemHeight + 'px';
+    stem.style.margin = '0 auto';
+    plantCanvas.appendChild(stem);
+
+    // leaves count by stage
+    const leaves = Math.min(6, 1 + Math.floor(stage*1.8));
+    for(let i=0;i<leaves;i++){
+      const leaf = document.createElement('div');
+      leaf.className = 'plant-layer leaf ' + (i%2==0?'l':'r');
+      // stagger position
+      leaf.style.top = (stemHeight - (i*14)) + 'px';
+      leaf.style.transform = (i%2==0? 'rotate(-18deg)':'rotate(18deg)') + ` translateX(${(i%2==0?-6:6)}px)`;
+      leaf.style.opacity = 0.9;
+      plantCanvas.appendChild(leaf);
+    }
+
+    // flower / grain visual at higher stages
+    if(stage >= 2){
+      const head = document.createElement('div');
+      head.style.position='absolute';
+      head.style.bottom = (stemHeight + 10) + 'px';
+      head.style.left='50%';
+      head.style.transform='translateX(-50%)';
+      head.style.width='36px';
+      head.style.height='36px';
+      head.style.borderRadius='18px';
+      head.style.background = 'radial-gradient(circle,#ffd480,#ffb84d)';
+      head.style.boxShadow = '0 8px 18px rgba(255,184,77,0.18)';
+      plantCanvas.appendChild(head);
+    }
+
+    // update metrics text
+    gStage.textContent = `Stage: ${stageNames[stage] || 'Unknown'}`;
+    const healthScore = Math.max(40, 90 - (stage*6) + (Math.floor(Math.random()*8)-4));
+    gHealth.textContent = `Health: ${healthScore}% ${healthScore>70?'🌿':'⚠️'}`;
+  }
+
+  function setStage(v){
+    growthSlider.value = v;
+    renderPlant(Number(v));
+  }
+
+  // init
+  renderPlant(0);
+
+  autoGrowBtn.addEventListener('click', ()=>{
+    if(autoInterval){ clearInterval(autoInterval); autoInterval=null; autoGrowBtn.textContent='Auto Play Growth'; return; }
+    let s = Number(growthSlider.value);
+    autoGrowBtn.textContent='Stop Auto';
+    autoInterval = setInterval(()=>{
+      s = (s+1) % 5;
+      setStage(s);
+      if(s===4){ clearInterval(autoInterval); autoInterval=null; autoGrowBtn.textContent='Auto Play Growth'; }
+    }, 1100);
+  });
+  resetPlantBtn.addEventListener('click', ()=> setStage(0));
+  growthSlider.addEventListener('input', (e)=> setStage(e.target.value));
+
+  // export plant canvas as PNG (simple technique: clone as SVG-like using HTML2Canvas not used -> fallback: draw to canvas)
+  downloadPNG.addEventListener('click', ()=> {
+    // draw a minimalistic snapshot using canvas
+    const cvs = document.createElement('canvas');
+    cvs.width=300; cvs.height=300;
+    const ctx=cvs.getContext('2d');
+    // background
+    ctx.fillStyle='#042018'; ctx.fillRect(0,0,cvs.width,cvs.height);
+    // draw stem & leaves based on stage
+    const stage = Number(growthSlider.value);
+    ctx.fillStyle='#0b6f44';
+    const stemH = 40 + stage*28;
+    ctx.fillRect(150-3, 220-stemH, 6, stemH);
+    // leaves
+    ctx.fillStyle='#19c37d';
+    for(let i=0;i<Math.min(6,1+Math.floor(stage*1.8));i++){
+      const y = 220 - (i*14) - 10;
+      if(i%2===0) ctx.fillRect(120, y, 40, 16); else ctx.fillRect(140, y, 40, 16);
+    }
+    // blob head
+    if(stage>=2){
+      ctx.fillStyle='#ffb84d'; ctx.beginPath(); ctx.arc(150, 220-stemH - 18, 18,0,Math.PI*2); ctx.fill();
+    }
+    const url = cvs.toDataURL('image/png');
+    const a = document.createElement('a'); a.href=url; a.download='plant_snapshot.png'; a.click();
+  });
+
+  /************************************************************************
+   * Modules list & reader, quiz
+   *************************************************************************/
+  const moduleListEl = $('#moduleList');
+  const readerTitle = $('#readerTitle');
+  const readerContent = $('#readerContent');
+  const readerMeta = $('#readerMeta');
+  const playTTS = $('#playTTS');
+  const stopTTS = $('#stopTTS');
+  const ttsStatus = $('#ttsStatus');
+  const bookmarkBtn = $('#bookmark');
+  const bookmarksList = $('#bookmarksList');
+
+  // render modules
+  function renderModules(){
+    moduleListEl.innerHTML = '';
+    modules.forEach(m=>{
+      const el = document.createElement('div');
+      el.className='module';
+      el.tabIndex = 0;
+      el.innerHTML = `<div class="badge">${m.title.split(' ').map(s=>s[0]).slice(0,2).join('')}</div>
+                      <div class="m-info"><div class="m-title">${m.title}</div><div class="m-desc">${m.desc}</div></div>`;
+      el.addEventListener('click', ()=> openModule(m.id));
+      el.addEventListener('keydown', (e)=> { if(e.key==='Enter') openModule(m.id) });
+      moduleListEl.appendChild(el);
+    });
+  }
+  renderModules();
+
+  // state
+  let activeModule = null;
+  let speechUtter = null;
+
+  function openModule(id){
+    const m = modules.find(x=>x.id===id);
+    if(!m) return;
+    activeModule = m;
+    readerTitle.textContent = m.title;
+    readerMeta.textContent = `Module • ${m.title}`;
+    readerContent.innerHTML = m.content;
+    // prepared quiz
+    startQuiz(m.quiz || []);
+    // progress bookmark highlight stored
+    saveProgress('lastModule', id);
+    updateProgressUI();
+  }
+
+  /************************************************************************
+   * Text-to-Speech (TTS)
+   *************************************************************************/
+  function speak(text){
+    if(!('speechSynthesis' in window)){ alert('TTS not supported'); return; }
+    window.speechSynthesis.cancel();
+    speechUtter = new SpeechSynthesisUtterance(text.replace(/<[^>]*>/g,''));
+    speechUtter.lang = 'en-US';
+    speechUtter.rate = 1;
+    speechUtter.pitch = 1;
+    speechUtter.onstart = ()=> ttsStatus.textContent = 'TTS: speaking...';
+    speechUtter.onend = ()=> ttsStatus.textContent = 'TTS: idle';
+    window.speechSynthesis.speak(speechUtter);
+  }
+  playTTS.addEventListener('click', ()=>{
+    const html = readerContent.innerHTML || readerTitle.textContent;
+    speak(html);
+  });
+  stopTTS.addEventListener('click', ()=> { window.speechSynthesis.cancel(); ttsStatus.textContent='TTS: stopped' });
+
+  /************************************************************************
+   * Bookmarks
+   *************************************************************************/
+  const BOOKMARKS_KEY = 'agrosense_bookmarks_v1';
+  function loadBookmarks(){ return JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '[]'); }
+  function saveBookmarks(list){ localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list)); }
+  function renderBookmarks(){
+    const list = loadBookmarks();
+    if(list.length===0){ bookmarksList.textContent = 'No bookmarks yet'; return; }
+    bookmarksList.innerHTML = '';
+    list.forEach(it=>{
+      const el = document.createElement('div'); el.style.padding='6px 8px'; el.style.borderRadius='8px';
+      el.style.cursor='pointer'; el.style.background='rgba(255,255,255,0.02)';
+      el.textContent = it.title;
+      el.addEventListener('click', ()=> openModule(it.id));
+      bookmarksList.appendChild(el);
+    });
+  }
+  bookmarkBtn.addEventListener('click', ()=>{
+    if(!activeModule){ alert('Open a module first'); return; }
+    const list = loadBookmarks();
+    if(!list.find(x=>x.id===activeModule.id)) list.push({ id: activeModule.id, title: activeModule.title });
+    saveBookmarks(list); renderBookmarks();
+  });
+  $('#clearBookmarks').addEventListener('click', ()=> { localStorage.removeItem(BOOKMARKS_KEY); renderBookmarks(); });
+
+  renderBookmarks();
+
+  /************************************************************************
+   * Quiz engine
+   *************************************************************************/
+  const quizArea = $('#quizArea');
+  const qText = $('#qText'), qOptions = $('#qOptions');
+  const nextQ = $('#nextQ'), finishQ = $('#finishQ'), quizProgress = $('#quizProgress');
+  let currentQuiz = [], quizIndex = 0, correctCount = 0;
+
+  function startQuiz(questions){
+    currentQuiz = questions.map(q=> ({...q}) );
+    if(currentQuiz.length===0){ quizArea.hidden=true; return; }
+    quizIndex=0; correctCount=0; quizArea.hidden=false;
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    if(quizIndex >= currentQuiz.length){ // finished
+      qText.textContent = 'Quiz completed!';
+      qOptions.innerHTML = `<div style="color:var(--muted)">You answered ${correctCount} of ${currentQuiz.length} correctly.</div>`;
+      quizProgress.textContent = `${quizIndex}/${currentQuiz.length}`;
+      return;
+    }
+    const q = currentQuiz[quizIndex];
+    qText.textContent = q.q;
+    qOptions.innerHTML = '';
+    q.a.forEach((opt,i)=>{
+      const el = document.createElement('div');
+      el.className = 'opt';
+      el.tabIndex = 0;
+      el.textContent = opt;
+      el.addEventListener('click', ()=> selectOption(i));
+      el.addEventListener('keydown', (e)=> { if(e.key==='Enter') selectOption(i) });
+      qOptions.appendChild(el);
+    });
+    quizProgress.textContent = `${quizIndex+1}/${currentQuiz.length}`;
+  }
+
+  function selectOption(i){
+    const q = currentQuiz[quizIndex];
+    const opts = Array.from(qOptions.children);
+    opts.forEach((el,idx)=> {
+      el.classList.remove('correct','wrong');
+      el.style.pointerEvents='none';
+      if(idx === q.correct){ el.classList.add('correct'); }
+      if(idx === i && idx !== q.correct){ el.classList.add('wrong'); }
+    });
+    if(i === q.correct) correctCount++;
+    quizIndex++;
+  }
+  nextQ.addEventListener('click', ()=> { if(quizIndex < currentQuiz.length) renderQuestion(); else alert('No more questions') });
+  finishQ.addEventListener('click', ()=> {
+    quizArea.hidden = true;
+    alert(`Quiz finished. Score: ${correctCount}/${currentQuiz.length}`);
+    // save progress
+    const saved = JSON.parse(localStorage.getItem('agrosense_progress')||'{}');
+    saved.lastScore = `${correctCount}/${currentQuiz.length}`;
+    localStorage.setItem('agrosense_progress', JSON.stringify(saved));
+    updateProgressUI();
+  });
+
+  /************************************************************************
+   * AI-like search (local dataset) and quick simulator
+   *************************************************************************/
+  $('#searchBtn').addEventListener('click', ()=> {
+    const q = $('#globalSearch').value.trim().toLowerCase();
+    if(!q) return alert('Type something to search');
+    // match modules & terms
+    const found = modules.filter(m => (m.title + ' ' + m.desc + ' ' + m.content).toLowerCase().includes(q));
+    $('#aiResult').innerHTML = found.length ? found.map(f=>`<div style="padding:6px;background:rgba(255,255,255,0.02);margin:6px 0;border-radius:8px;cursor:pointer" onclick="openModule('${f.id}')">${f.title}<div style="color:var(--muted);font-size:0.85rem">${f.desc}</div></div>`).join('') : `<div style="color:var(--muted)">No results. Try different keywords (e.g., "soil", "irrigation")</div>`;
+  });
+
+  // simple "AI" search in center tool
+  $('#aiSearch').addEventListener('keydown', (e)=> {
+    if(e.key !== 'Enter') return;
+    const q = e.target.value.trim().toLowerCase();
+    if(!q) { $('#aiResult').textContent = 'Type a crop name to see guidance'; return; }
+    const db = {
+      rice: { ndvi:'0.68 - healthy', sow:'June-July', notes:'Flood-tolerant varieties perform well in lowland fields.'},
+      maize: { ndvi:'0.62', sow:'May-June', notes:'Requires well-drained soil; precision N application improves returns.'},
+      wheat: { ndvi:'0.74', sow:'Nov-Dec', notes:'Pay attention to terminal heat stress management.'}
+    };
+    const r = db[q];
+    if(r) $('#aiResult').innerHTML = `<strong>${q.toUpperCase()}</strong><div style="color:var(--muted)">${r.sow} • NDVI sample: ${r.ndvi}</div><p style="margin-top:8px">${r.notes}</p>`;
+    else $('#aiResult').textContent = 'No specific crop found in local DB — try rice, maize, wheat';
+  });
+
+  // Simulator
+  $('#runSim').addEventListener('click', ()=>{
+    const moist = Number($('#simMoist').value), temp = Number($('#simTemp').value);
+    let msg = '', advice = '';
+    if(moist < 30) { msg = 'Low moisture — irrigate soon.'; advice = 'Recommended: Drip irrigation 20-30 min'; }
+    else if(moist < 60) { msg = 'Soil moisture adequate.'; advice = 'Monitor and maintain'; }
+    else { msg = 'High moisture — risk of waterlogging.'; advice = 'Ensure drainage; postpone irrigation'; }
+    if(temp > 35) advice += ' • Heat stress risk: mulching recommended';
+    $('#simResult').textContent = `${msg} ${advice}`;
+  });
+
+  /************************************************************************
+   * Weather (simulated with Geolocation fallback)
+   *************************************************************************/
+  async function fetchLocalWeather(){
+    // Try geolocation (simulate local weather if not allowed)
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition((pos)=>{
+        // simple mock using coords -> we simulate a "realistic" result
+        const lat = pos.coords.latitude, lon = pos.coords.longitude;
+        // derive a pseudo-random weather based on lat/lon
+        const seed = Math.abs(Math.floor((lat+lon)*100)) % 5;
+        const temps = [26, 29, 22, 18, 32];
+        const icons = ['☀️','⛅','🌧️','🌩️','🌤️'];
+        $('#wTemp').textContent = temps[seed] + '°C';
+        $('#wIcon').textContent = icons[seed];
+        $('#wSummary').textContent = `${icons[seed]} Simulated summary for your location. Wind light.`;
+      }, (err)=>{
+        // fallback simulated
+        $('#wTemp').textContent = '28°C';
+        $('#wIcon').textContent = '☀️';
+        $('#wSummary').textContent = 'Location not shared — showing typical local farm weather.';
+      }, {timeout:4000});
+    } else {
+      $('#wTemp').textContent = '—';
+      $('#wSummary').textContent = 'Geolocation not supported';
+    }
+  }
+  fetchLocalWeather();
+
+  /************************************************************************
+   * Progress & local storage
+   *************************************************************************/
+  function saveProgress(key,val){
+    const s = JSON.parse(localStorage.getItem('agrosense_progress')||'{}');
+    s[key] = val;
+    localStorage.setItem('agrosense_progress', JSON.stringify(s));
+  }
+  function loadProgress(){
+    return JSON.parse(localStorage.getItem('agrosense_progress')||'{}');
+  }
+  function updateProgressUI(){
+    const p = loadProgress();
+    // compute a mock percent based on bookmarks + lastScore
+    const bookmarks = loadBookmarks().length;
+    const lastScore = p.lastScore ? (Number(p.lastScore.split('/')[0]) / Number(p.lastScore.split('/')[1])) : 0;
+    const percent = Math.min(100, Math.round((bookmarks*8) + (lastScore*40)));
+    $('#progressFill').style.width = percent + '%';
+    $('#progPercent').textContent = percent + '%';
+    $('#progPercent')?.setAttribute('aria-valuenow', percent);
+  }
+  updateProgressUI();
+
+  /************************************************************************
+   * Persistence: restore last module if present
+   *************************************************************************/
+  (function restoreLast(){
+    const s = loadProgress();
+    if(s.lastModule){
+      const m = modules.find(x=>x.id===s.lastModule);
+      if(m) openModule(m.id);
+    } else {
+      // open default
+      openModule(modules[0].id);
+    }
+  })();
+
+  /************************************************************************
+   * Small UX touches
+   *************************************************************************/
+  // global search
+  $('#globalSearch').addEventListener('keydown', (e)=> { if(e.key==='Enter') $('#searchBtn').click(); });
+
+  // load module filter with a subtle animation
+  setTimeout(()=> {
+    moduleListEl.querySelectorAll('.module').forEach((el,i)=> {
+      el.style.opacity = 0;
+      el.style.transform = 'translateY(8px)';
+      setTimeout(()=> { el.style.transition = 'all 320ms cubic-bezier(.2,.8,.2,1)'; el.style.opacity=1; el.style.transform='translateY(0)'; }, 80*i);
+    });
+  }, 240);
+
+  // expose a few functions for debugging/testing from console
+  window.agro = { modules, openModule, saveProgress, loadProgress };
+
+  // keyboard shortcut: "b" toggles bookmark, "r" toggles autoGrow
+  window.addEventListener('keydown', (e)=>{
+    if(e.key==='b') bookmarkBtn.click();
+    if(e.key==='r') autoGrowBtn.click();
+  });
+
+  </script>
+</body>
+</html>

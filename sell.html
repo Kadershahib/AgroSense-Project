@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell Produce - Farmer's Marketplace</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #004d00, #009933);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem;
+      font-size: 2.5rem;
+      font-weight: bold;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #00ff88;
+    }
+
+    .market-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 12px 40px rgba(0, 255, 136, 0.6);
+    }
+
+    .card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: #00ffcc;
+    }
+
+    .card input, .card select, .card button {
+      width: 100%;
+      padding: 0.8rem;
+      margin: 0.5rem 0;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .card input, .card select {
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+    }
+
+    .card button {
+      background: linear-gradient(90deg, #00ffcc, #00ff66);
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .card button:hover {
+      background: linear-gradient(90deg, #00cc99, #00ff33);
+    }
+
+    .price-suggestion {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+      color: #ffff66;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.5);
+      font-size: 1rem;
+    }
+
+    .floating {
+      position: absolute;
+      top: -40px;
+      left: -40px;
+      width: 120px;
+      height: 120px;
+      background: rgba(0, 255, 136, 0.3);
+      border-radius: 50%;
+      animation: float 6s infinite ease-in-out;
+      z-index: 0;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(30px); }
+    }
+
+    /* Navigation buttons */
+    .nav-buttons {
+      text-align: center;
+      margin: 2rem 0;
+    }
+    .nav-buttons a {
+      display: inline-block;
+      padding: 12px 25px;
+      margin: 0 10px;
+      background: linear-gradient(135deg, #00e5ff, #00ff99);
+      color: #000;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: 0.3s;
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+    }
+    .nav-buttons a:hover {
+      background: linear-gradient(135deg, #00ff99, #00e5ff);
+      box-shadow: 0 0 25px rgba(0, 255, 136, 0.9);
+    }
+  </style>
+</head>
+<body>
+  <header>🛒 Sell Your Produce</header>
+
+  <div class="market-container">
+    <!-- Upload product -->
+    <div class="card">
+      <h2>🌾 Add Your Crop</h2>
+      <input id="cropName" type="text" placeholder="Enter Crop Name">
+      <input id="cropQty" type="number" placeholder="Quantity (kg)">
+      <input id="cropImg" type="file" accept="image/*">
+      <button id="uploadBtn">Upload Crop</button>
+      <p id="priceSuggestion" class="price-suggestion">💡 AI Suggested Price: ₹52/kg</p>
+      <div class="floating"></div>
+    </div>
+
+    <!-- Marketplace listing -->
+    <div class="card">
+      <h2>📦 Recent Listings</h2>
+      <div id="listings">
+        <p>🌽 Maize - 200 kg @ ₹30/kg</p>
+        <p>🥔 Potato - 100 kg @ ₹22/kg</p>
+        <p>🍅 Tomato - 80 kg @ ₹18/kg</p>
+      </div>
+      <button id="viewMoreBtn">View More</button>
+      <div class="floating"></div>
+    </div>
+
+    <!-- Buyers connection -->
+    <div class="card">
+      <h2>🤝 Connect with Buyers</h2>
+      <select id="marketSelect">
+        <option value="">Choose Market</option>
+        <option>Koyambedu Market</option>
+        <option>Madurai Market</option>
+        <option>Coimbatore Market</option>
+      </select>
+      <button id="findBuyersBtn">Find Buyers</button>
+      <p id="buyerResult" class="price-suggestion"></p>
+      <div class="floating"></div>
+    </div>
+  </div>
+
+  <!-- Navigation buttons -->
+  <div class="nav-buttons">
+    <a href="pest.html">⬅ Back</a>
+    <a href="market-prices.html">Next ➡</a>
+  </div>
+
+  <footer>🌱 Empowering Farmers with Smart Selling Tools 🌱</footer>
+
+  <script>
+    // Upload crop
+    document.getElementById("uploadBtn").addEventListener("click", () => {
+      const name = document.getElementById("cropName").value;
+      const qty = document.getElementById("cropQty").value;
+      if (name && qty) {
+        alert(`✅ ${name} (${qty} kg) uploaded successfully!`);
+      } else {
+        alert("⚠️ Please enter crop name and quantity.");
+      }
+    });
+
+    // View more listings
+    document.getElementById("viewMoreBtn").addEventListener("click", () => {
+      const listings = document.getElementById("listings");
+      listings.innerHTML += `
+        <p>🌾 Wheat - 150 kg @ ₹28/kg</p>
+        <p>🥭 Mango - 60 kg @ ₹45/kg</p>
+        <p>🌶️ Chili - 40 kg @ ₹35/kg</p>
+      `;
+    });
+
+    // Find buyers
+    document.getElementById("findBuyersBtn").addEventListener("click", () => {
+      const market = document.getElementById("marketSelect").value;
+      const buyerResult = document.getElementById("buyerResult");
+      if (market) {
+        buyerResult.textContent = `🔔 5 Buyers found in ${market}!`;
+      } else {
+        buyerResult.textContent = "⚠️ Please select a market.";
+      }
+    });
+  </script>
+</body>
+</html>

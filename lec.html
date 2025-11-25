@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expert Lectures & Webinars</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+  body {
+    background: linear-gradient(135deg, #03001e, #7303c0, #ec38bc, #fdeff9);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-size: 400% 400%;
+    animation: gradientMove 15s ease infinite;
+  }
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  header {
+    text-align: center;
+    padding: 40px 10px;
+    font-size: 2.4rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #00ffff, #ff00ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .search-container {
+    display: flex;
+    justify-content: center;
+    margin: 25px 0;
+  }
+  .search-container input {
+    width: 50%;
+    padding: 12px 20px;
+    border-radius: 15px;
+    border: none;
+    font-size: 1rem;
+    outline: none;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    box-shadow: 0 0 15px rgba(255,255,255,0.2);
+    transition: 0.3s;
+  }
+  .search-container input:focus {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(0,255,255,0.6);
+  }
+  .container {
+    width: 90%;
+    margin: 0 auto 50px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 25px;
+  }
+  .card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 20px;
+    backdrop-filter: blur(15px);
+    transition: all 0.4s ease;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 0 30px #00ffff;
+  }
+  .card h3 {
+    font-size: 1.4rem;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .card p {
+    font-size: 0.95rem;
+    color: #e0e0e0;
+    margin-bottom: 15px;
+  }
+  .btn {
+    background: linear-gradient(90deg, #00ffff, #00ff88);
+    color: #001;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: 0.3s;
+  }
+  .btn:hover {
+    background: #fff;
+    color: #0077ff;
+    box-shadow: 0 0 20px #00ffff;
+    transform: scale(1.05);
+  }
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.9rem;
+    color: #b0b0b0;
+  }
+</style>
+</head>
+<body>
+
+<header>🎥 Expert Lectures & Webinars Hub</header>
+
+<div class="search-container">
+  <input type="text" id="searchBar" placeholder="🔍 Search lectures (AI, Drones, Climate...)">
+</div>
+
+<div class="container" id="lectureContainer"></div>
+
+<footer>🌱 Powered by AgroSense Education Network</footer>
+
+<script>
+const lectures = [
+  { title: "AI in Agriculture", desc: "How artificial intelligence transforms modern farming.", link: "https://www.youtube.com/watch?v=8vJf63JwqDg" },
+  { title: "Climate Smart Agriculture", desc: "Sustainable farming under changing climate.", link: "https://www.youtube.com/watch?v=7E3GrC2Gr5E" },
+  { title: "Smart Irrigation Systems", desc: "IoT-enabled irrigation for water optimization.", link: "https://www.youtube.com/watch?v=Hnyh96vIjaI" },
+  { title: "Hydroponics Explained", desc: "Learn about soilless vertical farming systems.", link: "https://www.youtube.com/watch?v=6vQkNKOwz2A" },
+  { title: "Agri Drones & Precision Farming", desc: "Using drones for crop monitoring.", link: "https://www.youtube.com/watch?v=VcN-8XfRH04" },
+  { title: "Sustainable Organic Farming", desc: "Organic methods and eco balance in agriculture.", link: "https://www.youtube.com/watch?v=EaxGeN3D1cI" },
+  { title: "Robotics in Agriculture", desc: "Automation revolution in agri-tech.", link: "https://www.youtube.com/watch?v=AtzJKeZ1y0E" },
+  { title: "Agri-Tech Startups", desc: "Latest innovations in agriculture entrepreneurship.", link: "https://www.youtube.com/watch?v=kRZDN1hWLRo" },
+  { title: "Data Analytics in Agriculture", desc: "Using data to improve crop yields.", link: "https://www.youtube.com/watch?v=ol9ZyqW9HnM" },
+  { title: "Soil Health & Fertility", desc: "The foundation of productive agriculture.", link: "https://www.youtube.com/watch?v=n57KSlS0bV4" },
+  { title: "Vertical Farming Explained", desc: "The future of urban food production.", link: "https://www.youtube.com/watch?v=KP3Y7LkT3F4" },
+  { title: "Water Conservation for Farmers", desc: "Efficient water management techniques.", link: "https://www.youtube.com/watch?v=cTWWvPu2bpI" },
+  { title: "Drone Mapping & Sensing", desc: "Advanced aerial mapping in agriculture.", link: "https://www.youtube.com/watch?v=icnQ8eKq-MQ" },
+  { title: "Future of Smart Farming", desc: "AI, IoT, and automation shaping the future.", link: "https://www.youtube.com/watch?v=3C87rw2NDyM" },
+  { title: "Global Food Security Challenges", desc: "Sustainability and food production in 2050.", link: "https://www.youtube.com/watch?v=Ehwx1T-4eAI" }
+];
+
+const container = document.getElementById('lectureContainer');
+const searchBar = document.getElementById('searchBar');
+
+function displayLectures(filtered = lectures) {
+  container.innerHTML = '';
+  filtered.forEach(l => {
+    const card = document.createElement('div');
+    card.classList.add('card');
+    card.innerHTML = `
+      <h3>${l.title}</h3>
+      <p>${l.desc}</p>
+      <button class="btn" onclick="window.open('${l.link}', '_blank')">🎬 Watch on YouTube</button>
+    `;
+    container.appendChild(card);
+  });
+}
+displayLectures();
+
+searchBar.addEventListener('keyup', () => {
+  const term = searchBar.value.toLowerCase();
+  const filtered = lectures.filter(l => l.title.toLowerCase().includes(term) || l.desc.toLowerCase().includes(term));
+  displayLectures(filtered);
+});
+</script>
+
+</body>
+</html>

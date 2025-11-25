@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Pest & Weed Identifier | Speechless OMG Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #8BC34A;
+            --primary-light: #9CCC65;
+            --primary-dark: #689F38;
+            --secondary: #FF9800;
+            --accent: #FF5722;
+            --danger: #F44336;
+            --warning: #FFC107;
+            --success: #4CAF50;
+            --dark: #2E3D32;
+            --light: #F5F9F0;
+            --gray: #90A4AE;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2f1a 0%, #2d4a2d 50%, #3d6b3d 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo i {
+            font-size: 3rem;
+            color: var(--primary);
+            filter: drop-shadow(0 0 10px rgba(139, 195, 74, 0.5));
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 15px rgba(139, 195, 74, 0.7);
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #8BC34A, #CDDC39);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tagline {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            transition: all 0.4s ease;
+            overflow: hidden;
+            color: var(--dark);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            box-shadow: 0 5px 15px rgba(139, 195, 74, 0.4);
+        }
+
+        .upload-section {
+            grid-column: 1 / 2;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--primary);
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(139, 195, 74, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            background: rgba(139, 195, 74, 0.1);
+            border-color: var(--primary-light);
+        }
+
+        .upload-area i {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        #image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            display: none;
+            margin: 0 auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .camera-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .camera-preview {
+            width: 100%;
+            height: 250px;
+            background: #333;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .camera-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(139, 195, 74, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #FFB74D);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #FFB74D, var(--secondary));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 152, 0, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #EF5350);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #EF5350, var(--danger));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(244, 67, 54, 0.4);
+        }
+
+        .result-section {
+            grid-column: 2 / 3;
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .identification-result {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .pest-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pest-image::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1615800098746-73af8261e3df?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.8;
+        }
+
+        .confidence-meter {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--success), var(--primary));
+            border-radius: 10px;
+            transition: width 1s ease;
+            width: 0%;
+        }
+
+        .confidence-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-top: 10px;
+        }
+
+        .pest-details {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .detail-value {
+            color: var(--gray);
+        }
+
+        .treatment-section {
+            margin-top: 30px;
+        }
+
+        .treatment-card {
+            background: rgba(139, 195, 74, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .treatment-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .treatment-desc {
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .threat-level {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+
+        .threat-low {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+        }
+
+        .threat-medium {
+            background: rgba(255, 193, 7, 0.2);
+            color: var(--warning);
+        }
+
+        .threat-high {
+            background: rgba(244, 67, 54, 0.2);
+            color: var(--danger);
+        }
+
+        .stats-section {
+            grid-column: 1 / 3;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .stats-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .stats-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats-label {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .history-section {
+            grid-column: 1 / 3;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .history-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .history-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .history-image {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .history-content {
+            flex: 1;
+        }
+
+        .history-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        .history-date {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .history-status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .status-identified {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+        }
+
+        .status-unknown {
+            background: rgba(158, 158, 158, 0.2);
+            color: #9E9E9E;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: rgba(139, 195, 74, 0.3);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .upload-section, .result-section, .stats-section, .history-section {
+                grid-column: 1 / 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements" id="floating-elements"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-bug"></i>
+                <h1>AI Pest & Weed Identifier</h1>
+            </div>
+            <p class="tagline">Advanced detection and treatment recommendations powered by artificial intelligence</p>
+        </header>
+
+        <div class="dashboard">
+            <div class="card upload-section">
+                <div class="card-header">
+                    <h2 class="card-title">Upload or Capture Image</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                </div>
+                
+                <div class="upload-area" id="upload-area">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <div class="upload-text">Upload Plant Image</div>
+                    <div class="upload-subtext">Drag & drop or click to browse</div>
+                    <input type="file" id="file-input" accept="image/*" style="display: none;">
+                </div>
+                
+                <img id="image-preview" alt="Preview">
+                
+                <div class="camera-section">
+                    <div class="camera-preview" id="camera-preview">
+                        <i class="fas fa-camera"></i>
+                        <span>Camera Preview</span>
+                    </div>
+                    <div class="camera-controls">
+                        <button class="btn btn-primary" id="start-camera">
+                            <i class="fas fa-video"></i> Start Camera
+                        </button>
+                        <button class="btn btn-secondary" id="capture-btn" disabled>
+                            <i class="fas fa-camera"></i> Capture
+                        </button>
+                        <button class="btn btn-danger" id="stop-camera" disabled>
+                            <i class="fas fa-stop"></i> Stop
+                        </button>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" id="analyze-btn" disabled>
+                    <i class="fas fa-search"></i> Analyze Image
+                </button>
+            </div>
+            
+            <div class="card result-section" id="result-section">
+                <div class="card-header">
+                    <h2 class="card-title">Identification Results</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+                
+                <div class="identification-result">
+                    <div class="pest-image">
+                        <i class="fas fa-bug"></i>
+                    </div>
+                    <h3 id="pest-name">Aphid Infestation</h3>
+                    <div class="confidence-meter">
+                        <div class="confidence-fill" id="confidence-fill"></div>
+                    </div>
+                    <div class="confidence-text" id="confidence-text">94% Confidence</div>
+                </div>
+                
+                <div class="pest-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Type:</span>
+                        <span class="detail-value" id="pest-type">Insect Pest</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Severity:</span>
+                        <span class="detail-value" id="pest-severity">High</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Affected Plants:</span>
+                        <span class="detail-value" id="affected-plants">Tomatoes, Peppers, Roses</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Season:</span>
+                        <span class="detail-value" id="pest-season">Spring, Summer</span>
+                    </div>
+                </div>
+                
+                <div class="treatment-section">
+                    <h3>Recommended Treatments</h3>
+                    <div class="treatment-card">
+                        <div class="treatment-title">
+                            <i class="fas fa-spray-can"></i>
+                            Organic Solution
+                            <span class="threat-level threat-low">Low Impact</span>
+                        </div>
+                        <p class="treatment-desc">Mix neem oil with water and a small amount of dish soap. Spray directly on affected plants every 5-7 days.</p>
+                    </div>
+                    <div class="treatment-card">
+                        <div class="treatment-title">
+                            <i class="fas fa-prescription-bottle"></i>
+                            Chemical Treatment
+                            <span class="threat-level threat-medium">Medium Impact</span>
+                        </div>
+                        <p class="treatment-desc">Apply insecticidal soap or horticultural oil. Follow manufacturer instructions carefully.</p>
+                    </div>
+                    <div class="treatment-card">
+                        <div class="treatment-title">
+                            <i class="fas fa-leaf"></i>
+                            Biological Control
+                            <span class="threat-level threat-low">Low Impact</span>
+                        </div>
+                        <p class="treatment-desc">Introduce ladybugs or lacewings to your garden as natural predators of aphids.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-section">
+                <div class="stats-card">
+                    <i class="fas fa-database stats-icon"></i>
+                    <div class="stats-value">5,247</div>
+                    <div class="stats-label">Pests in Database</div>
+                </div>
+                <div class="stats-card">
+                    <i class="fas fa-check-circle stats-icon"></i>
+                    <div class="stats-value">96.3%</div>
+                    <div class="stats-label">Accuracy Rate</div>
+                </div>
+                <div class="stats-card">
+                    <i class="fas fa-clock stats-icon"></i>
+                    <div class="stats-value">2.4s</div>
+                    <div class="stats-label">Avg. Identification Time</div>
+                </div>
+                <div class="stats-card">
+                    <i class="fas fa-users stats-icon"></i>
+                    <div class="stats-value">12,584</div>
+                    <div class="stats-label">Active Users</div>
+                </div>
+            </div>
+
+            <div class="card history-section">
+                <div class="card-header">
+                    <h2 class="card-title">Recent Identifications</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                </div>
+                <div class="history-grid">
+                    <div class="history-card">
+                        <div class="history-image" style="background: #8BC34A;">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-name">Japanese Beetle</div>
+                            <div class="history-date">June 12, 2023 • 94% Confidence</div>
+                            <span class="history-status status-identified">Identified</span>
+                        </div>
+                    </div>
+                    <div class="history-card">
+                        <div class="history-image" style="background: #FF9800;">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-name">Crabgrass</div>
+                            <div class="history-date">June 10, 2023 • 87% Confidence</div>
+                            <span class="history-status status-identified">Identified</span>
+                        </div>
+                    </div>
+                    <div class="history-card">
+                        <div class="history-image" style="background: #F44336;">
+                            <i class="fas fa-bug"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-name">Spider Mites</div>
+                            <div class="history-date">June 8, 2023 • 91% Confidence</div>
+                            <span class="history-status status-identified">Identified</span>
+                        </div>
+                    </div>
+                    <div class="history-card">
+                        <div class="history-image" style="background: #9E9E9E;">
+                            <i class="fas fa-question"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-name">Unknown Pest</div>
+                            <div class="history-date">June 5, 2023 • 42% Confidence</div>
+                            <span class="history-status status-unknown">Unknown</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>AI Pest & Weed Identifier &copy; 2023 | Advanced Agricultural AI Technology</p>
+        </footer>
+    </div>
+
+    <script>
+        // Create floating elements
+        function createFloatingElements() {
+            const container = document.getElementById('floating-elements');
+            const elementCount = 15;
+            
+            for (let i = 0; i < elementCount; i++) {
+                const element = document.createElement('div');
+                element.className = 'floating-element';
+                
+                // Random properties
+                const size = Math.random() * 20 + 10;
+                const left = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 15;
+                
+                element.style.width = `${size}px`;
+                element.style.height = `${size}px`;
+                element.style.left = `${left}%`;
+                element.style.animationDelay = `${delay}s`;
+                element.style.animationDuration = `${duration}s`;
+                element.style.opacity = Math.random() * 0.5 + 0.2;
+                
+                container.appendChild(element);
+            }
+        }
+
+        // Pest database
+        const pestDatabase = [
+            {
+                name: "Aphid Infestation",
+                type: "Insect Pest",
+                severity: "High",
+                affectedPlants: "Tomatoes, Peppers, Roses",
+                season: "Spring, Summer",
+                confidence: 94,
+                treatments: [
+                    {
+                        title: "Organic Solution",
+                        type: "low",
+                        description: "Mix neem oil with water and a small amount of dish soap. Spray directly on affected plants every 5-7 days."
+                    },
+                    {
+                        title: "Chemical Treatment",
+                        type: "medium",
+                        description: "Apply insecticidal soap or horticultural oil. Follow manufacturer instructions carefully."
+                    },
+                    {
+                        title: "Biological Control",
+                        type: "low",
+                        description: "Introduce ladybugs or lacewings to your garden as natural predators of aphids."
+                    }
+                ]
+            },
+            {
+                name: "Spider Mites",
+                type: "Arachnid Pest",
+                severity: "Medium",
+                affectedPlants: "Indoor Plants, Tomatoes, Beans",
+                season: "Summer",
+                confidence: 91,
+                treatments: [
+                    {
+                        title: "Water Spray",
+                        type: "low",
+                        description: "Spray plants with a strong stream of water to dislodge mites. Repeat every few days."
+                    },
+                    {
+                        title: "Miticide Application",
+                        type: "medium",
+                        description: "Apply a miticide specifically designed for spider mites. Ensure complete coverage."
+                    }
+                ]
+            },
+            {
+                name: "Powdery Mildew",
+                type: "Fungal Disease",
+                severity: "Medium",
+                affectedPlants: "Squash, Cucumbers, Roses",
+                season: "Spring, Fall",
+                confidence: 89,
+                treatments: [
+                    {
+                        title: "Baking Soda Solution",
+                        type: "low",
+                        description: "Mix 1 tablespoon baking soda, 1/2 teaspoon liquid soap, and 1 gallon of water. Spray weekly."
+                    },
+                    {
+                        title: "Fungicide Treatment",
+                        type: "medium",
+                        description: "Apply a sulfur-based or potassium bicarbonate fungicide at first sign of infection."
+                    }
+                ]
+            },
+            {
+                name: "Cabbage Worm",
+                type: "Insect Pest",
+                severity: "Medium",
+                affectedPlants: "Cabbage, Broccoli, Kale",
+                season: "Spring, Fall",
+                confidence: 96,
+                treatments: [
+                    {
+                        title: "Manual Removal",
+                        type: "low",
+                        description: "Handpick worms from plants. Check undersides of leaves for eggs."
+                    },
+                    {
+                        title: "Bacillus Thuringiensis",
+                        type: "low",
+                        description: "Apply Bt (Bacillus thuringiensis) spray, a natural bacterial insecticide."
+                    }
+                ]
+            }
+        ];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            createFloatingElements();
+            initializeUploadArea();
+            initializeCamera();
+            initializeAnalyzeButton();
+        });
+
+        // Initialize upload area
+        function initializeUploadArea() {
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('file-input');
+            const imagePreview = document.getElementById('image-preview');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.background = 'rgba(139, 195, 74, 0.2)';
+                uploadArea.style.borderColor = 'var(--primary-light)';
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.background = 'rgba(139, 195, 74, 0.05)';
+                uploadArea.style.borderColor = 'var(--primary)';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.background = 'rgba(139, 195, 74, 0.05)';
+                uploadArea.style.borderColor = 'var(--primary)';
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileSelect(e.dataTransfer.files[0]);
+                }
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+            
+            function handleFileSelect(file) {
+                if (file.type.match('image.*')) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        imagePreview.src = e.target.result;
+                        imagePreview.style.display = 'block';
+                        analyzeBtn.disabled = false;
+                        
+                        // Hide upload area text
+                        uploadArea.querySelector('.upload-text').textContent = 'Image Ready for Analysis';
+                        uploadArea.querySelector('.upload-subtext').textContent = 'Click "Analyze Image" to identify pests';
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        // Initialize camera functionality
+        function initializeCamera() {
+            const startCameraBtn = document.getElementById('start-camera');
+            const stopCameraBtn = document.getElementById('stop-camera');
+            const captureBtn = document.getElementById('capture-btn');
+            const cameraPreview = document.getElementById('camera-preview');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const imagePreview = document.getElementById('image-preview');
+            
+            let stream = null;
+            
+            startCameraBtn.addEventListener('click', async () => {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    const video = document.createElement('video');
+                    video.srcObject = stream;
+                    video.autoplay = true;
+                    
+                    // Clear camera preview and add video
+                    cameraPreview.innerHTML = '';
+                    cameraPreview.appendChild(video);
+                    
+                    // Enable/disable buttons
+                    startCameraBtn.disabled = true;
+                    stopCameraBtn.disabled = false;
+                    captureBtn.disabled = false;
+                } catch (err) {
+                    alert('Unable to access camera: ' + err.message);
+                }
+            });
+            
+            stopCameraBtn.addEventListener('click', () => {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    cameraPreview.innerHTML = '<i class="fas fa-camera"></i><span>Camera Preview</span>';
+                    
+                    // Enable/disable buttons
+                    startCameraBtn.disabled = false;
+                    stopCameraBtn.disabled = true;
+                    captureBtn.disabled = true;
+                }
+            });
+            
+            captureBtn.addEventListener('click', () => {
+                if (stream) {
+                    const video = cameraPreview.querySelector('video');
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    
+                    // Convert to data URL and display
+                    imagePreview.src = canvas.toDataURL('image/png');
+                    imagePreview.style.display = 'block';
+                    analyzeBtn.disabled = false;
+                    
+                    // Show success message
+                    showNotification('Image captured successfully!');
+                }
+            });
+        }
+
+        // Initialize analyze button
+        function initializeAnalyzeButton() {
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const resultSection = document.getElementById('result-section');
+            
+            analyzeBtn.addEventListener('click', () => {
+                // Show loading state
+                analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+                analyzeBtn.disabled = true;
+                
+                // Simulate AI analysis
+                setTimeout(() => {
+                    // Get random pest from database
+                    const randomPest = pestDatabase[Math.floor(Math.random() * pestDatabase.length)];
+                    
+                    // Display results
+                    displayResults(randomPest);
+                    
+                    // Show result section with animation
+                    resultSection.style.display = 'block';
+                    
+                    // Reset button
+                    analyzeBtn.innerHTML = '<i class="fas fa-search"></i> Analyze Image';
+                    analyzeBtn.disabled = false;
+                    
+                    // Show success notification
+                    showNotification(`Identified: ${randomPest.name} with ${randomPest.confidence}% confidence`);
+                }, 2500);
+            });
+        }
+
+        // Display analysis results
+        function displayResults(pest) {
+            document.getElementById('pest-name').textContent = pest.name;
+            document.getElementById('pest-type').textContent = pest.type;
+            document.getElementById('pest-severity').textContent = pest.severity;
+            document.getElementById('affected-plants').textContent = pest.affectedPlants;
+            document.getElementById('pest-season').textContent = pest.season;
+            
+            // Update confidence meter
+            const confidenceFill = document.getElementById('confidence-fill');
+            const confidenceText = document.getElementById('confidence-text');
+            
+            confidenceFill.style.width = `${pest.confidence}%`;
+            confidenceText.textContent = `${pest.confidence}% Confidence`;
+            
+            // Update treatments
+            const treatmentSection = document.querySelector('.treatment-section');
+            treatmentSection.innerHTML = '<h3>Recommended Treatments</h3>';
+            
+            pest.treatments.forEach(treatment => {
+                const threatClass = `threat-${treatment.type}`;
+                const threatText = treatment.type === 'low' ? 'Low Impact' : 
+                                 treatment.type === 'medium' ? 'Medium Impact' : 'High Impact';
+                
+                const treatmentCard = document.createElement('div');
+                treatmentCard.className = 'treatment-card';
+                treatmentCard.innerHTML = `
+                    <div class="treatment-title">
+                        <i class="fas fa-${getTreatmentIcon(treatment.title)}"></i>
+                        ${treatment.title}
+                        <span class="threat-level ${threatClass}">${threatText}</span>
+                    </div>
+                    <p class="treatment-desc">${treatment.description}</p>
+                `;
+                
+                treatmentSection.appendChild(treatmentCard);
+            });
+        }
+
+        // Get appropriate icon for treatment type
+        function getTreatmentIcon(title) {
+            if (title.includes('Organic') || title.includes('Baking')) return 'leaf';
+            if (title.includes('Chemical') || title.includes('Fungicide')) return 'prescription-bottle';
+            if (title.includes('Biological') || title.includes('Manual')) return 'bug';
+            if (title.includes('Water')) return 'tint';
+            return 'spray-can';
+        }
+
+        // Show notification
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, var(--primary), var(--primary-light));
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 1000;
+                transform: translateX(150%);
+                transition: transform 0.3s ease;
+                font-weight: 600;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Animate out and remove
+            setTimeout(() => {
+                notification.style.transform = 'translateX(150%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>

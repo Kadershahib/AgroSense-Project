@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Login Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Orbitron', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: #000;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Project Title */
+    .project-title {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.8rem;
+      font-weight: bold;
+      text-align: center;
+      color: #00ff66;
+      text-shadow: 0 0 10px #00ff66, 0 0 20px #00cc55, 0 0 40px #00ffcc;
+      animation: titleGlow 3s infinite alternate;
+      z-index: 5;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(6px);
+    }
+
+    @keyframes titleGlow {
+      0% { text-shadow: 0 0 10px #00ff66, 0 0 20px #00cc55; }
+      100% { text-shadow: 0 0 20px #00ffcc, 0 0 40px #00ff99; }
+    }
+
+    /* Background farm field */
+    .background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('https://img.freepik.com/free-photo/green-rice-fields-blue-sky_1150-11114.jpg') center/cover no-repeat;
+      z-index: -4;
+      opacity: 0.35;
+    }
+
+    /* Sun (top-left) */
+    .sun {
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, #ffeb3b, #ff9800);
+      border-radius: 50%;
+      box-shadow: 0 0 80px 30px rgba(255, 223, 0, 0.7);
+      z-index: -2;
+      animation: glow 4s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { box-shadow: 0 0 50px 20px rgba(255, 223, 0, 0.6); }
+      to { box-shadow: 0 0 120px 50px rgba(255, 180, 0, 0.9); }
+    }
+
+    .sun::before {
+      content: "";
+      position: absolute;
+      top: -50px;
+      left: -50px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255, 223, 0, 0.3) 40%, transparent 70%);
+      border-radius: 50%;
+      animation: rays 6s infinite linear;
+    }
+
+    @keyframes rays {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Clouds */
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      z-index: -1;
+      opacity: 0.8;
+      animation: moveClouds linear infinite;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    @keyframes moveClouds {
+      from { left: -300px; }
+      to { left: 120%; }
+    }
+
+    /* Birds */
+    .bird {
+      position: absolute;
+      width: 40px;
+      height: 20px;
+      background: transparent;
+      border-top: 3px solid #000;
+      border-radius: 50%;
+      animation: fly linear infinite;
+    }
+
+    .bird::before {
+      content: '';
+      position: absolute;
+      width: 40px;
+      height: 20px;
+      border-top: 3px solid #000;
+      border-radius: 50%;
+      left: 20px;
+      top: 0;
+      transform: scaleX(-1);
+    }
+
+    @keyframes fly {
+      from { left: -100px; }
+      to { left: 120%; }
+    }
+
+    /* Glowing Grass */
+    .grass {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 120px;
+      background: linear-gradient(to top, #0f3, transparent);
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    .blade {
+      position: absolute;
+      bottom: 0;
+      width: 4px;
+      height: 80px;
+      background: linear-gradient(to top, #00ff66, #009933);
+      border-radius: 2px;
+      animation: sway 2s ease-in-out infinite;
+      box-shadow: 0 0 15px #00ff66;
+    }
+
+    @keyframes sway {
+      0% { transform: rotate(0deg); }
+      50% { transform: rotate(6deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    /* Rain */
+    .rain {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .raindrop {
+      position: absolute;
+      width: 2px;
+      height: 15px;
+      background: rgba(173, 216, 230, 0.8);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      from { transform: translateY(-20px); }
+      to { transform: translateY(100vh); }
+    }
+
+    /* Login Container */
+    .login-container {
+      position: relative;
+      width: 400px;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 15px 30px rgba(0, 255, 100, 0.6);
+      backdrop-filter: blur(12px);
+      text-align: center;
+      animation: bounceEffect 1.5s ease-out;
+      z-index: 1;
+    }
+
+    @keyframes bounceEffect {
+      0% { transform: translateY(-100%); }
+      50% { transform: translateY(20px); }
+      100% { transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      color: #00ff66;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 20px rgba(0, 255, 100, 0.9);
+    }
+
+    .sub-heading {
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      color: #fff;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 0 15px rgba(0, 255, 100, 0.7);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 15px;
+      font-size: 1rem;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      border: 2px solid #00ff66;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      outline: none;
+      box-shadow: 0 0 10px rgba(0, 255, 100, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .input-field:focus {
+      border-color: #00ff66;
+      box-shadow: 0 0 20px rgba(0, 255, 100, 0.7);
+    }
+
+    .login-button {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, #00ff66, #009933);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 5px 20px rgba(0, 255, 100, 0.5);
+    }
+
+    .login-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 255, 100, 0.9);
+    }
+
+    .voice-login {
+      margin-top: 20px;
+      padding: 10px 20px;
+      border-radius: 20px;
+      border: 1px solid #00ff66;
+      background: transparent;
+      color: #00ff66;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .voice-login:hover {
+      background: #00ff66;
+      color: #000;
+      box-shadow: 0 0 15px #00ff66;
+    }
+
+    .translate-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 1px solid #00ff66;
+      background: transparent;
+      color: #00ff66;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .translate-btn:hover {
+      background: #00ff66;
+      color: #000;
+      box-shadow: 0 0 15px #00ff66;
+    }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #fff;
+    }
+
+    .footer a {
+      color: #00ff66;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Project Title -->
+  <div class="project-title">AgroSense: Intelligent Farming Support System with AI Integration</div>
+
+  <!-- Farm background -->
+  <div class="background"></div>
+  <div class="sun"></div>
+  <div class="rain"></div>
+  <div class="grass">
+    <div class="blade" style="left: 5%; animation-delay: 0s;"></div>
+    <div class="blade" style="left: 15%; animation-delay: 0.2s;"></div>
+    <div class="blade" style="left: 25%; animation-delay: 0.4s;"></div>
+    <div class="blade" style="left: 35%; animation-delay: 0.1s;"></div>
+    <div class="blade" style="left: 45%; animation-delay: 0.3s;"></div>
+    <div class="blade" style="left: 55%; animation-delay: 0.5s;"></div>
+    <div class="blade" style="left: 65%; animation-delay: 0.2s;"></div>
+    <div class="blade" style="left: 75%; animation-delay: 0.4s;"></div>
+    <div class="blade" style="left: 85%; animation-delay: 0.6s;"></div>
+    <div class="blade" style="left: 95%; animation-delay: 0.3s;"></div>
+  </div>
+
+  <!-- Login Container -->
+  <div class="login-container">
+    <h1 id="login-title">🌾Login🌾</h1>
+    <p class="sub-heading" id="sub-heading">Smart Tech for Smarter Farming</p>
+
+    <input class="input-field" type="text" placeholder="Username" id="username" />
+    <input class="input-field" type="password" placeholder="Password" id="password" />
+
+    <button class="login-button" onclick="login()" id="login-btn">Login</button>
+    <button class="voice-login" onclick="startVoiceLogin()" id="voice-btn">🎤 Voice Login</button>
+    <button class="translate-btn" onclick="toggleLanguage()" id="translate-btn">தமிழ்</button>
+
+    <div class="footer" id="footer-text">
+      <p>Don't have an account? <a href="#">Sign Up</a></p>
+    </div>
+  </div>
+
+  <script>
+    let isTamil = false;
+
+    function toggleLanguage() {
+      isTamil = !isTamil;
+      if (isTamil) {
+        document.getElementById("login-title").innerText = "🌾 உள்நுழை 🌾";
+        document.getElementById("sub-heading").innerText = "சிறந்த வேளாண்மைக்கு புத்திசாலி தொழில்நுட்பம்";
+        document.getElementById("username").placeholder = "பயனர் பெயர்";
+        document.getElementById("password").placeholder = "கடவுச்சொல்";
+        document.getElementById("login-btn").innerText = "உள்நுழை";
+        document.getElementById("voice-btn").innerText = "🎤 குரல் உள்நுழை";
+        document.getElementById("translate-btn").innerText = "English";
+        document.getElementById("footer-text").innerHTML = `<p>உங்களிடம் கணக்கு இல்லையா? <a href="#">பதிவு செய்</a></p>`;
+      } else {
+        document.getElementById("login-title").innerText = "🌾Login🌾";
+        document.getElementById("sub-heading").innerText = "Smart Tech for Smarter Farming";
+        document.getElementById("username").placeholder = "Username";
+        document.getElementById("password").placeholder = "Password";
+        document.getElementById("login-btn").innerText = "Login";
+        document.getElementById("voice-btn").innerText = "🎤 Voice Login";
+        document.getElementById("translate-btn").innerText = "தமிழ்";
+        document.getElementById("footer-text").innerHTML = `<p>Don't have an account? <a href="#">Sign Up</a></p>`;
+      }
+    }
+
+    // Login function
+    function login() {
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      if (username === "farmer" && password === "field") {
+        alert("✅ Login successful!");
+        window.location.href = "index.html";
+      } else {
+        alert("❌ Invalid credentials. Try again.");
+      }
+    }
+
+    // Voice login
+    function startVoiceLogin() {
+      if (!('webkitSpeechRecognition' in window)) {
+        alert("Your browser does not support voice recognition");
+        return;
+      }
+      const recognition = new webkitSpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.start();
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        if (transcript.toLowerCase().includes("farmer")) {
+          alert("✅ Voice recognized! Login successful.");
+        } else {
+          alert("❌ Voice not recognized. Please try again.");
+        }
+      };
+    }
+
+    // Clouds generator
+    function createCloud() {
+      const cloud = document.createElement("div");
+      cloud.classList.add("cloud");
+      let size = Math.random() * 100 + 80;
+      let topPos = Math.random() * 200 + 50;
+      let duration = Math.random() * 15 + 20;
+      cloud.style.width = size + "px";
+      cloud.style.height = size/2 + "px";
+      cloud.style.top = topPos + "px";
+      cloud.style.left = "-200px";
+      cloud.style.animationDuration = duration + "s";
+      document.body.appendChild(cloud);
+      setTimeout(() => cloud.remove(), duration * 1000);
+    }
+    setInterval(createCloud, 4000);
+
+    // Birds generator
+    function createBird() {
+      const bird = document.createElement("div");
+      bird.classList.add("bird");
+      let topPos = Math.random() * 150 + 100;
+      let duration = Math.random() * 8 + 10;
+      bird.style.top = topPos + "px";
+      bird.style.left = "-100px";
+      bird.style.animationDuration = duration + "s";
+      document.body.appendChild(bird);
+      setTimeout(() => bird.remove(), duration * 1000);
+    }
+    setInterval(createBird, 3000);
+
+    // Rain generator
+    function createRaindrop() {
+      const rain = document.querySelector(".rain");
+      const drop = document.createElement("div");
+      drop.classList.add("raindrop");
+      let posX = Math.random() * window.innerWidth;
+      let duration = Math.random() * 1 + 1.5;
+      let delay = Math.random() * 5;
+      drop.style.left = posX + "px";
+      drop.style.animationDuration = duration + "s";
+      drop.style.animationDelay = delay + "s";
+      rain.appendChild(drop);
+      setTimeout(() => drop.remove(), (duration + delay) * 1000);
+    }
+    setInterval(createRaindrop, 100);
+  </script>
+
+</body>
+</html>

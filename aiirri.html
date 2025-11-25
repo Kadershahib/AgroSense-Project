@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced AI Smart Irrigation System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.0.4/build/global/luxon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1.3.1/dist/chartjs-adapter-luxon.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-light: #4285f4;
+            --primary-dark: #0d47a1;
+            --secondary: #00c853;
+            --accent: #00b0ff;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --success: #4caf50;
+            --dark: #202124;
+            --light: #f8f9fa;
+            --gray: #5f6368;
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--light);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+            color: var(--dark);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .irrigation-control {
+            grid-column: 1 / 3;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #f0f0f0;
+            color: var(--dark);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .schedule-time {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .schedule-duration {
+            color: var(--gray);
+        }
+
+        .schedule-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: #e0e0e0;
+            color: var(--dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .zone-status {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .zone-card {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .zone-card.active {
+            background: rgba(66, 133, 244, 0.1);
+            border: 2px solid var(--primary);
+        }
+
+        .zone-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        .zone-moisture {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+
+        .zone-status-text {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .water-flow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .flow-indicator {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0% 65%, #e0e0e0 65% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .flow-indicator::before {
+            content: '';
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .flow-value {
+            position: relative;
+            z-index: 1;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .flow-label {
+            font-size: 1rem;
+            color: var(--gray);
+        }
+
+        .environment-data {
+            grid-column: 1 / 4;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        .weather-forecast {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .weather-card {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .weather-time {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .weather-icon {
+            font-size: 2rem;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+
+        .weather-temp {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .sensor-readings {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .sensor-card {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .sensor-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+
+        .sensor-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .water-usage {
+            grid-column: 1 / 4;
+            height: 300px;
+        }
+
+        .ai-recommendations {
+            grid-column: 1 / 4;
+        }
+
+        .recommendations-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .recommendation-card {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .rec-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .rec-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        .rec-desc {
+            font-size: 0.9rem;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(26, 115, 232, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #388e3c;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(56, 142, 60, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .irrigation-control, .environment-data, .water-usage, .ai-recommendations {
+                grid-column: 1 / 3;
+            }
+            
+            .recommendations-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .irrigation-control, .environment-data, .water-usage, .ai-recommendations {
+                grid-column: 1 / 2;
+            }
+            
+            .irrigation-control {
+                grid-template-columns: 1fr;
+            }
+            
+            .environment-data {
+                grid-template-columns: 1fr;
+            }
+            
+            .weather-forecast {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .recommendations-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .zone-status {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-tint"></i>
+                <div>
+                    <h1>AI Smart Irrigation System</h1>
+                    <p class="tagline">Intelligent water management powered by AI</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <div class="status-indicator"></div>
+                <span>System Active</span>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="card irrigation-control">
+                <div class="control-panel">
+                    <div class="card-header">
+                        <h2 class="card-title">Irrigation Control</h2>
+                        <div class="card-icon">
+                            <i class="fas fa-sliders-h"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="mode-selector">
+                        <button class="mode-btn active" data-mode="auto">Auto</button>
+                        <button class="mode-btn" data-mode="schedule">Schedule</button>
+                        <button class="mode-btn" data-mode="manual">Manual</button>
+                    </div>
+                    
+                    <div class="schedule-list">
+                        <div class="schedule-item">
+                            <div>
+                                <div class="schedule-time">Morning (6:00 AM)</div>
+                                <div class="schedule-duration">Duration: 15 minutes</div>
+                            </div>
+                            <div class="schedule-actions">
+                                <button class="action-btn"><i class="fas fa-edit"></i></button>
+                                <button class="action-btn"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <div class="schedule-item">
+                            <div>
+                                <div class="schedule-time">Evening (7:00 PM)</div>
+                                <div class="schedule-duration">Duration: 10 minutes</div>
+                            </div>
+                            <div class="schedule-actions">
+                                <button class="action-btn"><i class="fas fa-edit"></i></button>
+                                <button class="action-btn"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add New Schedule
+                    </button>
+                </div>
+                
+                <div class="zone-status">
+                    <div class="zone-card active">
+                        <div class="zone-name">Lawn - Front Yard</div>
+                        <div class="zone-moisture">42%</div>
+                        <div class="zone-status-text">Irrigation Recommended</div>
+                        <button class="btn btn-primary" style="margin-top: 15px; padding: 8px 15px;">
+                            <i class="fas fa-play"></i> Water Now
+                        </button>
+                    </div>
+                    <div class="zone-card">
+                        <div class="zone-name">Garden - Backyard</div>
+                        <div class="zone-moisture">68%</div>
+                        <div class="zone-status-text">Optimal Moisture</div>
+                        <button class="btn btn-primary" style="margin-top: 15px; padding: 8px 15px;">
+                            <i class="fas fa-play"></i> Water Now
+                        </button>
+                    </div>
+                    <div class="zone-card">
+                        <div class="zone-name">Vegetable Patch</div>
+                        <div class="zone-moisture">35%</div>
+                        <div class="zone-status-text">Needs Watering</div>
+                        <button class="btn btn-primary" style="margin-top: 15px; padding: 8px 15px;">
+                            <i class="fas fa-play"></i> Water Now
+                        </button>
+                    </div>
+                    <div class="zone-card">
+                        <div class="zone-name">Flower Beds</div>
+                        <div class="zone-moisture">55%</div>
+                        <div class="zone-status-text">Adequate Moisture</div>
+                        <button class="btn btn-primary" style="margin-top: 15px; padding: 8px 15px;">
+                            <i class="fas fa-play"></i> Water Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Water Flow</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-water"></i>
+                    </div>
+                </div>
+                <div class="water-flow">
+                    <div class="flow-indicator">
+                        <div class="flow-value">65%</div>
+                    </div>
+                    <div class="flow-label">Current Flow Rate</div>
+                    <div style="text-align: center; margin-top: 15px;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">12.5 L/min</div>
+                        <div style="font-size: 0.9rem; color: var(--gray);">Flow Rate</div>
+                    </div>
+                    <button class="btn btn-success" style="margin-top: 15px;">
+                        <i class="fas fa-faucet"></i> Adjust Flow
+                    </button>
+                </div>
+            </div>
+
+            <div class="card environment-data">
+                <div class="card-header">
+                    <h2 class="card-title">Environmental Conditions</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                </div>
+                <div class="weather-forecast">
+                    <div class="weather-card">
+                        <div class="weather-time">Now</div>
+                        <div class="weather-icon"><i class="fas fa-sun"></i></div>
+                        <div class="weather-temp">24°C</div>
+                    </div>
+                    <div class="weather-card">
+                        <div class="weather-time">12 PM</div>
+                        <div class="weather-icon"><i class="fas fa-sun"></i></div>
+                        <div class="weather-temp">26°C</div>
+                    </div>
+                    <div class="weather-card">
+                        <div class="weather-time">3 PM</div>
+                        <div class="weather-icon"><i class="fas fa-cloud-sun"></i></div>
+                        <div class="weather-temp">25°C</div>
+                    </div>
+                    <div class="weather-card">
+                        <div class="weather-time">6 PM</div>
+                        <div class="weather-icon"><i class="fas fa-cloud"></i></div>
+                        <div class="weather-temp">22°C</div>
+                    </div>
+                </div>
+                <div class="sensor-readings">
+                    <div class="sensor-card">
+                        <i class="fas fa-temperature-high" style="font-size: 1.5rem; color: var(--primary);"></i>
+                        <div class="sensor-value">24°C</div>
+                        <div class="sensor-label">Soil Temperature</div>
+                    </div>
+                    <div class="sensor-card">
+                        <i class="fas fa-tint" style="font-size: 1.5rem; color: var(--primary);"></i>
+                        <div class="sensor-value">65%</div>
+                        <div class="sensor-label">Air Humidity</div>
+                    </div>
+                    <div class="sensor-card">
+                        <i class="fas fa-wind" style="font-size: 1.5rem; color: var(--primary);"></i>
+                        <div class="sensor-value">12 km/h</div>
+                        <div class="sensor-label">Wind Speed</div>
+                    </div>
+                    <div class="sensor-card">
+                        <i class="fas fa-sun" style="font-size: 1.5rem; color: var(--primary);"></i>
+                        <div class="sensor-value">85%</div>
+                        <div class="sensor-label">Solar Radiation</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card water-usage">
+                <div class="card-header">
+                    <h2 class="card-title">Water Usage Analytics</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                </div>
+                <canvas id="waterUsageChart"></canvas>
+            </div>
+
+            <div class="card ai-recommendations">
+                <div class="card-header">
+                    <h2 class="card-title">AI Recommendations</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                </div>
+                <div class="recommendations-container">
+                    <div class="recommendation-card">
+                        <div class="rec-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h3 class="rec-title">Optimize Schedule</h3>
+                        <p class="rec-desc">Adjust watering to early morning (5-7 AM) to reduce evaporation by 25%.</p>
+                    </div>
+                    <div class="recommendation-card">
+                        <div class="rec-icon">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <h3 class="rec-title">Reduce Flow Rate</h3>
+                        <p class="rec-desc">Decrease flow rate in Lawn zone by 15% to prevent runoff and save water.</p>
+                    </div>
+                    <div class="recommendation-card">
+                        <div class="rec-icon">
+                            <i class="fas fa-cloud-rain"></i>
+                        </div>
+                        <h3 class="rec-title">Rain Delay</h3>
+                        <p class="rec-desc">Rain expected in 4 hours. Skip next irrigation cycle to save 120L of water.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>AI Smart Irrigation System &copy; 2023 | Intelligent Water Management</p>
+        </footer>
+    </div>
+
+    <script>
+        // Irrigation System Data
+        const irrigationData = {
+            zones: [
+                { id: 1, name: "Lawn - Front Yard", moisture: 42, status: "needs_watering" },
+                { id: 2, name: "Garden - Backyard", moisture: 68, status: "optimal" },
+                { id: 3, name: "Vegetable Patch", moisture: 35, status: "needs_watering" },
+                { id: 4, name: "Flower Beds", moisture: 55, status: "adequate" }
+            ],
+            flowRate: 65,
+            currentFlow: 12.5,
+            schedules: [
+                { time: "6:00 AM", duration: 15, active: true },
+                { time: "7:00 PM", duration: 10, active: true }
+            ],
+            weather: [
+                { time: "Now", temp: 24, icon: "fa-sun" },
+                { time: "12 PM", temp: 26, icon: "fa-sun" },
+                { time: "3 PM", temp: 25, icon: "fa-cloud-sun" },
+                { time: "6 PM", temp: 22, icon: "fa-cloud" }
+            ],
+            sensors: {
+                soilTemp: 24,
+                airHumidity: 65,
+                windSpeed: 12,
+                solarRadiation: 85
+            }
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeZoneCards();
+            initializeModeSelector();
+            initializeWaterUsageChart();
+            updateSystemStatus();
+            
+            // Simulate real-time updates
+            setInterval(updateMoistureLevels, 5000);
+            setInterval(updateFlowRate, 3000);
+        });
+
+        // Initialize zone cards with data
+        function initializeZoneCards() {
+            const zonesContainer = document.querySelector('.zone-status');
+            
+            irrigationData.zones.forEach(zone => {
+                const zoneCard = zonesContainer.querySelector(`.zone-card:nth-child(${zone.id})`);
+                if (zoneCard) {
+                    const moistureElement = zoneCard.querySelector('.zone-moisture');
+                    const statusElement = zoneCard.querySelector('.zone-status-text');
+                    
+                    moistureElement.textContent = `${zone.moisture}%`;
+                    
+                    // Update status text and styling based on moisture level
+                    if (zone.moisture < 40) {
+                        statusElement.textContent = "Needs Watering";
+                        statusElement.style.color = "#f44336";
+                        zoneCard.classList.add('active');
+                    } else if (zone.moisture >= 40 && zone.moisture < 60) {
+                        statusElement.textContent = "Irrigation Recommended";
+                        statusElement.style.color = "#ff9800";
+                        zoneCard.classList.add('active');
+                    } else {
+                        statusElement.textContent = "Optimal Moisture";
+                        statusElement.style.color = "#4caf50";
+                        zoneCard.classList.remove('active');
+                    }
+                }
+            });
+        }
+
+        // Initialize mode selector
+        function initializeModeSelector() {
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            
+            modeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    modeButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    const mode = this.getAttribute('data-mode');
+                    updateSystemMode(mode);
+                });
+            });
+        }
+
+        // Update system mode
+        function updateSystemMode(mode) {
+            let message = "";
+            
+            switch(mode) {
+                case 'auto':
+                    message = "System switched to Auto mode. AI will optimize irrigation based on sensor data.";
+                    break;
+                case 'schedule':
+                    message = "System switched to Schedule mode. Using predefined watering schedules.";
+                    break;
+                case 'manual':
+                    message = "System switched to Manual mode. Full control available.";
+                    break;
+            }
+            
+            showNotification(message);
+        }
+
+        // Initialize water usage chart
+        function initializeWaterUsageChart() {
+            const ctx = document.getElementById('waterUsageChart').getContext('2d');
+            
+            // Generate sample water usage data
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const usageData = [320, 280, 350, 410, 290, 380, 330];
+            const optimalData = [300, 300, 300, 300, 300, 300, 300];
+            
+            const chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: days,
+                    datasets: [
+                        {
+                            label: 'Actual Usage (L)',
+                            data: usageData,
+                            backgroundColor: 'rgba(66, 133, 244, 0.7)',
+                            borderColor: 'rgba(66, 133, 244, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Optimal Usage (L)',
+                            data: optimalData,
+                            type: 'line',
+                            borderColor: 'rgba(76, 175, 80, 1)',
+                            borderWidth: 2,
+                            fill: false,
+                            pointBackgroundColor: 'rgba(76, 175, 80, 1)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Water Usage (Liters)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Weekly Water Consumption'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update moisture levels (simulate real-time changes)
+        function updateMoistureLevels() {
+            irrigationData.zones.forEach(zone => {
+                // Simulate small changes in moisture levels
+                const change = (Math.random() - 0.5) * 5;
+                zone.moisture = Math.max(10, Math.min(90, zone.moisture + change));
+            });
+            
+            initializeZoneCards();
+        }
+
+        // Update flow rate (simulate real-time changes)
+        function updateFlowRate() {
+            const flowIndicator = document.querySelector('.flow-indicator');
+            const flowValue = document.querySelector('.flow-value');
+            const currentFlowElement = document.querySelector('.water-flow div:nth-child(3) div:first-child');
+            
+            // Simulate small changes in flow rate
+            const change = (Math.random() - 0.5) * 10;
+            irrigationData.flowRate = Math.max(0, Math.min(100, irrigationData.flowRate + change));
+            irrigationData.currentFlow = (12 + Math.random() * 1.5).toFixed(1);
+            
+            // Update flow indicator
+            flowIndicator.style.background = `conic-gradient(var(--primary) 0% ${irrigationData.flowRate}%, #e0e0e0 ${irrigationData.flowRate}% 100%)`;
+            flowValue.textContent = `${Math.round(irrigationData.flowRate)}%`;
+            
+            // Update current flow display
+            if (currentFlowElement) {
+                currentFlowElement.textContent = `${irrigationData.currentFlow} L/min`;
+            }
+        }
+
+        // Update system status
+        function updateSystemStatus() {
+            const statusIndicator = document.querySelector('.status-indicator');
+            const statusText = document.querySelector('.system-status span');
+            
+            // Randomly change status for demo purposes (1% chance)
+            if (Math.random() < 0.01) {
+                statusIndicator.style.background = "#ff9800";
+                statusText.textContent = "System Warning";
+            } else if (Math.random() < 0.005) {
+                statusIndicator.style.background = "#f44336";
+                statusText.textContent = "System Error";
+            } else {
+                statusIndicator.style.background = "#4caf50";
+                statusText.textContent = "System Active";
+            }
+        }
+
+        // Show notification
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--primary);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+                transform: translateX(150%);
+                transition: transform 0.3s ease;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Animate out and remove
+            setTimeout(() => {
+                notification.style.transform = 'translateX(150%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Add event listeners to water buttons
+        document.querySelectorAll('.zone-card .btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const zoneName = this.closest('.zone-card').querySelector('.zone-name').textContent;
+                showNotification(`Starting irrigation for ${zoneName}`);
+                
+                // Simulate irrigation starting
+                setTimeout(() => {
+                    showNotification(`Irrigation completed for ${zoneName}`);
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>

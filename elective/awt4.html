@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>Simple SPA (No React)</title>
+  </head>
+
+  <body>
+    <div>
+      <button id="homeBtn">Home</button>
+      <button id="aboutBtn">About</button>
+      <button id="contactBtn">Contact</button>
+    </div>
+
+    <h2 id="content">Welcome to the Home Page</h2>
+
+    <script>
+      const content = document.getElementById("content");
+
+      document.getElementById("homeBtn").onclick = () => {
+        content.textContent = "Welcome to the Home Page";
+      };
+
+      document.getElementById("aboutBtn").onclick = () => {
+        content.textContent = "This is the About Page";
+      };
+
+      document.getElementById("contactBtn").onclick = () => {
+        content.textContent = "Contact us at contact@example.com";
+      };
+    </script>
+  </body>
+</html>

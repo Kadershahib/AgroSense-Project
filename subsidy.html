@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Subsidy & Tax Support</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: radial-gradient(circle at top left, #141E30, #243B55);
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 2.5rem;
+      background: linear-gradient(to right, #ff512f, #dd2476);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .search-box {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 25px;
+    }
+
+    .search-box input {
+      padding: 12px;
+      border-radius: 20px;
+      border: none;
+      width: 50%;
+      font-size: 1rem;
+      outline: none;
+      box-shadow: 0 0 15px rgba(255,255,255,0.2);
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      transition: all 0.4s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(from 180deg, #ff512f, #dd2476, #ff512f);
+      animation: rotate 6s linear infinite;
+      z-index: 0;
+      opacity: 0.2;
+    }
+
+    @keyframes rotate {
+      100% { transform: rotate(360deg); }
+    }
+
+    .card h2 {
+      position: relative;
+      z-index: 1;
+      font-size: 1.3rem;
+      color: #ffcc70;
+      margin: 0;
+    }
+
+    .details {
+      display: none;
+      margin-top: 12px;
+      font-size: 0.95rem;
+      color: #eee;
+      position: relative;
+      z-index: 1;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .calculator {
+      margin-top: 40px;
+      padding: 25px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .calculator h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #00f2fe;
+    }
+
+    input, select, button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+    }
+
+    button {
+      background: linear-gradient(90deg,#ff512f,#dd2476);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .chart-container {
+      width: 100%;
+      max-width: 500px;
+      margin: 20px auto;
+    }
+
+    .result {
+      margin-top: 15px;
+      padding: 12px;
+      background: rgba(0,0,0,0.4);
+      border-radius: 12px;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌾 Subsidy & Tax Support</h1>
+
+  <div class="search-box">
+    <input type="text" id="search" placeholder="🔍 Search Subsidy Schemes...">
+  </div>
+
+  <div class="container" id="schemeList">
+    <div class="card" onclick="toggleDetails(this)">
+      <h2>PM Kisan Samman Nidhi</h2>
+      <div class="details">₹6000 annually to small farmers in 3 installments.</div>
+    </div>
+
+    <div class="card" onclick="toggleDetails(this)">
+      <h2>Fertilizer Subsidy</h2>
+      <div class="details">Covers up to 70% of fertilizer cost for eligible farmers.</div>
+    </div>
+
+    <div class="card" onclick="toggleDetails(this)">
+      <h2>Tax Exemptions</h2>
+      <div class="details">Agricultural income is exempt from income tax in India.</div>
+    </div>
+
+    <div class="card" onclick="toggleDetails(this)">
+      <h2>Crop Insurance</h2>
+      <div class="details">Premium subsidies up to 80% for small farmers under PMFBY.</div>
+    </div>
+  </div>
+
+  <div class="calculator">
+    <h2>💰 Tax & Subsidy Calculator</h2>
+    <input type="number" id="income" placeholder="Enter Annual Income (₹)">
+    <input type="number" id="expenses" placeholder="Enter Annual Expenses (₹)">
+    <select id="crop">
+      <option value="wheat">Wheat</option>
+      <option value="rice">Rice</option>
+      <option value="cotton">Cotton</option>
+    </select>
+    <button onclick="calculate()">Calculate</button>
+    <div class="result" id="result">Results will appear here...</div>
+    <div class="chart-container">
+      <canvas id="taxChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    function toggleDetails(card) {
+      const details = card.querySelector('.details');
+      details.style.display = (details.style.display === 'block') ? 'none' : 'block';
+    }
+
+    // Search filter
+    document.getElementById("search").addEventListener("input", function() {
+      const query = this.value.toLowerCase();
+      document.querySelectorAll(".card").forEach(card => {
+        const text = card.querySelector("h2").innerText.toLowerCase();
+        card.style.display = text.includes(query) ? "block" : "none";
+      });
+    });
+
+    let chart;
+    function calculate() {
+      let income = parseFloat(document.getElementById("income").value) || 0;
+      let expenses = parseFloat(document.getElementById("expenses").value) || 0;
+      let crop = document.getElementById("crop").value;
+      let net = income - expenses;
+
+      let subsidy = 0;
+      if (crop === "wheat") subsidy = 5000;
+      if (crop === "rice") subsidy = 7000;
+      if (crop === "cotton") subsidy = 10000;
+
+      let tax = net > 250000 ? (net - 250000) * 0.05 : 0;
+
+      document.getElementById("result").innerHTML = `
+        ✅ Net Income: ₹${net.toLocaleString()} <br>
+        🌱 Estimated Subsidy: ₹${subsidy.toLocaleString()} <br>
+        🧾 Estimated Tax: ₹${tax.toLocaleString()}
+      `;
+
+      // Chart
+      const ctx = document.getElementById("taxChart").getContext("2d");
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["Net Income", "Subsidy", "Tax"],
+          datasets: [{
+            data: [net, subsidy, tax],
+            backgroundColor: ["#4facfe", "#00c853", "#ff512f"]
+          }]
+        },
+        options: {
+          plugins: { legend: { labels: { color: "#fff" } } }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

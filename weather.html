@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⛅ Weather Forecast</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to bottom, #0a192f, #112d4e, #1b263b);
+      color: #e0f7fa;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 30px;
+      font-size: 30px;
+      font-weight: bold;
+      color: #90e0ef;
+      text-shadow: 0 0 12px #00f7ff, 0 0 25px #00e5ff;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 40px;
+      border-radius: 25px;
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 20px rgba(0, 200, 255, 0.3);
+    }
+
+    h2 {
+      text-align: center;
+      color: #00f5d4;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px #00e5ff;
+    }
+
+    .form-group {
+      margin: 20px 0;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+      box-shadow: 0 0 8px rgba(0,200,255,0.3);
+    }
+
+    input:focus {
+      box-shadow: 0 0 15px #00f7ff;
+    }
+
+    .btn {
+      background: linear-gradient(90deg, #00f5d4, #00bbf9);
+      color: #000;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      display: block;
+      margin: 25px auto;
+      box-shadow: 0 0 12px #00f7ff;
+    }
+
+    .btn:hover {
+      background: linear-gradient(90deg, #00bbf9, #00f5d4);
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #00e5ff;
+    }
+
+    .result {
+      margin-top: 30px;
+      display: none;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    .weather-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 25px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.08);
+      padding: 25px;
+      border-radius: 18px;
+      text-align: center;
+      backdrop-filter: blur(20px);
+      border: 2px solid rgba(0,255,255,0.2);
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 0 25px #00e5ff;
+    }
+
+    .card h3 {
+      margin-bottom: 10px;
+      font-size: 20px;
+      color: #90e0ef;
+    }
+
+    .emoji {
+      font-size: 45px;
+      margin-bottom: 12px;
+      text-shadow: 0 0 10px #00f7ff;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animated stars */
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 2s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.2; }
+      to { opacity: 1; }
+    }
+
+    /* Moving clouds */
+    .cloud {
+      position: absolute;
+      top: 80px;
+      left: -200px;
+      width: 160px;
+      height: 90px;
+      background: #d9f9ff;
+      border-radius: 50%;
+      animation: moveClouds 60s linear infinite;
+      opacity: 0.7;
+    }
+    .cloud:before, .cloud:after {
+      content: '';
+      position: absolute;
+      background: #d9f9ff;
+      border-radius: 50%;
+    }
+    .cloud:before {
+      width: 90px; height: 90px;
+      top: -40px; left: 30px;
+    }
+    .cloud:after {
+      width: 110px; height: 110px;
+      top: -30px; left: 70px;
+    }
+    @keyframes moveClouds {
+      0% { left: -250px; }
+      100% { left: 110%; }
+    }
+
+    /* Neon raindrops */
+    .raindrop {
+      position: absolute;
+      width: 4px;
+      height: 14px;
+      background: #00e5ff;
+      border-radius: 50%;
+      top: -20px;
+      animation: rainFall 2s linear infinite;
+      box-shadow: 0 0 8px #00f7ff;
+    }
+    @keyframes rainFall {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+
+    /* Back button */
+    .back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: #00bbf9;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: bold;
+      text-decoration: none;
+      box-shadow: 0 0 12px #00e5ff;
+      transition: 0.3s;
+    }
+
+    .back-btn:hover {
+      background: #00f5d4;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <header>🌙 Weather Forecast for Farmers</header>
+
+  <a href="index.html" class="back-btn">⬅ Back</a>
+  <div class="cloud"></div>
+
+  <!-- Stars -->
+  <script>
+    for(let i=0;i<40;i++){
+      let star = document.createElement("div");
+      star.classList.add("star");
+      star.style.top = Math.random()*window.innerHeight+"px";
+      star.style.left = Math.random()*window.innerWidth+"px";
+      star.style.animationDuration = (1+Math.random()*2)+"s";
+      document.body.appendChild(star);
+    }
+  </script>
+
+  <!-- Raindrops -->
+  <div id="rain"></div>
+
+  <div class="container">
+    <h2>Check Weather for Your Farm 🌾</h2>
+    <form id="weatherForm">
+      <div class="form-group">
+        <label for="location">Enter Location:</label>
+        <input type="text" id="location" placeholder="e.g., Madurai, Tamil Nadu" required>
+      </div>
+      <button type="submit" class="btn">Get Forecast</button>
+    </form>
+
+    <div class="result" id="resultBox">
+      <h3 style="text-align:center;">🌦️ Forecast Results</h3>
+      <div class="weather-cards">
+        <div class="card">
+          <div class="emoji">🌡️</div>
+          <h3>Temperature</h3>
+          <p id="temp">-- °C</p>
+        </div>
+        <div class="card">
+          <div class="emoji">💧</div>
+          <h3>Humidity</h3>
+          <p id="humidity">-- %</p>
+        </div>
+        <div class="card">
+          <div class="emoji">🌧️</div>
+          <h3>Rain Chances</h3>
+          <p id="rainChance">-- %</p>
+        </div>
+        <div class="card">
+          <div class="emoji">💨</div>
+          <h3>Wind Speed</h3>
+          <p id="wind">-- km/h</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('weatherForm');
+    const resultBox = document.getElementById('resultBox');
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+
+      document.getElementById('temp').innerText = (25 + Math.floor(Math.random()*8)) + " °C";
+      document.getElementById('humidity').innerText = (50 + Math.floor(Math.random()*30)) + " %";
+      document.getElementById('rainChance').innerText = (10 + Math.floor(Math.random()*70)) + " %";
+      document.getElementById('wind').innerText = (2 + Math.floor(Math.random()*15)) + " km/h";
+
+      resultBox.style.display = "block";
+    });
+
+    // Neon rain
+    function createRain(){
+      const rain = document.getElementById("rain");
+      for(let i=0;i<25;i++){
+        let drop = document.createElement("div");
+        drop.classList.add("raindrop");
+        drop.style.left = Math.random()*window.innerWidth+"px";
+        drop.style.animationDuration = (1+Math.random()*1.5)+"s";
+        rain.appendChild(drop);
+      }
+    }
+    createRain();
+  </script>
+</body>
+</html>

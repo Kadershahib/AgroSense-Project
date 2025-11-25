@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroSense - Digital Library</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+  body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color: #fff;
+    padding: 20px;
+  }
+
+  header {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 30px;
+    background: linear-gradient(90deg,#00ffcc,#33ccff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .library-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .book-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    padding: 20px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 5px 30px rgba(0,255,255,0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .book-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 40px rgba(0,255,255,0.6);
+  }
+
+  .book-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg,#ff33aa,#33ffcc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .book-author {
+    font-size: 0.9rem;
+    color: #00ffcc;
+    margin-bottom: 10px;
+  }
+
+  .book-desc {
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+    line-height: 1.3rem;
+  }
+
+  .book-actions {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .book-actions button {
+    flex: 1;
+    margin: 2px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(90deg,#00ffaa,#33ccff);
+    color: #00111a;
+    transition: 0.3s;
+    box-shadow: 0 0 10px #00ffcc;
+  }
+
+  .book-actions button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #00ffcc;
+  }
+
+  /* Search & Filter */
+  .search-filter {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .search-filter input, .search-filter select {
+    padding: 10px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    outline: none;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(0,255,255,0.4);
+    transition: 0.3s;
+  }
+
+  .search-filter input:focus, .search-filter select:focus {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(0,255,255,0.6);
+  }
+
+  /* Modal for Reader */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+  }
+
+  .modal-content {
+    background: #12232E;
+    padding: 30px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 700px;
+    color: #fff;
+    box-shadow: 0 0 40px #00ffcc;
+    overflow-y: auto;
+    max-height: 80vh;
+  }
+
+  .close-btn {
+    float: right;
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: #00ffcc;
+  }
+
+  .tooltip {
+    position: absolute;
+    background: #00ffcc;
+    color: #00111a;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    display: none;
+    pointer-events: none;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+<header>📚 Digital Library</header>
+
+<div class="search-filter">
+  <input type="text" id="searchInput" placeholder="Search books by name or author">
+  <select id="categorySelect">
+    <option value="">All Categories</option>
+    <option value="Agronomy">Agronomy</option>
+    <option value="Horticulture">Horticulture</option>
+    <option value="Soil Science">Soil Science</option>
+    <option value="Agri-Tech">Agri-Tech</option>
+  </select>
+  <button onclick="filterBooks()">Search</button>
+</div>
+
+<div class="library-container" id="libraryContainer"></div>
+<div class="tooltip" id="tooltip"></div>
+
+<!-- Modal for book content -->
+<div class="modal" id="bookModal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <h2 id="modalTitle"></h2>
+    <p id="modalContent"></p>
+  </div>
+</div>
+
+<script>
+  const books = [
+    {title:"Modern Agronomy", author:"John Smith", desc:"Learn the latest in crop production techniques.", category:"Agronomy", content:"Agronomy is the science and technology of producing and using plants for food, fuel, and land restoration. Modern agronomy integrates soil science, genetics, meteorology, and plant physiology to increase crop yield and sustainability."},
+    {title:"Horticulture Basics", author:"Alice Green", desc:"Complete guide to fruits, vegetables and flowers.", category:"Horticulture", content:"Horticulture involves the art and science of cultivating fruits, vegetables, and ornamental plants. It promotes environmental sustainability and economic development through urban farming and green technologies."},
+    {title:"Soil Fertility Handbook", author:"Robert Brown", desc:"Advanced techniques for soil improvement.", category:"Soil Science", content:"Soil fertility refers to the ability of soil to sustain plant growth. Modern methods use organic and inorganic amendments, microbial inoculants, and biochar to improve productivity and ecological balance."},
+    {title:"Agri-Tech Innovations", author:"Emily White", desc:"Digital and mechanical innovations in agriculture.", category:"Agri-Tech", content:"Agri-Tech merges AI, IoT, and robotics for real-time monitoring, data analytics, and automated systems that enhance decision-making and yield prediction in agriculture."},
+    {title:"Crop Rotation Methods", author:"Laura Wilson", desc:"Boost productivity using smart rotation methods.", category:"Agronomy", content:"Crop rotation enhances soil fertility and pest control by alternating plant species. It reduces the need for chemical fertilizers and promotes biodiversity."},
+    {title:"Greenhouse Farming", author:"Daniel Lee", desc:"Optimize your crops in controlled environments.", category:"Horticulture", content:"Greenhouse farming provides controlled temperature, humidity, and light conditions for year-round production, improving quality and reducing pest issues."},
+    {title:"Smart Irrigation", author:"Sophia Adams", desc:"Water-saving techniques for modern farming.", category:"Agri-Tech", content:"Smart irrigation uses IoT sensors, weather data, and automation to optimize water use, saving resources while improving crop yield and soil moisture balance."},
+    {title:"Soil pH & Nutrients", author:"Michael Johnson", desc:"Comprehensive guide for soil testing and nutrients.", category:"Soil Science", content:"Understanding soil pH is essential for nutrient absorption. Advanced testing and amendment techniques allow farmers to maintain ideal soil chemistry for specific crops."},
+    {title:"Precision Farming", author:"Olivia Davis", desc:"Implement technology to maximize yields.", category:"Agri-Tech", content:"Precision farming uses GPS, GIS, and drone technologies for field mapping, crop health analysis, and resource optimization, increasing efficiency and profitability."},
+    {title:"Organic Practices", author:"William Martinez", desc:"Natural and sustainable farming practices.", category:"Agronomy", content:"Organic farming avoids synthetic chemicals, focusing on composting, green manures, and biological pest control to create sustainable agricultural ecosystems."},
+    {title:"Pest Management", author:"Emma Wilson", desc:"Control pests effectively using latest methods.", category:"Horticulture", content:"Integrated pest management (IPM) combines biological, cultural, and mechanical practices to reduce reliance on pesticides, ensuring environmental safety."},
+    {title:"Smart Greenhouses", author:"James Taylor", desc:"Automated greenhouse management techniques.", category:"Agri-Tech", content:"Smart greenhouses employ AI-driven climate control, lighting optimization, and real-time monitoring to maximize production efficiency."},
+    {title:"Vertical Farming", author:"Rachel Brown", desc:"Revolutionize farming using vertical growth systems.", category:"Agri-Tech", content:"Vertical farming utilizes stacked layers and LED lighting to grow crops in urban environments, reducing land use and water consumption."},
+    {title:"Hydroponics & Aquaponics", author:"David King", desc:"Soil-less farming systems for the future.", category:"Horticulture", content:"Hydroponics and aquaponics allow crops to grow in water-based, nutrient-rich environments, providing sustainable, high-yield systems for food security."},
+    {title:"Climate Smart Agriculture", author:"Sarah Miller", desc:"Adapting to changing climates using smart methods.", category:"Agronomy", content:"Climate-smart agriculture integrates adaptive practices like conservation tillage, drought-resistant crops, and renewable energy to combat climate impacts."}
+  ];
+
+  const libraryContainer = document.getElementById('libraryContainer');
+  const searchInput = document.getElementById('searchInput');
+  const categorySelect = document.getElementById('categorySelect');
+  const tooltip = document.getElementById('tooltip');
+  const bookModal = document.getElementById('bookModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalContent = document.getElementById('modalContent');
+
+  function renderBooks(list) {
+    libraryContainer.innerHTML = '';
+    list.forEach((book) => {
+      const card = document.createElement('div');
+      card.className = 'book-card';
+      card.innerHTML = `
+        <div class="book-title">${book.title}</div>
+        <div class="book-author">${book.author}</div>
+        <div class="book-desc">${book.desc}</div>
+        <div class="book-actions">
+          <button onclick="openBook('${book.title}')">📖 Read</button>
+          <button onmouseover="showTooltip(event,'Open PDF')" onmouseout="hideTooltip()" onclick="openPDF('${book.title}')">⬇ Download</button>
+        </div>
+      `;
+      libraryContainer.appendChild(card);
+    });
+  }
+
+  function openBook(title){
+    alert(`Opening "${title}" in the reader...`);
+  }
+
+  function openPDF(title){
+    const book = books.find(b => b.title === title);
+    if(book){
+      modalTitle.innerText = book.title;
+      modalContent.innerText = book.content;
+      bookModal.style.display = 'flex';
+    }
+  }
+
+  function closeModal(){
+    bookModal.style.display = 'none';
+  }
+
+  function showTooltip(e,text){
+    tooltip.style.display = 'block';
+    tooltip.innerText = text;
+    tooltip.style.top = (e.clientY + 10) + 'px';
+    tooltip.style.left = (e.clientX + 10) + 'px';
+  }
+
+  function hideTooltip(){
+    tooltip.style.display = 'none';
+  }
+
+  function filterBooks(){
+    const keyword = searchInput.value.toLowerCase();
+    const category = categorySelect.value;
+    const filtered = books.filter(book => 
+      (book.title.toLowerCase().includes(keyword) || book.author.toLowerCase().includes(keyword))
+      && (category ? book.category === category : true)
+    );
+    renderBooks(filtered);
+  }
+
+  renderBooks(books);
+</script>
+
+</body>
+</html>

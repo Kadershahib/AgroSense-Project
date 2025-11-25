@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AgroSense — Exam Prep & Quizzes</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#042617;
+    --bg2:#083822;
+    --accent1:#8be08b;
+    --accent2:#2dd4a6;
+    --glass: rgba(255,255,255,0.06);
+    --glass-2: rgba(255,255,255,0.04);
+    --muted: rgba(255,255,255,0.7);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial;
+    min-height:100vh;
+    color:#eafaf0;
+    background: radial-gradient(1200px 600px at 5% 10%, rgba(45,212,166,0.08), transparent 8%),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+  }
+
+  .frame{
+    width:100%;
+    max-width:1100px;
+    border-radius:18px;
+    padding:22px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    box-shadow: 0 10px 40px rgba(2,10,8,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* decorative sun / leaves */
+  .decor {
+    position:absolute;
+    pointer-events:none;
+  }
+  .decor .sun{
+    position:absolute; top:-120px; right:-120px;
+    width:420px; height:420px; border-radius:50%;
+    background: radial-gradient(circle at 35% 35%, rgba(255,214,88,0.12), rgba(255,150,50,0.06));
+    filter: blur(28px);
+    transform: rotate(7deg);
+  }
+  .decor .leaf{
+    position:absolute; left:-60px; bottom:-60px;
+    width:380px;height:380px;border-radius:50%;
+    background: radial-gradient(circle at 20% 20%, rgba(30,120,50,0.12), rgba(42,168,122,0.06));
+    filter: blur(24px);
+  }
+
+  header.top{
+    display:flex; align-items:center; gap:18px;
+    justify-content:space-between; margin-bottom:18px;
+  }
+  .title {
+    display:flex; align-items:center; gap:12px;
+  }
+  .logo {
+    width:62px; height:62px; border-radius:12px;
+    background: linear-gradient(135deg,var(--accent1),var(--accent2));
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 6px 18px rgba(13,115,78,0.22);
+    font-weight:700; color:#06321d;
+    font-size:20px;
+  }
+  h1 { font-size:20px; margin:0; letter-spacing:0.4px; }
+  p.subtitle { margin:0; color:var(--muted); font-size:13px }
+
+  .controls {
+    display:flex; gap:10px; align-items:center;
+  }
+  select, input[type="number"], button, .chip {
+    border-radius:12px; padding:10px 12px; font-size:14px;
+    background:var(--glass); border:1px solid rgba(255,255,255,0.03); color:inherit;
+    outline:none;
+  }
+
+  .chip { cursor:pointer; display:inline-flex; align-items:center; gap:8px }
+  .chip:hover{ transform:translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+
+  main.content{ display:grid; grid-template-columns:420px 1fr; gap:20px; align-items:start; }
+
+  /* left pane: settings + saved results */
+  .left {
+    background: linear-gradient(180deg,var(--glass),var(--glass-2));
+    padding:18px; border-radius:14px; min-height:420px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+  .section { margin-bottom:16px; }
+  .section h3 { margin:0 0 8px 0; font-size:15px; color:var(--accent1) }
+  label.small { display:block; font-size:13px; color:var(--muted); margin-bottom:8px }
+  .preset { display:flex; gap:8px; flex-wrap:wrap }
+
+  .saved-list { display:flex; flex-direction:column; gap:8px; max-height:180px; overflow:auto; padding-right:6px }
+  .saved-item { background: rgba(0,0,0,0.16); padding:8px 10px; border-radius:10px; display:flex; justify-content:space-between; align-items:center }
+  .saved-item small { color:var(--muted) }
+
+  /* right pane: quiz area */
+  .right {
+    padding:18px; border-radius:14px; background: linear-gradient(180deg, transparent, rgba(255,255,255,0.01));
+    min-height:420px;
+    position:relative;
+  }
+
+  .meta {
+    display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;
+  }
+
+  .meta .progress-wrap { flex:1; margin-left:10px; }
+  .meter { height:10px; background: rgba(255,255,255,0.04); border-radius:8px; overflow:hidden; }
+  .meter > i { display:block; height:100%; width:0; background: linear-gradient(90deg,var(--accent2),var(--accent1)); transition:width 300ms ease; }
+
+  .timer {
+    min-width:120px; text-align:right; font-weight:600; color:var(--muted);
+    background:rgba(255,255,255,0.02); padding:8px 12px; border-radius:10px;
+  }
+
+  .card-question {
+    background: rgba(0,0,0,0.14);
+    border-radius:12px; padding:18px; box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+    transition:transform 250ms;
+  }
+  .card-question h2 { margin:0 0 8px 0; font-size:18px }
+  .card-question p.explain { margin:12px 0 0; color:var(--muted); font-size:13px; display:none; }
+
+  .options { margin-top:12px; display:flex; flex-direction:column; gap:10px; }
+  .option {
+    background: rgba(255,255,255,0.02);
+    padding:12px 14px; border-radius:10px; cursor:pointer;
+    border:1px solid rgba(255,255,255,0.02);
+    transition: all 220ms ease;
+  }
+  .option:hover{ transform:translateY(-4px); box-shadow: 0 10px 28px rgba(0,0,0,0.35) }
+  .option.correct { border-color: rgba(46, 213, 139, 0.9); background: linear-gradient(90deg, rgba(46,213,139,0.06), rgba(0,0,0,0.06)) }
+  .option.wrong { border-color: rgba(255,90,90,0.9); background: linear-gradient(90deg, rgba(255,90,90,0.04), rgba(0,0,0,0.06)) }
+
+  .controls-bottom { display:flex; justify-content:space-between; gap:12px; margin-top:16px; align-items:center }
+  .btn { padding:10px 14px; border-radius:12px; border:none; cursor:pointer; background:var(--accent1); color:#08321b; font-weight:700 }
+  .btn.secondary { background:transparent; border:1px solid rgba(255,255,255,0.06); color:var(--muted) }
+  .btn.ghost { background:transparent; color:var(--muted); border:1px dashed rgba(255,255,255,0.04) }
+
+  /* review table */
+  .review { margin-top:14px; display:none; }
+  table.review-table { width:100%; border-collapse:collapse; font-size:13px; }
+  table.review-table th, table.review-table td { padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.03); text-align:left }
+  .badge { padding:6px 8px; border-radius:8px; font-weight:700; font-size:12px }
+
+  .badge.good { background: linear-gradient(90deg,#23d18c,#07b37a); color:#02150a }
+  .badge.bad { background: linear-gradient(90deg,#ff7a7a,#ff4b4b); color:#2b0202 }
+
+  footer.small { margin-top:18px; display:flex; justify-content:space-between; gap:12px; color:var(--muted) }
+  footer.small a { color:var(--muted); text-decoration:none; padding:8px 12px; border-radius:10px; background:rgba(255,255,255,0.02) }
+
+  /* tiny responsiveness */
+  @media(max-width:980px){
+    main.content{ grid-template-columns: 1fr; }
+    .left{ order:2 }
+    .right{ order:1 }
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="decor">
+      <div class="sun"></div>
+      <div class="leaf"></div>
+    </div>
+
+    <header class="top">
+      <div class="title">
+        <div class="logo">AgS</div>
+        <div>
+          <h1>AgroSense — Exam Prep & Quizzes</h1>
+          <p class="subtitle">Focused revision & smart quizzes for agriculture students</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <a href="index.html" class="chip" title="Back (Roles)">
+          ◀ Back
+        </a>
+        <a href="students.html" class="chip" title="Next (Student Home)">
+          Next ▶
+        </a>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Left pane -->
+      <aside class="left">
+        <div class="section">
+          <h3>Quiz Setup</h3>
+          <label class="small">Subject</label>
+          <select id="subjectSelect">
+            <option value="Crop Science">Crop Science</option>
+            <option value="Soil Science">Soil Science</option>
+            <option value="Horticulture">Horticulture</option>
+            <option value="Agri-Tech">Agri-Tech</option>
+            <option value="General">General Agriculture</option>
+          </select>
+
+          <label class="small" style="margin-top:10px">Difficulty & Count</label>
+          <div style="display:flex; gap:8px">
+            <select id="difficultySelect">
+              <option value="any">Any</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+            <input type="number" id="qcount" min="5" max="30" value="10" title="Number of questions">
+          </div>
+
+          <label class="small" style="margin-top:10px">Time per question (sec)</label>
+          <input type="number" id="tperq" min="10" max="300" value="30">
+          <div style="margin-top:10px; display:flex; gap:8px">
+            <button class="btn" id="startBtn">Start Quiz</button>
+            <button class="btn secondary" id="practiceBtn">Practice (no timer)</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Saved Results</h3>
+          <div class="saved-list" id="savedList"></div>
+          <div style="margin-top:8px; display:flex; gap:8px">
+            <button class="btn ghost" id="exportAll">Export All CSV</button>
+            <button class="btn ghost" id="clearAll">Clear</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Quick Tips</h3>
+          <ol style="color:var(--muted); font-size:13px; padding-left:16px; margin:0">
+            <li>Read explanation after answering — learn actively.</li>
+            <li>Use review mode to revisit incorrect questions.</li>
+            <li>Practice repeatedly — spaced repetition helps recall.</li>
+          </ol>
+        </div>
+      </aside>
+
+      <!-- Right pane -->
+      <section class="right" aria-live="polite">
+        <div class="meta">
+          <div>
+            <strong id="statusTitle">Ready</strong><div style="font-size:12px;color:var(--muted)">Configure quiz and press Start</div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:12px">
+            <div class="progress-wrap">
+              <div class="meter"><i id="progressBar" style="width:0%"></i></div>
+            </div>
+            <div class="timer" id="timer">00:00</div>
+          </div>
+        </div>
+
+        <div class="card-question" id="questionCard" aria-hidden="true">
+          <h2 id="qText">Question will appear here</h2>
+          <div id="qMeta" style="font-size:13px;color:var(--muted); margin-top:6px"></div>
+          <div class="options" id="optionsWrap"></div>
+          <p class="explain" id="explain"></p>
+          <div class="controls-bottom">
+            <div style="display:flex; gap:8px">
+              <button class="btn secondary" id="prevBtn">◀ Prev</button>
+              <button class="btn secondary" id="nextBtn">Next ▶</button>
+            </div>
+            <div style="display:flex; gap:8px">
+              <button class="btn ghost" id="markBtn">Mark for Review</button>
+              <button class="btn" id="submitBtn">Finish & Review</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="review" id="reviewDiv">
+          <h3>Review & Results</h3>
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px">
+            <div id="scoreBox" style="font-size:18px; font-weight:700"></div>
+            <div style="flex:1"></div>
+            <button class="btn ghost" id="printReview">Print Review</button>
+            <button class="btn ghost" id="exportCSV">Export CSV</button>
+            <button class="btn" id="saveResult">Save Result</button>
+          </div>
+
+          <div id="reviewTableWrap"></div>
+        </div>
+
+        <footer class="small">
+          <div>Questions from internal bank • Randomized</div>
+          <div>AgroSense ©</div>
+        </footer>
+
+      </section>
+    </main>
+  </div>
+
+<script>
+/* ============================
+   QUESTION BANK (editable)
+   Add or edit questions here.
+   Each question: {id, subject, difficulty, q, choices:[...], answerIndex, explanation}
+   ============================ */
+const QUESTION_BANK = [
+  {id:1, subject:"Crop Science", difficulty:"easy",
+   q:"Which nutrient is most commonly required in largest amounts by crops?",
+   choices:["Phosphorus","Nitrogen","Potassium","Calcium"],
+   answerIndex:1,
+   explanation:"Nitrogen (N) is typically required in the largest amounts to support leafy growth and chlorophyll production."
+  },
+  {id:2, subject:"Soil Science", difficulty:"medium",
+   q:"What does pH 5.5 indicate about soil?",
+   choices:["Neutral soil","Slightly acidic","Strongly alkaline","Highly saline"],
+   answerIndex:1,
+   explanation:"pH 5.5 indicates slightly acidic soil; many crops prefer pH 6.0–7.0."
+  },
+  {id:3, subject:"Horticulture", difficulty:"easy",
+   q:"Grafting is primarily used to:",
+   choices:["Increase seed production","Combine desirable rootstock and scion","Control weed growth","Sterilize soil"],
+   answerIndex:1,
+   explanation:"Grafting combines a rootstock with desirable vigor and a scion with good fruiting traits."
+  },
+  {id:4, subject:"Agri-Tech", difficulty:"hard",
+   q:"NDVI satellite index primarily measures:",
+   choices:["Soil pH","Vegetation health","Soil moisture","Air temperature"],
+   answerIndex:1,
+   explanation:"NDVI (Normalized Difference Vegetation Index) correlates with vegetation greenness and health."
+  },
+  {id:5, subject:"General", difficulty:"easy",
+   q:"Which season is typically best for sowing winter wheat in many regions?",
+   choices:["Spring","Autumn","Summer","Monsoon"],
+   answerIndex:1,
+   explanation:"In many regions winter wheat is sown in autumn so it can overwinter and grow in cooler months."
+  },
+  {id:6, subject:"Soil Science", difficulty:"hard",
+   q:"CEC (Cation Exchange Capacity) indicates:",
+   choices:["Soil's capacity to hold cations","Water infiltration rate","Organic matter percentage","Soil texture"],
+   answerIndex:0,
+   explanation:"CEC measures soil's ability to hold positively charged ions—important for nutrient retention."
+  },
+  {id:7, subject:"Crop Science", difficulty:"medium",
+   q:"Crop rotation reduces:",
+   choices:["Yield stability","Disease and pest carryover","Soil fertility","Biodiversity"],
+   answerIndex:1,
+   explanation:"Proper rotation reduces pest and disease buildup, improving long-term productivity."
+  },
+  {id:8, subject:"Agri-Tech", difficulty:"medium",
+   q:"Which sensor is commonly used to measure soil moisture at field scale?",
+   choices:["pH probe","Capacitance sensor","Thermistor","Anemometer"],
+   answerIndex:1,
+   explanation:"Capacitance sensors measure volumetric water content efficiently for irrigation decisions."
+  },
+  {id:9, subject:"Horticulture", difficulty:"hard",
+   q:"Hydroponics systems typically supply nutrients via:",
+   choices:["Soil amendments","A nutrient solution","Compost layers","Mycorrhizae only"],
+   answerIndex:1,
+   explanation:"Hydroponics delivers all essential nutrients in a water-based nutrient solution."
+  },
+  {id:10, subject:"General", difficulty:"medium",
+   q:"IPM stands for:",
+   choices:["Integrated Pest Management","Intensive Planting Method","Internal Pest Monitoring","Irrigation Performance Metric"],
+   answerIndex:0,
+   explanation:"Integrated Pest Management (IPM) is an ecologically based pest control strategy."
+  },
+
+  // add more questions below to enlarge bank...
+  {id:11, subject:"Crop Science", difficulty:"easy",
+   q:"What is the primary purpose of fertiliser application?",
+   choices:["Weed control","Supply nutrients","Increase rainfall","Improve soil texture"],
+   answerIndex:1,
+   explanation:"Fertilizers supply essential nutrients required for plant growth."
+  },
+  {id:12, subject:"Soil Science", difficulty:"medium",
+   q:"Which soil texture drains fastest?",
+   choices:["Clay","Loam","Sandy soil","Silty soil"],
+   answerIndex:2,
+   explanation:"Sandy soils have larger particles and drain faster than clay or silt."
+  },
+  {id:13, subject:"Agri-Tech", difficulty:"easy",
+   q:"Precision agriculture often uses:",
+   choices:["Uniform application across field","Variable-rate application","No fertilizer","Only manual maps"],
+   answerIndex:1,
+   explanation:"Precision ag uses field data (e.g., yield maps) to apply inputs variably for efficiency."
+  },
+  {id:14, subject:"Horticulture", difficulty:"easy",
+   q:"Pruning is mainly performed to:",
+   choices:["Increase pests","Improve air circulation and shape","Reduce soil fertility","Add shade"],
+   answerIndex:1,
+   explanation:"Pruning improves light penetration, air circulation and plant health."
+  },
+  {id:15, subject:"General", difficulty:"hard",
+   q:"What is a common unit for crop yield measurement?",
+   choices:["kg/ha","g/plant","liters/week","miles/hour"],
+   answerIndex:0,
+   explanation:"Yield is often expressed as kilograms per hectare (kg/ha)."
+  }
+];
+
+/* ================
+   State & helpers
+   ================ */
+let state = {
+  questions: [],      // selected question objects for current quiz
+  answers: [],        // user answers: {qid, chosenIndex, correct}
+  currentIndex: 0,
+  total: 0,
+  timerPerQ: 30,
+  perQuestionRemaining: 0,
+  overallTimer: null,
+  running: false,
+  allowTiming: true,
+  startTime: null
+};
+
+const el = {
+  subjectSelect: document.getElementById('subjectSelect'),
+  difficultySelect: document.getElementById('difficultySelect'),
+  qcount: document.getElementById('qcount'),
+  tperq: document.getElementById('tperq'),
+  startBtn: document.getElementById('startBtn'),
+  practiceBtn: document.getElementById('practiceBtn'),
+  statusTitle: document.getElementById('statusTitle'),
+  timer: document.getElementById('timer'),
+  progressBar: document.getElementById('progressBar'),
+  questionCard: document.getElementById('questionCard'),
+  qText: document.getElementById('qText'),
+  qMeta: document.getElementById('qMeta'),
+  optionsWrap: document.getElementById('optionsWrap'),
+  explain: document.getElementById('explain'),
+  prevBtn: document.getElementById('prevBtn'),
+  nextBtn: document.getElementById('nextBtn'),
+  markBtn: document.getElementById('markBtn'),
+  submitBtn: document.getElementById('submitBtn'),
+  reviewDiv: document.getElementById('reviewDiv'),
+  scoreBox: document.getElementById('scoreBox'),
+  reviewTableWrap: document.getElementById('reviewTableWrap'),
+  savedList: document.getElementById('savedList'),
+  exportAll: document.getElementById('exportAll'),
+  clearAll: document.getElementById('clearAll'),
+  exportCSV: document.getElementById('exportCSV'),
+  saveResult: document.getElementById('saveResult'),
+  printReview: document.getElementById('printReview'),
+  startPractice: document.getElementById('practiceBtn')
+};
+
+/* ===========
+   Utils
+   =========== */
+function shuffle(array){ // Fisher-Yates
+  for(let i=array.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [array[i],array[j]]=[array[j],array[i]];
+  }
+  return array;
+}
+function formatTime(sec){
+  if(sec<0) sec=0;
+  const m=Math.floor(sec/60); const s=sec%60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+/* ====================
+   Quiz flow functions
+   ==================== */
+
+function buildQuestionSet(){
+  const subj = el.subjectSelect.value;
+  const diff = el.difficultySelect.value;
+  const count = Math.max(5, Math.min(30, parseInt(el.qcount.value) || 10));
+
+  // filter bank
+  let pool = QUESTION_BANK.filter(q => (subj === "" || q.subject===subj));
+  if(diff !== 'any') pool = pool.filter(q => q.difficulty === diff);
+
+  if(pool.length === 0){
+    alert('No questions found for selected subject/difficulty. Try "Any".');
+    return [];
+  }
+
+  const pick = shuffle([...pool]).slice(0, Math.min(count, pool.length));
+  return pick;
+}
+
+function startQuiz({practice=false} = {}){
+  const set = buildQuestionSet();
+  if(!set || set.length===0) return;
+  state.questions = set;
+  state.currentIndex = 0;
+  state.total = set.length;
+  state.answers = [];
+  state.timerPerQ = parseInt(el.tperq.value) || 30;
+  state.perQuestionRemaining = state.timerPerQ;
+  state.allowTiming = !practice;
+  state.running = true;
+  state.startTime = Date.now();
+  el.reviewDiv.style.display='none';
+  el.questionCard.setAttribute('aria-hidden','false');
+  el.statusTitle.textContent = `${practice ? 'Practice' : 'Quiz'} — Good luck!`;
+  renderQuestion();
+  startPerQuestionTimer();
+  updateProgress();
+}
+
+function renderQuestion(){
+  const idx = state.currentIndex;
+  const qObj = state.questions[idx];
+  el.qText.textContent = `Q${idx+1}. ${qObj.q}`;
+  el.qMeta.textContent = `${qObj.subject} • ${qObj.difficulty} • (${state.total} total)`;
+  el.explain.style.display='none';
+  el.explain.textContent = '';
+
+  // build options
+  el.optionsWrap.innerHTML = '';
+  const choices = qObj.choices.map((c,i)=>({i, text:c}));
+  shuffle(choices);
+  choices.forEach(c=>{
+    const opt = document.createElement('div');
+    opt.className = 'option';
+    opt.tabIndex = 0;
+    opt.dataset.choiceIndex = c.i;
+    opt.innerText = c.text;
+    opt.addEventListener('click', () => pickAnswer(c.i));
+    opt.addEventListener('keydown', (ev) => { if(ev.key==='Enter') pickAnswer(c.i); });
+    el.optionsWrap.appendChild(opt);
+  });
+
+  // if already answered, mark selection
+  const prev = state.answers.find(a => a.qid === qObj.id);
+  if(prev){
+    markSelected(prev.chosenIndex, prev.correct);
+    showExplanation(prev.explanation);
+  } else {
+    clearOptionStates();
+  }
+  updateProgress();
+}
+
+function markSelected(chosenIndex, wasCorrect){
+  // iterate options to find matching choice text and mark
+  const qObj = state.questions[state.currentIndex];
+  const opts = Array.from(el.optionsWrap.children);
+  opts.forEach(o=>{
+    const idx=parseInt(o.dataset.choiceIndex);
+    if(idx === chosenIndex){
+      o.classList.add(wasCorrect ? 'correct' : 'wrong');
+    }
+    // highlight correct always
+    if(idx === qObj.answerIndex) o.classList.add('correct');
+    o.style.pointerEvents = 'none';
+  });
+}
+
+function clearOptionStates(){
+  Array.from(el.optionsWrap.children).forEach(o=>{
+    o.classList.remove('correct','wrong');
+    o.style.pointerEvents = '';
+  });
+}
+
+function pickAnswer(choiceIdx){
+  if(!state.running) return;
+  const qObj = state.questions[state.currentIndex];
+  const correct = (choiceIdx === qObj.answerIndex);
+  const prev = state.answers.find(a => a.qid === qObj.id);
+  // record
+  if(prev){
+    prev.chosenIndex = choiceIdx;
+    prev.correct = correct;
+  } else {
+    state.answers.push({ qid:qObj.id, chosenIndex:choiceIdx, correct, explanation:qObj.explanation });
+  }
+  // show explanation & mark
+  markSelected(choiceIdx, correct);
+  showExplanation(qObj.explanation);
+}
+
+function showExplanation(text){
+  el.explain.innerText = text || 'No explanation available.';
+  el.explain.style.display = 'block';
+  // auto move next after short delay (if correct and timing enabled)
+  if(state.allowTiming){
+    // do nothing extra; user controls next
+  }
+}
+
+function goNext(){
+  if(state.currentIndex < state.total - 1) state.currentIndex++;
+  renderQuestion();
+  state.perQuestionRemaining = state.timerPerQ;
+  restartPerQuestionTimer();
+}
+
+function goPrev(){
+  if(state.currentIndex > 0) state.currentIndex--;
+  renderQuestion();
+  state.perQuestionRemaining = state.timerPerQ;
+  restartPerQuestionTimer();
+}
+
+function toggleMark(){
+  // mark for review stores a flag in answers
+  const qId = state.questions[state.currentIndex].id;
+  let obj = state.answers.find(a=>a.qid===qId);
+  if(!obj) {
+    obj = {qid:qId, chosenIndex:null, correct:false, explanation: state.questions[state.currentIndex].explanation, flagged:true};
+    state.answers.push(obj);
+  } else {
+    obj.flagged = !obj.flagged;
+  }
+  el.markBtn.textContent = obj.flagged ? 'Marked ✔' : 'Mark for Review';
+}
+
+/* =======================
+   Timers & progress UI
+   ======================= */
+let perQuestionInterval = null;
+function startPerQuestionTimer(){
+  clearInterval(perQuestionInterval);
+  if(!state.allowTiming) { el.timer.textContent='Practice'; return; }
+  perQuestionInterval = setInterval(() => {
+    state.perQuestionRemaining--;
+    el.timer.textContent = formatTime(state.perQuestionRemaining);
+    if(state.perQuestionRemaining <= 0){
+      // auto record as skipped (null) and move next
+      recordSkipAndNext();
+    }
+  }, 1000);
+}
+
+function restartPerQuestionTimer(){
+  clearInterval(perQuestionInterval);
+  state.perQuestionRemaining = state.timerPerQ;
+  startPerQuestionTimer();
+}
+
+function recordSkipAndNext(){
+  const qObj = state.questions[state.currentIndex];
+  const prev = state.answers.find(a => a.qid === qObj.id);
+  if(!prev){
+    state.answers.push({ qid:qObj.id, chosenIndex:null, correct:false, explanation:qObj.explanation, skipped:true });
+  }
+  // move next or finish
+  if(state.currentIndex < state.total -1){
+    state.currentIndex++;
+    renderQuestion();
+    state.perQuestionRemaining = state.timerPerQ;
+  } else {
+    finishQuiz();
+  }
+}
+
+/* ============
+   Finish & Review
+   ============ */
+function finishQuiz(){
+  state.running = false;
+  clearInterval(perQuestionInterval);
+  el.questionCard.setAttribute('aria-hidden','true');
+  // compute score
+  const totalCorrect = state.answers.filter(a=>a.correct).length;
+  const scorePercent = Math.round((totalCorrect / state.total) * 100);
+  displayReview(totalCorrect, scorePercent);
+}
+
+function displayReview(correctCount, percent){
+  el.reviewDiv.style.display='block';
+  el.scoreBox.innerText = `Score: ${correctCount}/${state.total} (${percent}%)`;
+  // build table
+  const rows = state.questions.map((q, idx) => {
+    const ans = state.answers.find(a=>a.qid===q.id) || {};
+    const chosen = ans.chosenIndex != null ? q.choices[ans.chosenIndex] : '—';
+    const correct = q.choices[q.answerIndex];
+    const ok = !!ans.correct;
+    return { idx: idx+1, q, chosen, correct, ok, explanation: q.explanation };
+  });
+
+  let html = `<table class="review-table"><thead><tr><th>#</th><th>Question</th><th>Your Answer</th><th>Correct</th><th>Result</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    html += `<tr>
+      <td>${r.idx}</td>
+      <td>${r.q.q}</td>
+      <td>${r.chosen}</td>
+      <td>${r.correct}</td>
+      <td>${r.ok ? '<span class="badge good">Correct</span>' : '<span class="badge bad">Wrong</span>'}</td>
+    </tr>
+    <tr style="background:transparent"><td colspan="5" style="font-size:13px;color:var(--muted);padding-bottom:12px">Explanation: ${r.explanation}</td></tr>`;
+  });
+  html += `</tbody></table>`;
+  el.reviewTableWrap.innerHTML = html;
+  // show options to export, save
+}
+
+/* =====================
+   Save / Export / SaveList
+   ===================== */
+function saveResultToLocal(){
+  const existing = JSON.parse(localStorage.getItem('ags_quiz_results') || '[]');
+  const totalCorrect = state.answers.filter(a=>a.correct).length;
+  const percent = Math.round((totalCorrect / state.total)*100);
+  const entry = {
+    id: Date.now(),
+    subject: el.subjectSelect.value || 'Any',
+    total: state.total,
+    correct: totalCorrect,
+    percent,
+    date: new Date().toLocaleString()
+  };
+  existing.unshift(entry);
+  localStorage.setItem('ags_quiz_results', JSON.stringify(existing.slice(0,50)));
+  renderSavedList();
+  alert('Result saved!');
+}
+
+function renderSavedList(){
+  const existing = JSON.parse(localStorage.getItem('ags_quiz_results') || '[]');
+  if(existing.length===0){ el.savedList.innerHTML = '<small style="color:var(--muted)">No saved results</small>'; return; }
+  el.savedList.innerHTML = '';
+  existing.forEach(r=>{
+    const elDiv = document.createElement('div');
+    elDiv.className='saved-item';
+    elDiv.innerHTML = `<div>
+        <div style="font-weight:700">${r.subject} • ${r.percent}%</div>
+        <small>${r.date} • ${r.correct}/${r.total}</small>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost" onclick="exportResult(${r.id})">Export</button>
+        <button class="btn ghost" onclick="deleteSaved(${r.id})">Delete</button>
+      </div>`;
+    el.savedList.appendChild(elDiv);
+  });
+}
+
+function exportResult(id){
+  const all = JSON.parse(localStorage.getItem('ags_quiz_results') || '[]');
+  const one = all.find(x=>x.id===id);
+  if(!one) return alert('Not found');
+  const csv = `subject,total,correct,percent,date\n${one.subject},${one.total},${one.correct},${one.percent},${one.date}\n`;
+  downloadBlob(csv, 'quiz_result.csv');
+}
+
+function deleteSaved(id){
+  let all = JSON.parse(localStorage.getItem('ags_quiz_results') || '[]');
+  all = all.filter(x=>x.id!==id);
+  localStorage.setItem('ags_quiz_results', JSON.stringify(all));
+  renderSavedList();
+}
+
+function downloadBlob(str, filename){
+  const blob = new Blob([str], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function exportAllCSV(){
+  const all = JSON.parse(localStorage.getItem('ags_quiz_results') || '[]');
+  if(all.length===0) return alert('No results saved');
+  let csv = 'subject,total,correct,percent,date\n';
+  all.forEach(r=> csv += `${r.subject},${r.total},${r.correct},${r.percent},${r.date}\n`);
+  downloadBlob(csv,'agrosense_all_results.csv');
+}
+
+function exportCurrentCSV(){
+  // create CSV from review
+  const rows = state.questions.map((q,idx)=>{
+    const ans = state.answers.find(a=>a.qid===q.id) || {};
+    const chosen = ans.chosenIndex!=null ? q.choices[ans.chosenIndex] : '';
+    return `"Q${idx+1}: ${q.q.replace(/"/g,'""')}","${chosen.replace(/"/g,'""')}","${q.choices[q.answerIndex].replace(/"/g,'""')}","${q.explanation.replace(/"/g,'""')}"\n`;
+  });
+  const header = `"Question","YourAnswer","CorrectAnswer","Explanation"\n`;
+  downloadBlob(header + rows.join(''), 'quiz_review.csv');
+}
+
+/* =====================
+   Event bindings
+   ===================== */
+el.startBtn.addEventListener('click', ()=> startQuiz({practice:false}));
+el.practiceBtn.addEventListener('click', ()=> startQuiz({practice:true}));
+el.prevBtn.addEventListener('click', goPrev);
+el.nextBtn.addEventListener('click', goNext);
+el.markBtn.addEventListener('click', toggleMark);
+el.submitBtn.addEventListener('click', () => {
+  if(confirm('Finish quiz and view review?')) finishQuiz();
+});
+
+el.exportAll.addEventListener('click', exportAllCSV);
+el.clearAll.addEventListener('click', ()=> { if(confirm('Clear saved results?')){ localStorage.removeItem('ags_quiz_results'); renderSavedList(); }});
+el.exportCSV.addEventListener('click', exportCurrentCSV);
+el.saveResult.addEventListener('click', saveResultToLocal);
+el.printReview.addEventListener('click', ()=> { window.print(); });
+
+/* keyboard shortcuts */
+document.addEventListener('keydown', (e)=>{
+  if(state.running){
+    if(e.key === 'ArrowRight') goNext();
+    if(e.key === 'ArrowLeft') goPrev();
+  }
+});
+
+/* on load */
+renderSavedList();
+
+/* try to persist unfinished quiz in session storage (optional) */
+window.addEventListener('beforeunload', ()=> {
+  if(state.running){
+    sessionStorage.setItem('ags_quiz_unfinished', JSON.stringify({
+      questions: state.questions,
+      answers: state.answers,
+      currentIndex: state.currentIndex,
+      perQuestionRemaining: state.perQuestionRemaining
+    }));
+  } else {
+    sessionStorage.removeItem('ags_quiz_unfinished');
+  }
+});
+
+/* restore if present */
+(function restoreIfExists(){
+  try{
+    const s = sessionStorage.getItem('ags_quiz_unfinished');
+    if(!s) return;
+    const data = JSON.parse(s);
+    if(data && data.questions && data.questions.length){
+      if(confirm('Restore an unfinished quiz?')){
+        state.questions = data.questions;
+        state.answers = data.answers || [];
+        state.currentIndex = data.currentIndex || 0;
+        state.total = state.questions.length;
+        state.perQuestionRemaining = data.perQuestionRemaining || (parseInt(el.tperq.value) || 30);
+        state.allowTiming = true;
+        state.running = true;
+        renderQuestion();
+        startPerQuestionTimer();
+      } else {
+        sessionStorage.removeItem('ags_quiz_unfinished');
+      }
+    }
+  }catch(e){}
+})();
+
+</script>
+</body>
+</html>

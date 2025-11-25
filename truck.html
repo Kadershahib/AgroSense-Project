@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚜 Equipment Rental</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #004d00, #0a2f4f);
+      color: #fff;
+      text-align: center;
+      padding: 40px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 30px;
+      text-shadow: 0 0 25px #00ff88;
+      background: linear-gradient(90deg, #00ffcc, #00ff66, #33ccff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glow 3s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 15px #00ffcc; }
+      to { text-shadow: 0 0 35px #33ccff; }
+    }
+
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 25px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 0 25px rgba(0,255,150,0.2);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-10px) scale(1.03);
+      box-shadow: 0 0 35px rgba(0,255,150,0.6);
+    }
+
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      margin: 10px 0;
+      font-size: 1.3rem;
+      color: #00ffaa;
+    }
+
+    .card p {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: #ddd;
+    }
+
+    .btn {
+      background: linear-gradient(90deg, #00ffaa, #00ccff);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      box-shadow: 0 0 20px #00ffaa;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(15px);
+      color: #fff;
+      padding: 25px;
+      border-radius: 20px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 0 25px rgba(0,255,200,0.8);
+      animation: popup 0.3s ease;
+      text-align: left;
+    }
+
+    @keyframes popup {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .close {
+      float: right;
+      font-size: 24px;
+      cursor: pointer;
+      color: #ff5555;
+      font-weight: bold;
+    }
+
+    .modal-content h2 {
+      margin-top: 0;
+      color: #00ffaa;
+    }
+
+    .form-group {
+      margin: 15px 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+    }
+
+    #totalPrice {
+      margin-top: 15px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #00ffcc;
+    }
+
+    .book-btn {
+      margin-top: 15px;
+      width: 100%;
+      background: linear-gradient(90deg, #ff6600, #ff3300);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+    }
+
+    .book-btn:hover {
+      box-shadow: 0 0 20px #ff6600;
+    }
+
+    /* Nav Buttons */
+    .nav-buttons {
+      margin-top: 40px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .nav-btn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      background: linear-gradient(90deg, #33ccff, #0066ff);
+      color: #fff;
+      transition: 0.3s;
+    }
+
+    .nav-btn:hover {
+      box-shadow: 0 0 20px #33ccff;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚜 Equipment Rental</h1>
+
+  <div class="card-container">
+    <!-- Original 8 -->
+    <div class="card" onclick="openModal('Tractor',1000,'Powerful 45HP tractor ideal for ploughing, tilling, and hauling.')">
+      <img src="image1.jpg">
+      <h3>Tractor</h3>
+      <p>₹1000/day</p>
+      <button class="btn">Rent Now</button>
+    </div>
+    <div class="card" onclick="openModal('Harvester',1500,'High-capacity harvester for wheat, rice, and corn harvesting.')">
+      <img src="image2.jpg">
+      <h3>Harvester</h3>
+      <p>₹1500/day</p>
+      <button class="btn">Rent Now</button>
+    </div>
+    <div class="card" onclick="openModal('Sprayer',700,'Efficient pesticide sprayer with 20L tank.')">
+      <img src="image3.jpg">
+      <h3>Sprayer</h3>
+      <p>₹700/day</p>
+      <button class="btn">Rent Now</button>
+    </div>
+    <div class="card" onclick="openModal('Plough',500,'Heavy-duty plough for breaking tough soil.')">
+      <img src="image4.jpg">
+      <h3>Plough</h3>
+      <p>₹500/day</p>
+      <button class="btn">Rent Now</button>
+    </div>
+    <div class="card" onclick="openModal('Seeder',800,'Automatic seed drill for faster sowing.')">
+      <img src="image5.jpg">
+      <h3>Seeder</h3>
+      <p>₹800/day</p>
+      <button class="btn">Rent Now</button>
+    </div>
+    <div class="card" onclick="openModal('Cultivator',600,'Multi-purpose cultivator for soil preparation.')">
+      <img src="image6.jpg">
+      <h3>Cultivator</h3>
+      <p>₹600/day</p>
+      <button class="btn">Rent Now</button>
+    </div>
+    <div class="card" onclick="openModal('Drone Sprayer',2000,'AI-powered drone for smart pesticide spraying.')">
+      <img src="image7.jpg">
+      <h3>Drone Sprayer</h3>
+      <p>₹2000/day</p>
+      <button class="btn">Rent Now</button>
+    </div>
+    <div class="card" onclick="openModal('Power Tiller',900,'Compact tiller ideal for small and medium farms.')">
+      <img src="image8.jpg">
+      <h3>Power Tiller</h3>
+      <p>₹900/day</p>
+      <button class="btn">Rent Now</button>
+    </div>
+    <!-- Added 2 -->
+    <div class="card" onclick="openModal('Rotavator',1100,'Rotavator for quick land preparation and weed control.')">
+      <img src="image10.jpg">
+      <h3>Rotavator</h3>
+      <p>₹1100/day</p>
+      <button class="btn">Rent Now</button>
+    </div>
+    <div class="card" onclick="openModal('Water Tanker',1200,'Large water tanker for irrigation support.')">
+      <img src="image9.jpg">
+      <h3>Water Tanker</h3>
+      <p>₹1200/day</p>
+      <button class="btn">Rent Now</button>
+    </div>
+  </div>
+
+  <!-- Nav Buttons -->
+  <div class="nav-buttons" style="text-align:center; margin-top:20px;">
+  <a href="soil.html" class="nav-btn">⬅ Back</a>
+  <a href="next-page.html" class="nav-btn">Next ➡</a>
+</div>
+
+  <!-- Modal -->
+  <div id="rentalModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <p><strong>Price:</strong> ₹<span id="modalPrice"></span>/day</p>
+
+      <div class="form-group">
+        <label for="startDate">Start Date:</label>
+        <input type="date" id="startDate">
+      </div>
+      <div class="form-group">
+        <label for="days">Number of Days:</label>
+        <input type="number" id="days" min="1" value="1" onchange="calculatePrice()">
+      </div>
+      <p id="totalPrice">Total: ₹0</p>
+      <button class="btn book-btn" onclick="bookNow()">✅ Confirm Booking</button>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById("rentalModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalPrice = document.getElementById("modalPrice");
+    const modalDesc = document.getElementById("modalDesc");
+    const totalPrice = document.getElementById("totalPrice");
+    let currentPrice = 0;
+
+    function openModal(title, price, desc) {
+      modalTitle.textContent = title;
+      modalPrice.textContent = price;
+      modalDesc.textContent = desc;
+      currentPrice = price;
+      totalPrice.textContent = "Total: ₹" + currentPrice;
+      modal.style.display = "flex";
+    }
+
+    function closeModal() {
+      modal.style.display = "none";
+    }
+
+    function calculatePrice() {
+      const days = document.getElementById("days").value;
+      totalPrice.textContent = "Total: ₹" + (currentPrice * days);
+    }
+
+    function bookNow() {
+      alert("✅ Booking Confirmed for " + modalTitle.textContent + "!\nTotal: " + totalPrice.textContent);
+      closeModal();
+    }
+
+    window.onclick = function(event) {
+      if (event.target == modal) {
+        modal.style.display = "none";
+      }
+    }
+  </script>
+</body>
+</html>

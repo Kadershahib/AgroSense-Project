@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌱 Soil & Fertilizer Analyzer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #001510, #00bf8f, #0083b0);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .container {
+      width: 95%;
+      max-width: 1200px;
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 25px rgba(0,255,200,0.6);
+      animation: float 6s infinite ease-in-out;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      background: linear-gradient(45deg,#0ff,#0f0,#0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+    .inputs input, .inputs select {
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      flex: 1 1 200px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+    .btn {
+      background: linear-gradient(45deg,#00ffcc,#0077ff);
+      padding: 12px 30px;
+      border-radius: 15px;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      margin-top: 20px;
+      transition: 0.3s;
+      color: #000;
+      font-weight: bold;
+    }
+    .btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 20px #00ffcc;
+    }
+    .result {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 1.3rem;
+      padding: 15px;
+      border-radius: 15px;
+      background: rgba(0,0,0,0.3);
+    }
+    canvas {
+      margin-top: 20px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 15px;
+      padding: 15px;
+    }
+    .history {
+      margin-top: 30px;
+      max-height: 200px;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.4);
+      padding: 15px;
+      border-radius: 15px;
+    }
+    .history h3 {
+      margin: 0 0 10px;
+    }
+    .history p {
+      font-size: 0.9rem;
+      margin: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌱 Soil & Fertilizer AI Analyzer</h1>
+    
+    <div class="inputs">
+      <input type="number" id="ph" placeholder="pH Value (0-14)">
+      <input type="number" id="nitrogen" placeholder="Nitrogen (mg/kg)">
+      <input type="number" id="phosphorus" placeholder="Phosphorus (mg/kg)">
+      <input type="number" id="potassium" placeholder="Potassium (mg/kg)">
+      <input type="number" id="moisture" placeholder="Moisture %">
+      <select id="crop">
+        <option value="">Select Crop</option>
+        <option value="Wheat">🌾 Wheat</option>
+        <option value="Rice">🍚 Rice</option>
+        <option value="Sugarcane">🍬 Sugarcane</option>
+        <option value="Corn">🌽 Corn</option>
+        <option value="Cotton">👕 Cotton</option>
+      </select>
+    </div>
+
+    <div style="text-align:center;">
+      <button class="btn" onclick="analyzeSoil()">🔍 Analyze Soil</button>
+    </div>
+
+    <div class="result" id="result">💡 Enter details and click Analyze!</div>
+
+    <canvas id="soilChart"></canvas>
+
+    <div class="history">
+      <h3>📜 Past Reports</h3>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    let chart;
+
+    function analyzeSoil() {
+      const ph = parseFloat(document.getElementById("ph").value);
+      const n = parseFloat(document.getElementById("nitrogen").value);
+      const p = parseFloat(document.getElementById("phosphorus").value);
+      const k = parseFloat(document.getElementById("potassium").value);
+      const moisture = parseFloat(document.getElementById("moisture").value);
+      const crop = document.getElementById("crop").value;
+
+      if (!ph || !n || !p || !k || !moisture || !crop) {
+        alert("⚠️ Please fill all inputs!");
+        return;
+      }
+
+      let recommendation = "";
+      if (ph < 5.5) recommendation += "Soil is acidic. Add Lime. ";
+      else if (ph > 7.5) recommendation += "Soil is alkaline. Add Sulfur. ";
+      else recommendation += "pH level is good. ";
+
+      if (n < 50) recommendation += "Add Urea for Nitrogen. ";
+      if (p < 30) recommendation += "Add DAP for Phosphorus. ";
+      if (k < 200) recommendation += "Add MOP for Potassium. ";
+      if (moisture < 30) recommendation += "Irrigate field. ";
+
+      recommendation += `Best Fertilizer Mix for ${crop}: `;
+
+      switch(crop) {
+        case "Wheat": recommendation += "NPK 20:20:20"; break;
+        case "Rice": recommendation += "NPK 16:20:0"; break;
+        case "Sugarcane": recommendation += "NPK 19:19:19 + Micronutrients"; break;
+        case "Corn": recommendation += "Urea + DAP + Potash"; break;
+        case "Cotton": recommendation += "Balanced NPK + Boron"; break;
+      }
+
+      document.getElementById("result").innerHTML = "✅ " + recommendation;
+
+      // Voice Output
+      let speech = new SpeechSynthesisUtterance(recommendation);
+      speech.lang = "en-IN";
+      speech.rate = 1.1;
+      window.speechSynthesis.speak(speech);
+
+      // Chart
+      const ctx = document.getElementById("soilChart").getContext("2d");
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ["pH","Nitrogen","Phosphorus","Potassium","Moisture"],
+          datasets: [{
+            label: 'Soil Test Result',
+            data: [ph,n,p,k,moisture],
+            backgroundColor: "rgba(0,255,200,0.2)",
+            borderColor: "#00ffcc",
+            borderWidth: 2,
+            pointBackgroundColor: "#fff"
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            r: {
+              angleLines: { color: "#aaa" },
+              grid: { color: "rgba(255,255,255,0.2)" },
+              pointLabels: { color: "#fff" }
+            }
+          }
+        }
+      });
+
+      // Save to history
+      const historyList = document.getElementById("historyList");
+      const entry = document.createElement("p");
+      entry.textContent = `Crop: ${crop}, pH: ${ph}, N: ${n}, P: ${p}, K: ${k}, Moisture: ${moisture} → ${recommendation}`;
+      historyList.prepend(entry);
+    }
+  </script>
+</body>
+</html>

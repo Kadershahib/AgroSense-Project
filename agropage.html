@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroBot AI</title>
+<style>
+  /* Import Google Fonts */
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&display=swap');
+
+  /* Body styling */
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+  }
+
+  /* Project title */
+  .project-title {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 60px;
+    text-align: center;
+    background: linear-gradient(90deg, #00ffea, #00aaff, #00ff00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: glow-text 2s infinite alternate;
+  }
+
+  @keyframes glow-text {
+    0% { text-shadow: 0 0 5px #00ffea, 0 0 10px #00aaff; }
+    100% { text-shadow: 0 0 20px #00ffea, 0 0 40px #00aaff, 0 0 60px #00ff00; }
+  }
+
+  /* Floating particle background */
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    animation: float 10s infinite;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-100px) translateX(50px); }
+    100% { transform: translateY(0) translateX(0); }
+  }
+
+  /* AgroBot AI anchor styling */
+  .agrobot-link {
+    position: relative;
+    display: inline-block;
+    padding: 25px 70px;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    text-decoration: none;
+    background: linear-gradient(45deg, #00ffea, #00aaff, #00ff00);
+    border-radius: 20px;
+    box-shadow: 0 0 20px #00ffea, 0 0 40px #00aaff, 0 0 60px #00ff00;
+    overflow: hidden;
+    transition: 0.3s;
+    animation: pulse 2s infinite;
+  }
+
+  .agrobot-link:hover {
+    box-shadow: 0 0 40px #00ffea, 0 0 60px #00aaff, 0 0 100px #00ff00;
+    transform: scale(1.1);
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  /* Ripple effect */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    animation: ripple-animation 0.6s linear;
+    background-color: rgba(255, 255, 255, 0.7);
+    pointer-events: none;
+  }
+
+  @keyframes ripple-animation {
+    to {
+      transform: scale(4);
+      opacity: 0;
+    }
+  }
+
+  /* Button glow effect */
+  .agrobot-link::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(0,255,234,0.2) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .agrobot-link:hover::before {
+    opacity: 1;
+  }
+
+  /* Responsive adjustments */
+  @media(max-width:768px){
+    .project-title {
+      font-size: 2.2rem;
+      margin-bottom: 40px;
+    }
+    .agrobot-link {
+      padding: 20px 50px;
+      font-size: 1.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="project-title">AgroAI - Image Generator</div>
+
+<a href="aaaaaa.html" class="agrobot-link">AgroSense - AI Image Generator</a>
+
+<script>
+  // Create random particles in background
+  const body = document.body;
+  for(let i=0; i<60; i++){
+    const particle = document.createElement('div');
+    particle.classList.add('particle');
+    const size = Math.random() * 6 + 2 + 'px';
+    particle.style.width = size;
+    particle.style.height = size;
+    particle.style.left = Math.random() * window.innerWidth + 'px';
+    particle.style.top = Math.random() * window.innerHeight + 'px';
+    particle.style.animationDuration = 5 + Math.random() * 10 + 's';
+    body.appendChild(particle);
+  }
+
+  // Ripple effect on anchor click
+  const link = document.querySelector('.agrobot-link');
+  link.addEventListener('click', function(e){
+    const ripple = document.createElement('span');
+    ripple.classList.add('ripple');
+    ripple.style.left = e.offsetX + 'px';
+    ripple.style.top = e.offsetY + 'px';
+    link.appendChild(ripple);
+    setTimeout(() => {
+      ripple.remove();
+    }, 600);
+  });
+</script>
+
+</body>
+</html>

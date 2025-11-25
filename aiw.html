@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced AI Climate & Weather Forecaster</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.0.4/build/global/luxon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1.3.1/dist/chartjs-adapter-luxon.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-light: #4285f4;
+            --primary-dark: #0d47a1;
+            --secondary: #00c853;
+            --accent: #ff4081;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --dark: #202124;
+            --light: #f8f9fa;
+            --gray: #5f6368;
+            --card-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--light);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .search-input {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 30px;
+            width: 300px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(26, 115, 232, 0.4);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+            color: var(--dark);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .current-weather {
+            grid-column: 1 / 3;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .weather-main {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .temperature {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        .weather-desc {
+            font-size: 1.5rem;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .location {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .date-time {
+            font-size: 1rem;
+            color: var(--gray);
+        }
+
+        .weather-icon {
+            font-size: 6rem;
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(26, 115, 232, 0.1);
+            border-radius: 15px;
+        }
+
+        .detail-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .detail-info h4 {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .detail-info p {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .hourly-forecast {
+            grid-column: 1 / 4;
+            height: 200px;
+        }
+
+        .hourly-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding: 10px 5px;
+        }
+
+        .hourly-item {
+            flex: 0 0 auto;
+            width: 100px;
+            text-align: center;
+            padding: 15px 10px;
+            background: rgba(26, 115, 232, 0.1);
+            border-radius: 15px;
+        }
+
+        .hour-time {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            color: var(--gray);
+        }
+
+        .hour-icon {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .hour-temp {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .daily-forecast {
+            grid-column: 1 / 4;
+        }
+
+        .daily-container {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+        }
+
+        .daily-item {
+            text-align: center;
+            padding: 20px 15px;
+            background: rgba(26, 115, 232, 0.1);
+            border-radius: 15px;
+            transition: all 0.3s;
+        }
+
+        .daily-item:hover {
+            background: rgba(26, 115, 232, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .day-name {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .day-icon {
+            font-size: 2.5rem;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+
+        .day-temp {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .day-desc {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+
+        .weather-map {
+            grid-column: 1 / 4;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #1e3c72, #2a5298);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            border-radius: 20px;
+        }
+
+        .map-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .map-placeholder p {
+            font-size: 1.2rem;
+        }
+
+        .climate-data {
+            grid-column: 1 / 4;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: rgba(26, 115, 232, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .ai-insights {
+            grid-column: 1 / 4;
+        }
+
+        .insights-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .insight-item {
+            padding: 20px;
+            background: rgba(26, 115, 232, 0.1);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .insight-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .insight-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .insight-desc {
+            font-size: 0.9rem;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .current-weather, .hourly-forecast, .daily-forecast, .weather-map, .climate-data, .ai-insights {
+                grid-column: 1 / 3;
+            }
+            
+            .daily-container {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .insights-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .current-weather, .hourly-forecast, .daily-forecast, .weather-map, .climate-data, .ai-insights {
+                grid-column: 1 / 2;
+            }
+            
+            .current-weather {
+                grid-template-columns: 1fr;
+            }
+            
+            .daily-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .climate-data {
+                grid-template-columns: 1fr;
+            }
+            
+            .insights-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-input {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-cloud-sun"></i>
+                <div>
+                    <h1>AI Climate & Weather Forecaster</h1>
+                    <p class="tagline">Advanced forecasting with AI-powered insights</p>
+                </div>
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-input" id="search-input" placeholder="Search city or location...">
+                <button class="btn btn-primary" id="search-btn">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="card current-weather">
+                <div class="weather-main">
+                    <div class="temperature" id="current-temp">24°C</div>
+                    <div class="weather-desc" id="weather-desc">Partly Cloudy</div>
+                    <div class="location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="location">New York, USA</span>
+                    </div>
+                    <div class="date-time" id="date-time">Monday, June 12, 2023 | 10:30 AM</div>
+                </div>
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-wind"></i>
+                        </div>
+                        <div class="detail-info">
+                            <h4>Wind Speed</h4>
+                            <p id="wind-speed">12 km/h</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <div class="detail-info">
+                            <h4>Humidity</h4>
+                            <p id="humidity">65%</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-temperature-low"></i>
+                        </div>
+                        <div class="detail-info">
+                            <h4>Feels Like</h4>
+                            <p id="feels-like">26°C</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-compress-arrows-alt"></i>
+                        </div>
+                        <div class="detail-info">
+                            <h4>Pressure</h4>
+                            <p id="pressure">1015 hPa</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Air Quality</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-wind"></i>
+                    </div>
+                </div>
+                <div class="air-quality-content">
+                    <div class="aqi-value" id="aqi-value">42</div>
+                    <div class="aqi-status" id="aqi-status">Good</div>
+                    <div class="aqi-desc" id="aqi-desc">Air quality is satisfactory, and air pollution poses little or no risk.</div>
+                </div>
+            </div>
+
+            <div class="card hourly-forecast">
+                <div class="card-header">
+                    <h2 class="card-title">24-Hour Forecast</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <div class="hourly-container" id="hourly-container">
+                    <!-- Hourly forecast items will be generated here -->
+                </div>
+            </div>
+
+            <div class="card daily-forecast">
+                <div class="card-header">
+                    <h2 class="card-title">7-Day Forecast</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                </div>
+                <div class="daily-container" id="daily-container">
+                    <!-- Daily forecast items will be generated here -->
+                </div>
+            </div>
+
+            <div class="card weather-map">
+                <div class="card-header">
+                    <h2 class="card-title">Weather Radar</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-map"></i>
+                    </div>
+                </div>
+                <div class="map-placeholder">
+                    <i class="fas fa-globe-americas"></i>
+                    <p>Interactive Weather Map</p>
+                    <p>Precipitation, temperature, and wind patterns</p>
+                </div>
+            </div>
+
+            <div class="card climate-data">
+                <div class="card-header">
+                    <h2 class="card-title">Climate Trends</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="climateChart"></canvas>
+                </div>
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <i class="fas fa-thermometer-half"></i>
+                        <div class="stat-value">+1.2°C</div>
+                        <div class="stat-label">Above Average</div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-cloud-rain"></i>
+                        <div class="stat-value">-15%</div>
+                        <div class="stat-label">Precipitation</div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-sun"></i>
+                        <div class="stat-value">+8%</div>
+                        <div class="stat-label">Sunshine Hours</div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-wind"></i>
+                        <div class="stat-value">+5%</div>
+                        <div class="stat-label">Wind Speed</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card ai-insights">
+                <div class="card-header">
+                    <h2 class="card-title">AI Weather Insights</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                </div>
+                <div class="insights-container">
+                    <div class="insight-item">
+                        <div class="insight-icon">
+                            <i class="fas fa-umbrella"></i>
+                        </div>
+                        <h3 class="insight-title">Rain Probability</h3>
+                        <p class="insight-desc">High chance of showers tomorrow afternoon. AI predicts 85% probability based on current patterns.</p>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-icon">
+                            <i class="fas fa-temperature-high"></i>
+                        </div>
+                        <h3 class="insight-title">Heatwave Alert</h3>
+                        <p class="insight-desc">Temperatures expected to rise significantly over the weekend. Stay hydrated and avoid prolonged exposure.</p>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-icon">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <h3 class="insight-title">Pollen Forecast</h3>
+                        <p class="insight-desc">High pollen levels expected for the next 3 days. Consider limiting outdoor activities if sensitive.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>AI Climate & Weather Forecaster &copy; 2023 | Powered by Advanced Meteorological AI</p>
+        </footer>
+    </div>
+
+    <script>
+        // Weather data and configuration
+        const weatherData = {
+            current: {
+                temp: 24,
+                description: "Partly Cloudy",
+                location: "New York, USA",
+                windSpeed: 12,
+                humidity: 65,
+                feelsLike: 26,
+                pressure: 1015
+            },
+            hourly: [
+                { time: "Now", temp: 24, icon: "fa-cloud-sun" },
+                { time: "11 AM", temp: 25, icon: "fa-sun" },
+                { time: "12 PM", temp: 26, icon: "fa-sun" },
+                { time: "1 PM", temp: 27, icon: "fa-sun" },
+                { time: "2 PM", temp: 28, icon: "fa-sun" },
+                { time: "3 PM", temp: 27, icon: "fa-cloud-sun" },
+                { time: "4 PM", temp: 26, icon: "fa-cloud" },
+                { time: "5 PM", temp: 25, icon: "fa-cloud" },
+                { time: "6 PM", temp: 24, icon: "fa-cloud" },
+                { time: "7 PM", temp: 23, icon: "fa-cloud" },
+                { time: "8 PM", temp: 22, icon: "fa-cloud-moon" },
+                { time: "9 PM", temp: 21, icon: "fa-cloud-moon" },
+                { time: "10 PM", temp: 20, icon: "fa-moon" },
+                { time: "11 PM", temp: 19, icon: "fa-moon" },
+                { time: "12 AM", temp: 18, icon: "fa-moon" },
+                { time: "1 AM", temp: 18, icon: "fa-moon" },
+                { time: "2 AM", temp: 17, icon: "fa-moon" },
+                { time: "3 AM", temp: 17, icon: "fa-moon" },
+                { time: "4 AM", temp: 16, icon: "fa-moon" },
+                { time: "5 AM", temp: 16, icon: "fa-cloud-moon" },
+                { time: "6 AM", temp: 17, icon: "fa-cloud-sun" },
+                { time: "7 AM", temp: 18, icon: "fa-cloud-sun" },
+                { time: "8 AM", temp: 20, icon: "fa-cloud-sun" },
+                { time: "9 AM", temp: 22, icon: "fa-cloud-sun" }
+            ],
+            daily: [
+                { day: "Mon", high: 28, low: 18, icon: "fa-sun", desc: "Sunny" },
+                { day: "Tue", high: 26, low: 17, icon: "fa-cloud-sun", desc: "Partly Cloudy" },
+                { day: "Wed", high: 24, low: 16, icon: "fa-cloud", desc: "Cloudy" },
+                { day: "Thu", high: 22, low: 15, icon: "fa-cloud-rain", desc: "Light Rain" },
+                { day: "Fri", high: 23, low: 16, icon: "fa-cloud-sun", desc: "Mostly Sunny" },
+                { day: "Sat", high: 25, low: 17, icon: "fa-sun", desc: "Sunny" },
+                { day: "Sun", high: 27, low: 19, icon: "fa-sun", desc: "Sunny" }
+            ],
+            airQuality: {
+                value: 42,
+                status: "Good",
+                description: "Air quality is satisfactory, and air pollution poses little or no risk."
+            }
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            updateCurrentWeather();
+            updateHourlyForecast();
+            updateDailyForecast();
+            updateAirQuality();
+            initializeClimateChart();
+            
+            // Update time every minute
+            setInterval(updateDateTime, 60000);
+            
+            // Search functionality
+            document.getElementById('search-btn').addEventListener('click', performSearch);
+            document.getElementById('search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        });
+
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', options);
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            
+            document.getElementById('date-time').textContent = `${dateString} | ${timeString}`;
+        }
+
+        // Update current weather display
+        function updateCurrentWeather() {
+            const current = weatherData.current;
+            
+            document.getElementById('current-temp').textContent = `${current.temp}°C`;
+            document.getElementById('weather-desc').textContent = current.description;
+            document.getElementById('location').textContent = current.location;
+            document.getElementById('wind-speed').textContent = `${current.windSpeed} km/h`;
+            document.getElementById('humidity').textContent = `${current.humidity}%`;
+            document.getElementById('feels-like').textContent = `${current.feelsLike}°C`;
+            document.getElementById('pressure').textContent = `${current.pressure} hPa`;
+        }
+
+        // Update hourly forecast
+        function updateHourlyForecast() {
+            const container = document.getElementById('hourly-container');
+            container.innerHTML = '';
+            
+            weatherData.hourly.forEach(hour => {
+                const item = document.createElement('div');
+                item.className = 'hourly-item';
+                item.innerHTML = `
+                    <div class="hour-time">${hour.time}</div>
+                    <div class="hour-icon"><i class="fas ${hour.icon}"></i></div>
+                    <div class="hour-temp">${hour.temp}°</div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Update daily forecast
+        function updateDailyForecast() {
+            const container = document.getElementById('daily-container');
+            container.innerHTML = '';
+            
+            weatherData.daily.forEach(day => {
+                const item = document.createElement('div');
+                item.className = 'daily-item';
+                item.innerHTML = `
+                    <div class="day-name">${day.day}</div>
+                    <div class="day-icon"><i class="fas ${day.icon}"></i></div>
+                    <div class="day-temp">${day.high}° / ${day.low}°</div>
+                    <div class="day-desc">${day.desc}</div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Update air quality
+        function updateAirQuality() {
+            const aqi = weatherData.airQuality;
+            
+            document.getElementById('aqi-value').textContent = aqi.value;
+            document.getElementById('aqi-status').textContent = aqi.status;
+            document.getElementById('aqi-desc').textContent = aqi.description;
+        }
+
+        // Initialize climate chart
+        function initializeClimateChart() {
+            const ctx = document.getElementById('climateChart').getContext('2d');
+            
+            // Generate sample climate data
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const tempData = [2, 4, 8, 14, 19, 23, 26, 25, 21, 15, 9, 4];
+            const precipData = [85, 70, 65, 60, 55, 50, 45, 50, 55, 65, 75, 80];
+            
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: 'Average Temperature (°C)',
+                            data: tempData,
+                            borderColor: '#ff4081',
+                            backgroundColor: 'rgba(255, 64, 129, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Precipitation (mm)',
+                            data: precipData,
+                            borderColor: '#4285f4',
+                            backgroundColor: 'rgba(66, 133, 244, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Temperature (°C)'
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Precipitation (mm)'
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        },
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Monthly Climate Trends'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Search functionality
+        function performSearch() {
+            const searchInput = document.getElementById('search-input');
+            const location = searchInput.value.trim();
+            
+            if (location) {
+                // Simulate API call with loading state
+                const searchBtn = document.getElementById('search-btn');
+                const originalText = searchBtn.innerHTML;
+                searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+                searchBtn.disabled = true;
+                
+                // Simulate API delay
+                setTimeout(() => {
+                    // Update location in weather data
+                    weatherData.current.location = location;
+                    
+                    // Update display with new data
+                    updateCurrentWeather();
+                    
+                    // Reset button
+                    searchBtn.innerHTML = originalText;
+                    searchBtn.disabled = false;
+                    
+                    // Show success message
+                    showNotification(`Weather data updated for ${location}`);
+                }, 1500);
+            }
+        }
+
+        // Show notification
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--primary);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+                transform: translateX(150%);
+                transition: transform 0.3s ease;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Animate out and remove
+            setTimeout(() => {
+                notification.style.transform = 'translateX(150%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

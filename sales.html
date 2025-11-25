@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚀 Sales Analytics Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: radial-gradient(circle at top left, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      overflow-x: hidden;
+      transition: background 0.5s, color 0.5s;
+    }
+    body.light {
+      background: #f4f6f8;
+      color: #222;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+      font-size: 2rem;
+      font-weight: bold;
+      background: linear-gradient(90deg, #00f2fe, #4facfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 25px rgba(0, 255, 255, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 35px rgba(0, 255, 255, 0.6);
+    }
+
+    .kpis {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .kpi {
+      flex: 1;
+      text-align: center;
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+      border-radius: 12px;
+      padding: 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      box-shadow: 0 0 15px rgba(255, 64, 108, 0.7);
+      min-width: 150px;
+      color: #fff;
+    }
+
+    .filters {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    select, button {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: #1f2937;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    select:hover, button:hover {
+      transform: scale(1.05);
+      background: #00f2fe;
+      color: #111;
+    }
+
+    canvas {
+      max-height: 300px;
+    }
+
+    .insights {
+      padding: 15px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      margin: 20px;
+    }
+    .insights h3 {
+      margin-top: 0;
+      color: #ffcd56;
+    }
+    .insights ul {
+      list-style: "💡 ";
+      padding-left: 20px;
+    }
+
+    .nav-buttons {
+      text-align: center;
+      margin: 20px;
+    }
+    .nav-btn {
+      display: inline-block;
+      background: #00f2fe;
+      color: #111;
+      padding: 12px 20px;
+      border-radius: 10px;
+      margin: 0 10px;
+      font-weight: bold;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+    .nav-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 15px #00f2fe;
+    }
+  </style>
+</head>
+<body>
+
+  <header>📊 Advanced Sales Analytics</header>
+
+  <div class="filters">
+    <select id="regionFilter">
+      <option value="all">🌍 All Regions</option>
+      <option value="north">⬆️ North</option>
+      <option value="south">⬇️ South</option>
+      <option value="east">➡️ East</option>
+      <option value="west">⬅️ West</option>
+    </select>
+    <select id="productFilter">
+      <option value="all">📦 All Products</option>
+      <option value="fertilizer">🌱 Fertilizer</option>
+      <option value="seeds">🌾 Seeds</option>
+      <option value="equipment">🚜 Equipment</option>
+    </select>
+    <button onclick="downloadCSV()">⬇ CSV</button>
+    <button onclick="downloadPDF()">📄 PDF</button>
+    <button onclick="toggleTheme()">🌗 Theme</button>
+  </div>
+
+  <div class="dashboard">
+    <!-- KPIs -->
+    <div class="card">
+      <div class="kpis">
+        <div class="kpi" id="revenue">💰 Revenue: ₹0</div>
+        <div class="kpi" id="orders">🛒 Orders: 0</div>
+        <div class="kpi" id="growth">📈 Growth: 0%</div>
+      </div>
+    </div>
+
+    <!-- Line Chart -->
+    <div class="card">
+      <h3>📈 Sales Trend</h3>
+      <canvas id="lineChart"></canvas>
+    </div>
+
+    <!-- Bar Chart -->
+    <div class="card">
+      <h3>📦 Product Performance</h3>
+      <canvas id="barChart"></canvas>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="card">
+      <h3>🌍 Regional Sales Share</h3>
+      <canvas id="pieChart"></canvas>
+    </div>
+  </div>
+
+  <!-- AI Insights -->
+  <div class="insights">
+    <h3>🧠 AI Insights</h3>
+    <ul id="insightList"></ul>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-buttons">
+    <a href="payment.html" class="nav-btn">⬅ Back</a>
+    <a href="next-feature.html" class="nav-btn">Next ➡</a>
+  </div>
+
+  <script>
+    const random = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    const lineCtx = document.getElementById('lineChart').getContext('2d');
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+
+    const lineChart = new Chart(lineCtx, {
+      type: 'line',
+      data: {
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets: [{
+          label: 'Daily Sales (₹)',
+          data: Array.from({length:7},()=>random(2000,8000)),
+          borderColor: '#00f2fe',
+          backgroundColor: 'rgba(0,242,254,0.3)',
+          fill: true,
+          tension: 0.4
+        }]
+      }
+    });
+
+    const barChart = new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Fertilizer','Seeds','Equipment'],
+        datasets: [{
+          label: 'Sales (₹)',
+          data: [random(5000,15000), random(3000,10000), random(8000,20000)],
+          backgroundColor: ['#ff416c','#4facfe','#00f2fe']
+        }]
+      }
+    });
+
+    const pieChart = new Chart(pieCtx, {
+      type: 'pie',
+      data: {
+        labels: ['North','South','East','West'],
+        datasets: [{
+          data: [random(20,40),random(10,30),random(15,35),random(5,25)],
+          backgroundColor: ['#ff4b2b','#00f2fe','#4facfe','#ffcd56']
+        }]
+      }
+    });
+
+    function updateKPIs() {
+      document.getElementById('revenue').innerText = "💰 Revenue: ₹" + random(50000, 200000).toLocaleString();
+      document.getElementById('orders').innerText = "🛒 Orders: " + random(500, 1500);
+      document.getElementById('growth').innerText = "📈 Growth: " + random(-5, 20) + "%";
+    }
+
+    function generateInsights() {
+      const insights = document.getElementById('insightList');
+      insights.innerHTML = "";
+      insights.innerHTML += `<li>Highest selling product: <b>${['Fertilizer','Seeds','Equipment'][random(0,2)]}</b></li>`;
+      insights.innerHTML += `<li>Top region this week: <b>${['North','South','East','West'][random(0,3)]}</b></li>`;
+      insights.innerHTML += `<li>Projected growth next month: <b>${random(5,15)}%</b></li>`;
+    }
+
+    setInterval(() => {
+      lineChart.data.datasets[0].data = Array.from({length:7},()=>random(2000,8000));
+      lineChart.update();
+
+      barChart.data.datasets[0].data = [random(5000,15000), random(3000,10000), random(8000,20000)];
+      barChart.update();
+
+      pieChart.data.datasets[0].data = [random(20,40),random(10,30),random(15,35),random(5,25)];
+      pieChart.update();
+
+      updateKPIs();
+      generateInsights();
+    }, 4000);
+
+    updateKPIs();
+    generateInsights();
+
+    // CSV Export
+    function downloadCSV(){
+      let csv = "Category,Value\nRevenue," + document.getElementById('revenue').innerText + "\nOrders," + document.getElementById('orders').innerText;
+      const blob = new Blob([csv], { type: "text/csv" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "sales_report.csv";
+      link.click();
+    }
+
+    // PDF Export
+    function downloadPDF(){
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.text("Sales Analytics Report", 20, 20);
+      doc.text(document.getElementById('revenue').innerText, 20, 40);
+      doc.text(document.getElementById('orders').innerText, 20, 50);
+      doc.text(document.getElementById('growth').innerText, 20, 60);
+      doc.save("sales_report.pdf");
+    }
+
+    // Theme Toggle
+    function toggleTheme(){
+      document.body.classList.toggle("light");
+    }
+  </script>
+</body>
+</html>

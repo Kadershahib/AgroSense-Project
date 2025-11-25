@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>💳 Advanced Smart Payment & Billing</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<style>
+body {
+  margin:0; font-family:'Poppins',sans-serif;
+  background: linear-gradient(135deg,#1a1a2e,#162447,#1f4068);
+  color:#fff;
+}
+.container {
+  max-width:1200px; margin:40px auto; padding:30px;
+  background: rgba(255,255,255,0.03); backdrop-filter: blur(18px);
+  border-radius:25px; box-shadow: 0 0 50px rgba(0,255,200,0.2);
+}
+h2 {
+  text-align:center; font-size:2.5rem;
+  background: linear-gradient(90deg,#ff416c,#ff4b2b,#feda75);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.products,.cart {display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;}
+.card {
+  background: rgba(255,255,255,0.06); border-radius:20px; padding:20px;
+  text-align:center; box-shadow:0 0 25px rgba(255,64,108,0.2);
+  transition:0.3s;
+}
+.card:hover {transform:scale(1.05); box-shadow:0 0 35px rgba(255,64,108,0.5);}
+button {
+  padding:10px 20px; border:none; border-radius:12px;
+  font-weight:bold; cursor:pointer; margin-top:10px;
+  background: linear-gradient(90deg,#ff416c,#ff4b2b); color:#fff;
+  transition:0.3s;
+}
+button:hover {transform:scale(1.05); box-shadow:0 0 20px #ff4b2b;}
+table {width:100%; border-collapse:collapse; margin-top:20px;}
+th,td {padding:12px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.2);}
+th {color:#ff416c;}
+.totals {margin-top:20px;text-align:right;}
+.totals div {margin:5px 0;}
+.payment-methods {margin-top:20px;}
+.method {margin:10px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);cursor:pointer;transition:0.3s;}
+.method:hover {background:rgba(255,64,108,0.2);}
+.modal {display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;}
+.modal-content {background:#111;color:#fff;padding:25px;border-radius:20px;max-width:500px;width:90%;animation:zoom 0.4s;}
+@keyframes zoom {from{transform:scale(0.7);}to{transform:scale(1);}}
+canvas {background:#111;border-radius:12px;margin-top:20px;}
+.nav-buttons {text-align:center;margin-top:30px;}
+.nav-btn {display:inline-block;background:#ff4b2b;color:#fff;padding:12px 25px;border-radius:12px;margin:0 10px;font-weight:bold;text-decoration:none;transition:0.3s;box-shadow:0 0 15px rgba(255,64,108,0.6);}
+.nav-btn:hover {transform:scale(1.08);box-shadow:0 0 25px #ff416c;}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>💳 Advanced Payment & Billing</h2>
+<p style="text-align:center;color:#feda75">Dynamic cart, discounts, taxes & payment simulation</p>
+
+<h3>🛒 Products</h3>
+<div class="products" id="productList"></div>
+
+<h3>🧾 Cart & Billing</h3>
+<div class="cart">
+<table id="cartTable">
+  <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th>Action</th></tr></thead>
+  <tbody></tbody>
+</table>
+</div>
+
+<div class="totals" id="totals"></div>
+
+<input type="text" id="coupon" placeholder="Enter promo code">
+<button onclick="applyCoupon()">Apply</button>
+
+<h3>💰 Payment Method</h3>
+<div class="payment-methods">
+  <div class="method" onclick="selectMethod('UPI')">📱 UPI</div>
+  <div class="method" onclick="selectMethod('Card')">💳 Card</div>
+  <div class="method" onclick="selectMethod('Wallet')">👛 Wallet</div>
+  <div class="method" onclick="selectMethod('EMI')">📅 EMI</div>
+</div>
+<button onclick="checkout()">✅ Checkout</button>
+
+<canvas id="expenseChart" width="400" height="200"></canvas>
+
+<div class="nav-buttons">
+  <a href="market.html" class="nav-btn">⬅ Back</a>
+  <a href="next-feature.html" class="nav-btn">Next ➡</a>
+</div>
+</div>
+
+<div class="modal" id="receiptModal">
+<div class="modal-content" id="receiptContent">
+  <h3>🧾 Payment Receipt</h3>
+  <div id="receiptDetails"></div>
+  <canvas id="qrCode"></canvas><br>
+  <button onclick="closeModal()">Close</button>
+</div>
+</div>
+
+<script>
+const products = [
+{name:"Wheat Seeds", price:120},
+{name:"Organic Fertilizer", price:250},
+{name:"Tractor Oil", price:500},
+{name:"Pesticide Spray", price:350},
+];
+let cart=[], discount=0, selectedMethod=null;
+
+function renderProducts(){
+  const list=document.getElementById("productList");
+  list.innerHTML="";
+  products.forEach((p,i)=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`<h4>${p.name}</h4><p>₹${p.price}</p>
+    <button onclick="addToCart(${i})">Add</button>`;
+    list.appendChild(card);
+  });
+}
+function addToCart(i){
+  const item=products[i];
+  const existing=cart.find(c=>c.name===item.name);
+  if(existing) existing.qty++;
+  else cart.push({...item,qty:1});
+  renderCart();
+}
+function renderCart(){
+  const tbody=document.querySelector("#cartTable tbody");
+  tbody.innerHTML="";
+  cart.forEach((c,i)=>{
+    tbody.innerHTML+=`<tr>
+      <td>${c.name}</td>
+      <td><input type="number" min="1" value="${c.qty}" onchange="updateQty(${i},this.value)"></td>
+      <td>₹${c.price}</td>
+      <td>₹${c.price*c.qty}</td>
+      <td><button onclick="removeItem(${i})">❌</button></td>
+    </tr>`;
+  });
+  updateTotals();
+}
+function updateQty(i,val){cart[i].qty=parseInt(val);renderCart();}
+function removeItem(i){cart.splice(i,1);renderCart();}
+function updateTotals(){
+  let subtotal=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  let tax=subtotal*0.05;
+  let shipping=subtotal>500?0:75;
+  let total=subtotal+tax+shipping-discount;
+  document.getElementById("totals").innerHTML=`
+    <div>Subtotal: ₹${subtotal}</div>
+    <div>Tax (5%): ₹${tax}</div>
+    <div>Shipping: ₹${shipping}</div>
+    <div style="color:#00ffaa">Discount: -₹${discount}</div>
+    <div><b>Total: ₹${total}</b></div>`;
+  renderChart(subtotal,tax,shipping,discount,total);
+}
+function applyCoupon(){
+  const code=document.getElementById("coupon").value.toUpperCase();
+  if(code==="FARM10"){discount=100; alert("₹100 off applied");}
+  else if(code==="SAVE20"){discount=200; alert("₹200 off applied");}
+  else{discount=0; alert("Invalid code");}
+  updateTotals();
+}
+function selectMethod(m){selectedMethod=m; alert("Selected: "+m);}
+function checkout(){
+  if(cart.length===0){alert("Cart is empty"); return;}
+  if(!selectedMethod){alert("Choose payment method"); return;}
+  showReceipt();
+}
+function showReceipt(){
+  const details=document.getElementById("receiptDetails");
+  let html="<ul>";
+  cart.forEach(c=>{html+=`<li>${c.qty}x ${c.name} = ₹${c.qty*c.price}</li>`;});
+  html+="</ul>";
+  html+=`<p>Payment Method: <b>${selectedMethod}</b></p>`;
+  details.innerHTML=html;
+  new QRious({element:document.getElementById("qrCode"),value:"upi://pay?pa=farm@upi&am=100",size:150});
+  document.getElementById("receiptModal").style.display="flex";
+}
+function closeModal(){document.getElementById("receiptModal").style.display="none";}
+function renderChart(sub,tx,ship,disc,tot){
+  new Chart(document.getElementById("expenseChart"),{
+    type:"pie",
+    data:{
+      labels:["Subtotal","Tax","Shipping","Discount","Total"],
+      datasets:[{data:[sub,tx,ship,disc,tot],backgroundColor:["#ff416c","#ff4b2b","#feda75","#33ffcc","#00ffaa"]}]
+    },
+    options:{plugins:{legend:{labels:{color:"#fff"}}}}
+  });
+}
+renderProducts(); renderCart();
+</script>
+</body>
+</html>

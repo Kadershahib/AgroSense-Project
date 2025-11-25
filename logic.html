@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚚 Advanced Logistics Tracking</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: white;
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid rgba(0, 255, 255, 0.2);
+    }
+
+    header h1 {
+      font-size: 28px;
+      background: linear-gradient(to right, #00f2fe, #4facfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: bold;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(0, 255, 255, 0.3);
+      border-radius: 30px;
+      padding: 6px 15px;
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      padding-left: 8px;
+      font-size: 14px;
+    }
+
+    #map {
+      height: 60vh;
+      width: 100%;
+      border-radius: 20px;
+      margin: 20px auto;
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+      border: 2px solid rgba(0, 255, 255, 0.3);
+    }
+
+    .shipment-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .shipment {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 255, 255, 0.3);
+      border-radius: 20px;
+      padding: 20px;
+      transition: transform 0.3s ease;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+
+    .shipment:hover {
+      transform: translateY(-8px) scale(1.05);
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.5);
+    }
+
+    .shipment h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #00f2fe;
+    }
+
+    .shipment p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #d1d1d1;
+    }
+
+    .status {
+      font-weight: bold;
+      color: #4facfe;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚚 Logistics Tracking System</h1>
+    <div class="search-box">
+      <input type="text" id="search" placeholder="Search Order ID...">
+    </div>
+  </header>
+
+  <div id="map"></div>
+
+  <section class="shipment-list" id="shipment-list"></section>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    const shipments = [
+      {
+        id: "ORD-1001",
+        customer: "John Doe",
+        status: "Out for Delivery",
+        eta: "45 mins",
+        coords: [13.0827, 80.2707],
+        route: [
+          [13.0000, 80.2500],
+          [13.0500, 80.2600],
+          [13.0827, 80.2707],
+        ],
+      },
+      {
+        id: "ORD-1002",
+        customer: "Alice Smith",
+        status: "In Warehouse",
+        eta: "Tomorrow",
+        coords: [12.9716, 77.5946],
+        route: [
+          [12.9000, 77.5800],
+          [12.9500, 77.5900],
+          [12.9716, 77.5946],
+        ],
+      },
+    ];
+
+    // Initialize map
+    const map = L.map("map").setView([13.0827, 80.2707], 6);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap contributors",
+    }).addTo(map);
+
+    const markers = {};
+
+    // Render shipments
+    function renderShipments(filter = "") {
+      const container = document.getElementById("shipment-list");
+      container.innerHTML = "";
+
+      shipments
+        .filter((s) => s.id.toLowerCase().includes(filter.toLowerCase()))
+        .forEach((s) => {
+          const div = document.createElement("div");
+          div.className = "shipment";
+          div.innerHTML = `
+            <h2>${s.id}</h2>
+            <p>Customer: ${s.customer}</p>
+            <p>Status: <span class="status">${s.status}</span></p>
+            <p>ETA: ${s.eta}</p>
+          `;
+          div.onclick = () => {
+            map.setView(s.coords, 12, { animate: true });
+          };
+          container.appendChild(div);
+
+          if (!markers[s.id]) {
+            const marker = L.marker(s.coords).addTo(map).bindPopup(`
+              <b>${s.id}</b><br>${s.status}<br>ETA: ${s.eta}
+            `);
+            markers[s.id] = marker;
+            L.polyline(s.route, { color: "cyan", weight: 4 }).addTo(map);
+          }
+        });
+    }
+
+    // Search event
+    document.getElementById("search").addEventListener("input", (e) => {
+      renderShipments(e.target.value);
+    });
+
+    renderShipments();
+  </script>
+</body>
+</html>

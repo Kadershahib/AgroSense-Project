@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧪 Smart Lab Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+  body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color: #fff;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  header {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 30px;
+    background: linear-gradient(90deg,#00ffcc,#33ccff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    padding: 20px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 5px 30px rgba(0,255,255,0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 40px rgba(0,255,255,0.6);
+  }
+
+  h3 {
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+    background: linear-gradient(90deg,#ff33aa,#33ffcc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stat {
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 10px;
+    color: #00ffcc;
+  }
+
+  canvas {
+    margin-top: 15px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 15px;
+  }
+
+  .progress-container {
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    height: 20px;
+    margin-top: 10px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg,#ff33cc,#33ffcc);
+    transition: width 1s ease;
+  }
+
+  button {
+    margin-top: 10px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(90deg,#00ffaa,#33ccff);
+    color: #00111a;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 0 15px #00ffcc;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px #00ffcc;
+  }
+
+  .tooltip {
+    background: #00ffcc;
+    color: #00111a;
+    padding: 5px 10px;
+    border-radius: 10px;
+    position: absolute;
+    display: none;
+    font-size: 0.9rem;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<header>🧪 Smart Lab Dashboard</header>
+
+<div class="dashboard">
+
+  <!-- Active Experiments -->
+  <div class="card">
+    <h3>Active Experiments</h3>
+    <div class="stat" id="activeExp">0</div>
+    <div class="progress-container">
+      <div class="progress-bar" id="expProgress"></div>
+    </div>
+    <button onclick="randomizeExperiments()">Update</button>
+  </div>
+
+  <!-- Lab Utilization -->
+  <div class="card">
+    <h3>Lab Utilization %</h3>
+    <div class="stat" id="labUtil">0%</div>
+    <canvas id="utilChart" width="300" height="200"></canvas>
+    <button onclick="updateLabUtil()">Refresh</button>
+  </div>
+
+  <!-- Resource Consumption -->
+  <div class="card">
+    <h3>Resource Consumption</h3>
+    <canvas id="resourceChart" width="300" height="200"></canvas>
+    <button onclick="updateResources()">Update</button>
+  </div>
+
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+  // Active Experiments
+  function randomizeExperiments(){
+    const active = Math.floor(Math.random()*50)+10;
+    document.getElementById('activeExp').innerText = active;
+    const percent = Math.min((active/50)*100,100);
+    document.getElementById('expProgress').style.width = percent+'%';
+  }
+
+  // Lab Utilization Chart
+  const utilCtx = document.getElementById('utilChart').getContext('2d');
+  let utilData = {
+    labels: ['Equipment','Lab Space','Personnel'],
+    datasets:[{
+      label:'Utilization %',
+      data:[50,60,40],
+      backgroundColor:['#ff33aa','#33ffcc','#33aaff']
+    }]
+  };
+  const utilChart = new Chart(utilCtx,{
+    type:'bar',
+    data:utilData,
+    options:{
+      responsive:true,
+      plugins:{legend:{labels:{color:'#fff'}}},
+      scales:{x:{ticks:{color:'#fff'}},y:{ticks:{color:'#fff', beginAtZero:true, max:100}}}
+    }
+  });
+  function updateLabUtil(){
+    utilChart.data.datasets[0].data = Array.from({length:3},()=>Math.floor(Math.random()*100));
+    utilChart.update();
+  }
+
+  // Resource Consumption Chart
+  const resourceCtx = document.getElementById('resourceChart').getContext('2d');
+  let resourceData = {
+    labels:['Water','Electricity','Chemicals','Seeds'],
+    datasets:[{
+      label:'Consumption Units',
+      data:[120,300,80,50],
+      backgroundColor:['#ff33cc','#33ffcc','#ffcc33','#33aaff']
+    }]
+  };
+  const resourceChart = new Chart(resourceCtx,{
+    type:'pie',
+    data:resourceData,
+    options:{
+      responsive:true,
+      plugins:{legend:{labels:{color:'#fff'}}}
+    }
+  });
+  function updateResources(){
+    resourceChart.data.datasets[0].data = Array.from({length:4},()=>Math.floor(Math.random()*400)+50);
+    resourceChart.update();
+  }
+
+  // Initialize dynamic values
+  randomizeExperiments();
+  updateLabUtil();
+  updateResources();
+</script>
+
+</body>
+</html>

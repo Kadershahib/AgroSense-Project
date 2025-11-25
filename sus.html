@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌿 Sustainable Farming AI Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at center, #001f3f, #000814);
+      color: #fff;
+      overflow: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 30px 10px;
+      background: rgba(0,255,100,0.05);
+      border-bottom: 2px solid rgba(0,255,200,0.2);
+      backdrop-filter: blur(8px);
+    }
+    header h1 {
+      font-size: 2.5rem;
+      color: #80ffdb;
+      text-shadow: 0 0 20px #00f5d4;
+    }
+    header p {
+      color: #caf0f8;
+      font-size: 1.1rem;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      padding: 30px;
+      height: calc(100vh - 140px);
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(0,255,150,0.1);
+      overflow-y: auto;
+    }
+
+    .panel h2 {
+      color: #9ef01a;
+      text-shadow: 0 0 10px #00f5d4;
+      font-size: 1.3rem;
+      margin-bottom: 15px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 200px;
+    }
+
+    #sensorData {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .sensor {
+      background: rgba(0,255,150,0.1);
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    .sensor:hover {
+      background: rgba(0,255,150,0.25);
+      transform: translateY(-3px);
+    }
+
+    #aiInsights {
+      background: rgba(255,255,255,0.08);
+      padding: 15px;
+      border-radius: 15px;
+      margin-top: 20px;
+      line-height: 1.4;
+      color: #ade8f4;
+    }
+
+    button {
+      background: linear-gradient(90deg, #00f5d4, #9ef01a);
+      border: none;
+      color: #012a4a;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 10px 5px;
+      transition: all 0.3s;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #9ef01a;
+    }
+
+    footer {
+      text-align: center;
+      padding: 10px;
+      font-size: 0.9rem;
+      color: #bde0fe;
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* Particle background */
+    #particles {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: radial-gradient(circle, #003049, #000);
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #9ef01a;
+      border-radius: 50%;
+      opacity: 0.7;
+      animation: float 8s linear infinite;
+    }
+    @keyframes float {
+      from { transform: translateY(100vh); opacity: 0.3; }
+      to { transform: translateY(-10vh); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="particles"></div>
+
+  <header>
+    <h1>🌍 Sustainable Farming AI Dashboard</h1>
+    <p>Live eco-monitoring, AI insights, and sensor analytics for smarter farming decisions.</p>
+  </header>
+
+  <main>
+    <div class="panel">
+      <h2>📈 Sustainability Metrics</h2>
+      <canvas id="ecoChart"></canvas>
+      <div style="text-align:center;">
+        <button onclick="refreshData()">🔄 Refresh Data</button>
+        <button onclick="optimize()">⚙️ Optimize Farm</button>
+      </div>
+
+      <div id="sensorData">
+        <div class="sensor"><b>Soil Moisture:</b> <span id="soilVal">--</span>%</div>
+        <div class="sensor"><b>Humidity:</b> <span id="humVal">--</span>%</div>
+        <div class="sensor"><b>pH Level:</b> <span id="phVal">--</span></div>
+        <div class="sensor"><b>Sunlight:</b> <span id="sunVal">--</span> lux</div>
+      </div>
+
+      <div id="aiInsights">
+        <b>🤖 AI Insight:</b> Awaiting data...
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>🌿 Eco Summary</h2>
+      <canvas id="ecoGauge"></canvas>
+      <div style="text-align:center;">
+        <button onclick="speakInsight()">🎤 Voice Insight</button>
+      </div>
+      <div id="summary" style="margin-top:20px;color:#a9def9;">
+        Sustainable farming ensures resource balance, healthy soil, and climate resilience.<br>
+        Track live indicators and optimize with AI-powered recommendations.
+      </div>
+    </div>
+  </main>
+
+  <footer>© 2025 AgroSense | Advanced AI-Driven Sustainable Agriculture 🌾</footer>
+
+  <script>
+    // Particle animation generator
+    for(let i=0; i<60; i++){
+      const p=document.createElement("div");
+      p.className="particle";
+      p.style.left=Math.random()*100+"vw";
+      p.style.animationDuration=(5+Math.random()*5)+"s";
+      document.getElementById("particles").appendChild(p);
+    }
+
+    // Chart setup
+    const ecoCtx = document.getElementById("ecoChart");
+    const ecoChart = new Chart(ecoCtx, {
+      type: "bar",
+      data: {
+        labels: ["Water", "Soil", "Energy", "Carbon", "Waste", "Fertilizer"],
+        datasets: [{
+          label: "Sustainability Index",
+          backgroundColor: ["#00f5d4","#80ffdb","#9ef01a","#ffb703","#8ecae6","#00ff87"],
+          data: [60,70,65,50,80,55]
+        }]
+      },
+      options: {plugins:{legend:{labels:{color:'#fff'}}},scales:{x:{ticks:{color:'#fff'}},y:{ticks:{color:'#fff'}}}}
+    });
+
+    const gaugeCtx = document.getElementById("ecoGauge");
+    const ecoGauge = new Chart(gaugeCtx, {
+      type: "doughnut",
+      data: {
+        labels: ["Sustainable", "Needs Improvement"],
+        datasets: [{data:[75,25], backgroundColor:["#9ef01a","#ff595e"]}]
+      },
+      options:{plugins:{legend:{labels:{color:'#fff'}}},cutout:"75%"}
+    });
+
+    function random(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+
+    function refreshData(){
+      const newVals = [random(50,90),random(40,85),random(60,95),random(30,80),random(40,100),random(45,90)];
+      ecoChart.data.datasets[0].data = newVals;
+      ecoChart.update();
+      updateSensors();
+      generateInsight();
+    }
+
+    function updateSensors(){
+      const soil = random(40,90);
+      const hum = random(50,95);
+      const ph = (Math.random()*3+5).toFixed(1);
+      const sun = random(1000,3000);
+      document.getElementById("soilVal").innerText = soil;
+      document.getElementById("humVal").innerText = hum;
+      document.getElementById("phVal").innerText = ph;
+      document.getElementById("sunVal").innerText = sun;
+    }
+
+    function generateInsight(){
+      const insights=[
+        "Optimal soil and moisture detected. Maintain irrigation schedule.",
+        "Low carbon output achieved! Keep using renewable sources.",
+        "Soil pH imbalance found. Adjust fertilizer composition.",
+        "Energy use slightly high — consider solar alternatives.",
+        "Excellent eco score! Farm conditions near-perfect."
+      ];
+      const pick = insights[Math.floor(Math.random()*insights.length)];
+      document.getElementById("aiInsights").innerHTML="<b>🤖 AI Insight:</b> "+pick;
+    }
+
+    function optimize(){
+      ecoGauge.data.datasets[0].data = [random(80,95), random(5,20)];
+      ecoGauge.update();
+      generateInsight();
+    }
+
+    function speakInsight(){
+      const msg = new SpeechSynthesisUtterance(document.getElementById("aiInsights").innerText);
+      msg.pitch=1; msg.rate=1; msg.lang="en-IN";
+      window.speechSynthesis.speak(msg);
+    }
+
+    refreshData();
+  </script>
+</body>
+</html>

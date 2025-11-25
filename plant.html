@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plant Genetic Analyzer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #061c10, #08331e, #04100b);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+
+    .analyzer-box {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(0, 255, 100, 0.2);
+      border-radius: 20px;
+      padding: 40px;
+      width: 90%;
+      max-width: 700px;
+      box-shadow: 0 0 30px rgba(0, 255, 80, 0.1);
+      text-align: center;
+      animation: fadeIn 1.2s ease;
+    }
+
+    h1 {
+      font-size: 2em;
+      color: #00ff88;
+      text-shadow: 0 0 10px #00ff88;
+      margin-bottom: 10px;
+    }
+
+    input {
+      width: 80%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      text-align: center;
+      font-size: 1em;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 25px;
+      background: linear-gradient(90deg, #00ff80, #008f55);
+      border: none;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1em;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #00ff88;
+    }
+
+    .loader {
+      margin-top: 30px;
+      border: 4px solid rgba(255, 255, 255, 0.1);
+      border-top: 4px solid #00ff99;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      display: none;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .result-section {
+      display: none;
+      margin-top: 30px;
+      text-align: center;
+      animation: fadeIn 1.5s ease;
+    }
+
+    #chartContainer {
+      margin-top: 25px;
+    }
+
+    .ai-report {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(0, 255, 100, 0.05);
+      border-radius: 12px;
+      border: 1px solid rgba(0, 255, 100, 0.2);
+      font-size: 0.95em;
+      line-height: 1.6em;
+      color: #b3ffcc;
+    }
+
+    .nav-buttons {
+      margin-top: 20px;
+    }
+
+    .nav-buttons a {
+      text-decoration: none;
+      color: white;
+      background: linear-gradient(90deg, #00ff99, #00774b);
+      padding: 8px 18px;
+      border-radius: 8px;
+      margin: 5px;
+      transition: 0.3s;
+    }
+
+    .nav-buttons a:hover {
+      background: #00cc77;
+    }
+
+    @keyframes spin {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="analyzer-box">
+    <h1>🧬 Plant Genetic Analyzer</h1>
+    <p>Enter a plant name to scan and analyze genetic data</p>
+
+    <input type="text" id="plantName" placeholder="Example: Tomato / Maize / Wheat" />
+    <button onclick="startAnalysis()">Analyze DNA</button>
+
+    <div class="loader" id="loader"></div>
+
+    <div class="result-section" id="resultSection">
+      <h2 id="plantTitle"></h2>
+      <canvas id="geneticChart" width="400" height="200"></canvas>
+      <div class="ai-report" id="aiReport"></div>
+
+      <div class="nav-buttons">
+        <a href="#">⬅ Back</a>
+        <a href="#">Next ➡</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function startAnalysis() {
+      const plant = document.getElementById("plantName").value.trim();
+      const loader = document.getElementById("loader");
+      const resultSection = document.getElementById("resultSection");
+
+      if (!plant) {
+        alert("Please enter a plant name.");
+        return;
+      }
+
+      loader.style.display = "block";
+      resultSection.style.display = "none";
+
+      await new Promise((r) => setTimeout(r, 2500)); // Simulated AI delay
+
+      loader.style.display = "none";
+      resultSection.style.display = "block";
+      document.getElementById("plantTitle").innerText = `🌿 Genetic Analysis for ${plant}`;
+
+      const geneticData = {
+        "DNA Stability": Math.floor(Math.random() * 40) + 60,
+        "Growth Efficiency": Math.floor(Math.random() * 50) + 50,
+        "Resistance Strength": Math.floor(Math.random() * 60) + 40,
+        "Nutrient Absorption": Math.floor(Math.random() * 50) + 50,
+        "Gene Diversity": Math.floor(Math.random() * 50) + 50,
+      };
+
+      const ctx = document.getElementById("geneticChart").getContext("2d");
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: Object.keys(geneticData),
+          datasets: [
+            {
+              label: "Genetic Power (%)",
+              data: Object.values(geneticData),
+              backgroundColor: [
+                "#00ff99",
+                "#00cc88",
+                "#00aa66",
+                "#00ffcc",
+                "#00e6b3",
+              ],
+            },
+          ],
+        },
+        options: {
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { color: "#b3ffcc" },
+              grid: { color: "rgba(255,255,255,0.1)" },
+            },
+            x: {
+              ticks: { color: "#b3ffcc" },
+              grid: { color: "rgba(255,255,255,0.1)" },
+            },
+          },
+          plugins: {
+            legend: { labels: { color: "white" } },
+          },
+        },
+      });
+
+      const aiComments = [
+        "This plant shows strong DNA stability and nutrient absorption efficiency.",
+        "Excellent resistance strength; suitable for high-temperature farming regions.",
+        "Moderate genetic diversity indicates stable growth under normal soil conditions.",
+        "Recommend cross-breeding for improved yield and pest resistance.",
+        "High growth efficiency detected — best performance with balanced fertilizers.",
+      ];
+
+      document.getElementById("aiReport").innerText =
+        "🧠 AI Suggestion: " +
+        aiComments[Math.floor(Math.random() * aiComments.length)];
+    }
+  </script>
+</body>
+</html>

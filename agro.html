@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌾 Agro Tech Innovation Hub</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+  body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+  }
+
+  header {
+    text-align: center;
+    padding: 20px;
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(90deg,#00ffd5,#ff6ec7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hub-container {
+    max-width: 1200px;
+    margin: 20px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 5px 30px rgba(0,255,255,0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 40px rgba(0,255,255,0.6);
+  }
+
+  h3 {
+    text-align: center;
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    background: linear-gradient(90deg,#ff9a00,#ff3a3a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  select, input, button {
+    width: 100%;
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    margin-bottom: 10px;
+    font-size: 1rem;
+  }
+
+  select {
+    background: #1e3c72;
+    color: white;
+    box-shadow: 0 0 10px rgba(0,255,255,0.5);
+  }
+
+  button {
+    background: linear-gradient(90deg,#00ffcc,#33ccff);
+    font-weight: bold;
+    cursor: pointer;
+    color: #00111a;
+    transition: 0.3s;
+    box-shadow: 0 0 15px #00ffcc;
+  }
+  button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px #00ffcc;
+  }
+
+  canvas {
+    background: rgba(255,255,255,0.05);
+    border-radius: 15px;
+    margin-top: 20px;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    margin: 5px 0;
+  }
+</style>
+</head>
+<body>
+  <header>🌾 Agro Tech Innovation Hub</header>
+
+  <div class="hub-container">
+    <!-- Smart Crop Advisor -->
+    <div class="card">
+      <h3>🌱 Smart Crop Advisor</h3>
+      <select id="soilType">
+        <option value="">Select Soil Type</option>
+        <option value="loamy">Loamy</option>
+        <option value="sandy">Sandy</option>
+        <option value="clay">Clay</option>
+      </select>
+      <select id="rainfall">
+        <option value="">Select Rainfall</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+      <button onclick="suggestCrop()">Get Crop Suggestion</button>
+      <p id="cropSuggestion"></p>
+    </div>
+
+    <!-- Market Price Trends -->
+    <div class="card">
+      <h3>📊 Market Price Trends</h3>
+      <canvas id="marketChart" width="300" height="200"></canvas>
+    </div>
+
+    <!-- Weather Panel -->
+    <div class="card">
+      <h3>🌤️ Weather Insights</h3>
+      <button onclick="updateWeather()">Get Random Weather</button>
+      <ul id="weatherData"></ul>
+    </div>
+
+    <!-- Agro Innovation Gallery -->
+    <div class="card">
+      <h3>💡 Innovation Ideas</h3>
+      <ul id="innovationList"></ul>
+      <button onclick="addInnovation()">Add Random Innovation</button>
+    </div>
+  </div>
+
+<script>
+  // Smart Crop Advisor
+  function suggestCrop() {
+    const soil = document.getElementById('soilType').value;
+    const rain = document.getElementById('rainfall').value;
+    let crop = "No suggestion available";
+
+    if(soil && rain){
+      if(soil==='loamy' && rain==='medium') crop="Rice or Sugarcane";
+      else if(soil==='sandy' && rain==='low') crop="Millets or Groundnut";
+      else if(soil==='clay' && rain==='high') crop="Wheat or Soybean";
+      else crop="Maize or Vegetables";
+    }
+    document.getElementById('cropSuggestion').innerText = `💡 Suggested Crop: ${crop}`;
+  }
+
+  // Market Price Trends Chart
+  const ctx = document.getElementById('marketChart').getContext('2d');
+  const marketChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+      datasets: [{
+        label: 'Rice Price (₹/kg)',
+        data: [30,32,28,35,33,36],
+        borderColor: '#00ffcc',
+        backgroundColor: 'rgba(0,255,204,0.2)',
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      responsive:true,
+      plugins: {legend:{labels:{color:'#fff'}}},
+      scales:{x:{ticks:{color:'#fff'}},y:{ticks:{color:'#fff'}}}
+    }
+  });
+
+  // Weather Panel
+  const weatherSamples = [
+    {temp:28,humidity:60,condition:"Sunny"},
+    {temp:24,humidity:75,condition:"Rainy"},
+    {temp:30,humidity:50,condition:"Hot"},
+    {temp:22,humidity:80,condition:"Cloudy"}
+  ];
+  function updateWeather(){
+    const w = weatherSamples[Math.floor(Math.random()*weatherSamples.length)];
+    const list = document.getElementById('weatherData');
+    list.innerHTML = `<li>🌡 Temp: ${w.temp}°C</li>
+                      <li>💧 Humidity: ${w.humidity}%</li>
+                      <li>☁ Condition: ${w.condition}</li>`;
+  }
+
+  // Innovation Ideas
+  const innovations = [
+    "Vertical Hydroponic Farming",
+    "Drone-Based Crop Monitoring",
+    "AI-Powered Pest Detection",
+    "Solar-Powered Irrigation Systems",
+    "Smart Fertilizer Dispensers"
+  ];
+  function addInnovation(){
+    const innovation = innovations[Math.floor(Math.random()*innovations.length)];
+    const list = document.getElementById('innovationList');
+    const li = document.createElement('li');
+    li.innerText = "💡 " + innovation;
+    list.appendChild(li);
+  }
+</script>
+</body>
+</html>

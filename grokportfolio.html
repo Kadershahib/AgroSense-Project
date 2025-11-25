@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kader Meera Shahib Oak - Aspiring Software Engineer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --bg-color: #f8f9fa;
+            --text-color: #333;
+            --accent-color: #ffcc00;
+            --dark-bg: #1a1a1a;
+            --dark-text: #fff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.dark-mode {
+            --bg-color: var(--dark-bg);
+            --text-color: var(--dark-text);
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        header {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: background 0.3s;
+        }
+
+        body.dark-mode header {
+            background: rgba(26, 26, 26, 0.9);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 600;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-color);
+        }
+
+        #hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://source.unsplash.com/random/1920x1080/?coding');
+            background-size: cover;
+            background-position: center;
+            color: #fff;
+            text-align: center;
+            position: relative;
+        }
+
+        #hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,123,255,0.5);
+            z-index: 1;
+        }
+
+        .hero-content {
+            z-index: 2;
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-content p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background: var(--primary-color);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: fadeInUp 1.4s ease-out;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,123,255,0.4);
+        }
+
+        section {
+            padding: 5rem 0;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: var(--primary-color);
+            margin: 1rem auto 0;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .skill-category {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        body.dark-mode .skill-category {
+            background: #2c2c2c;
+        }
+
+        .skill-category:hover {
+            transform: translateY(-10px);
+        }
+
+        .skill-category h3 {
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .skill-category ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .skill-category li {
+            margin-bottom: 0.5rem;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .skill-category li::before {
+            content: '\f058';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 3px;
+            background: var(--primary-color);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -1.5px;
+        }
+
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            background: inherit;
+            width: 50%;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            right: -10px;
+            background: #fff;
+            border: 3px solid var(--primary-color);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .left {
+            left: 0;
+        }
+
+        .right {
+            left: 50%;
+        }
+
+        .right::after {
+            left: -10px;
+        }
+
+        .timeline-content {
+            padding: 20px 30px;
+            background: #fff;
+            position: relative;
+            border-radius: 6px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .timeline-content {
+            background: #2c2c2c;
+        }
+
+        .timeline-content h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-content .date {
+            font-style: italic;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .project-card {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        body.dark-mode .project-card {
+            background: #2c2c2c;
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .project-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .project-content {
+            padding: 1.5rem;
+        }
+
+        .project-content h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .project-content .tech {
+            font-style: italic;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        .achievements ul, .certifications ul, .languages ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .achievements li, .certifications li, .languages li {
+            margin-bottom: 1rem;
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .achievements li::before, .certifications li::before, .languages li::before {
+            content: '\f091';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+            font-size: 1.2rem;
+        }
+
+        footer {
+            background: var(--primary-color);
+            color: #fff;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .social-links {
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            color: #fff;
+            margin: 0 1rem;
+            font-size: 1.5rem;
+            transition: color 0.3s;
+        }
+
+        .social-links a:hover {
+            color: var(--accent-color);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s, transform 0.8s;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 60px;
+                left: 0;
+                width: 100%;
+                background: #fff;
+                padding: 1rem;
+            }
+
+            body.dark-mode .nav-links {
+                background: #2c2c2c;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: block;
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                cursor: pointer;
+                color: var(--text-color);
+            }
+
+            .timeline::after {
+                left: 31px;
+            }
+
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+
+            .timeline-item::after {
+                left: 20px;
+            }
+
+            .right {
+                left: 0%;
+            }
+        }
+
+        /* Parallax effect */
+        .parallax {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">Kader Meera Shahib Oak</div>
+            <div class="nav-links">
+                <a href="#about">About</a>
+                <a href="#skills">Skills</a>
+                <a href="#experience">Experience</a>
+                <a href="#projects">Projects</a>
+                <a href="#education">Education</a>
+                <a href="#achievements">Achievements</a>
+                <a href="#certifications">Certifications</a>
+                <a href="#languages">Languages</a>
+            </div>
+            <button class="theme-toggle" id="theme-toggle"><i class="fas fa-moon"></i></button>
+            <button class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></button>
+        </nav>
+    </header>
+
+    <section id="hero">
+        <div class="hero-content">
+            <h1>Kader Meera Shahib Oak</h1>
+            <p>Aspiring Software Engineer | AI Enthusiast | MCA Student</p>
+            <a href="#contact" class="btn">Get in Touch</a>
+        </div>
+    </section>
+
+    <section id="about" class="reveal">
+        <h2>Professional Summary</h2>
+        <p>Passionate and detail-oriented software developer with experience as a Developer Trainee and Front-End Intern. Proficient in designing responsive web interfaces using HTML, CSS, JavaScript, and SQL, with additional programming knowledge in Python, C, and Java. Currently pursuing MCA, with a strong focus on mastering full-stack development and delivering user-centric, scalable applications.</p>
+    </section>
+
+    <section id="skills" class="parallax reveal" style="background-image: url('https://source.unsplash.com/random/1920x600/?technology');">
+        <h2>Technical Skills</h2>
+        <div class="skills-grid">
+            <div class="skill-category">
+                <h3>Programming Languages</h3>
+                <ul>
+                    <li>C</li>
+                    <li>Java</li>
+                    <li>Python</li>
+                </ul>
+            </div>
+            <div class="skill-category">
+                <h3>Web Development</h3>
+                <ul>
+                    <li>HTML5</li>
+                    <li>CSS3</li>
+                    <li>JavaScript</li>
+                </ul>
+            </div>
+            <div class="skill-category">
+                <h3>Libraries & Frameworks</h3>
+                <ul>
+                    <li>ReactJS</li>
+                    <li>Bootstrap</li>
+                    <li>Django</li>
+                </ul>
+            </div>
+            <div class="skill-category">
+                <h3>Database Technologies</h3>
+                <ul>
+                    <li>MySQL</li>
+                    <li>PL/SQL</li>
+                    <li>MongoDB</li>
+                </ul>
+            </div>
+            <div class="skill-category">
+                <h3>Core Subjects</h3>
+                <ul>
+                    <li>OS</li>
+                    <li>DBMS</li>
+                    <li>Networking</li>
+                    <li>DSA</li>
+                    <li>Software Engineering</li>
+                </ul>
+            </div>
+            <div class="skill-category">
+                <h3>Data Analytics</h3>
+                <ul>
+                    <li>Power BI</li>
+                    <li>Excel</li>
+                    <li>Pandas</li>
+                    <li>NumPy</li>
+                </ul>
+            </div>
+            <div class="skill-category">
+                <h3>AI Tools</h3>
+                <ul>
+                    <li>Copilot</li>
+                    <li>Claude</li>
+                    <li>Gamma</li>
+                    <li>Cursor</li>
+                    <li>Friday</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="experience" class="reveal">
+        <h2>Experience</h2>
+        <div class="timeline">
+            <div class="timeline-item left">
+                <div class="timeline-content">
+                    <h3>Front-End Developer at The Website Makers</h3>
+                    <span class="date">Jan 2023 – Mar 2023</span>
+                    <ul>
+                        <li>Worked on real-time projects during a 3-month internship.</li>
+                        <li>Built and maintained responsive web interfaces using HTML, CSS, JavaScript, and SQL.</li>
+                        <li>Collaborated in agile teams, followed best coding practices, and participated in code reviews.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="timeline-item right">
+                <div class="timeline-content">
+                    <h3>Developer Trainee at Besant Technologies</h3>
+                    <span class="date">May 2024 – July 2024</span>
+                    <ul>
+                        <li>Completed a 2-month internship focused on web development fundamentals and Software engineering.</li>
+                        <li>Gained practical exposure to front-end technologies and software development workflows.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="reveal parallax" style="background-image: url('https://source.unsplash.com/random/1920x600/?code');">
+        <h2>Projects</h2>
+        <div class="projects-grid">
+            <div class="project-card">
+                <img src="https://source.unsplash.com/random/300x200/?ai" alt="Unified AI-Powered Web Platform">
+                <div class="project-content">
+                    <h3>Unified AI-Powered Web Platform with Multi-Feature Integration</h3>
+                    <span class="tech">Technologies: HTML, CSS, JavaScript, MySQL, APIs</span>
+                    <p>Built a dynamic web platform with 100+ AI-powered features across 8 modules. Designed interactive dashboards for students, teachers, kids, employees, and general users. Integrated AI tools and APIs for automation, recommendations, and enhanced UX. Implemented secure login, role-based access, and responsive design for all devices.</p>
+                    <span class="date">Nov 2024 – Jan 2025</span>
+                </div>
+            </div>
+            <div class="project-card">
+                <img src="https://source.unsplash.com/random/300x200/?billing" alt="RetailMate">
+                <div class="project-content">
+                    <h3>RetailMate – Smart Billing System</h3>
+                    <span class="tech">Technologies: Python, Tkinter (GUI), Django, File Handling</span>
+                    <p>Developed a desktop-based billing application with a user-friendly Python GUI. Enabled item selection, quantity entry, price calculation, and automated total generation. Used file handling to store and retrieve billing data for simple record management. Designed for small retail shops to simplify daily billing operations.</p>
+                    <span class="date">Mar 2024 – Apr 2024</span>
+                </div>
+            </div>
+            <div class="project-card">
+                <img src="https://source.unsplash.com/random/300x200/?quiz" alt="Python Quiz Game">
+                <div class="project-content">
+                    <h3>Python Quiz Game</h3>
+                    <span class="tech">Technologies: Python</span>
+                    <p>Developed a timed quiz game with a 10-second timer, 2 hints per game, real-time feedback, and instant scoring for 5 multiple-choice questions.</p>
+                    <span class="date">Jan 2023</span>
+                </div>
+            </div>
+            <div class="project-card">
+                <img src="https://source.unsplash.com/random/300x200/?speech" alt="Text to Speech Converter">
+                <div class="project-content">
+                    <h3>Text to Speech Converter</h3>
+                    <span class="tech">Technologies: HTML, CSS, JavaScript, API</span>
+                    <p>Built a web app using the Web Speech API to convert text to speech with dynamic voice selection, customizable synthesis, and a responsive design.</p>
+                    <span class="date">May 2023</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="education" class="reveal">
+        <h2>Education</h2>
+        <div class="timeline">
+            <div class="timeline-item left">
+                <div class="timeline-content">
+                    <h3>Class 10th</h3>
+                    <span class="date">May 2019 – May 2020</span>
+                    <p>LK Higher Secondary School. Percentage - 81%</p>
+                </div>
+            </div>
+            <div class="timeline-item right">
+                <div class="timeline-content">
+                    <h3>Class 12th</h3>
+                    <span class="date">May 2021 – May 2022</span>
+                    <p>LK Higher Secondary School. Percentage – 94%</p>
+                </div>
+            </div>
+            <div class="timeline-item left">
+                <div class="timeline-content">
+                    <h3>Master of Computer Application (MCA)</h3>
+                    <span class="date">June 2025 – May 2027</span>
+                    <p>SRM Institute of Science and Technology, Chennai. CGPA – /10</p>
+                </div>
+            </div>
+            <div class="timeline-item right">
+                <div class="timeline-content">
+                    <h3>Bachelor of Computer Application (BCA)</h3>
+                    <span class="date">June 2022 – May 2025</span>
+                    <p>Guru Nanak College, Chennai. CGPA – 9.95/10</p>
+                </div>
+            </div>
+            <div class="timeline-item left">
+                <div class="timeline-content">
+                    <h3>Diploma of Computer Application (DCA)</h3>
+                    <span class="date">May 2021 – July 2021</span>
+                    <p>CSC Computer Software College, Tiruchendur. Grade – A</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="achievements" class="reveal">
+        <h2>Achievements</h2>
+        <div class="achievements">
+            <ul>
+                <li>Ranked 1st in department with consecutive academic medals (Gold & Silver)</li>
+                <li>Developed and presented a full-stack AI-powered web platform as final-year project</li>
+                <li>Awarded the Gold Medal for securing the highest department CGPA of 9.95/10.00</li>
+                <li>Recognized as a top performer in Python & SQL assessments during training</li>
+                <li>Ranked School 2nd in Class XII with 94% aggregate</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="certifications" class="reveal parallax" style="background-image: url('https://source.unsplash.com/random/1920x600/?certificate');">
+        <h2>Certifications</h2>
+        <div class="certifications">
+            <ul>
+                <li>Introduction to Artificial Intelligence – Google by Coursera <a href="#">View</a></li>
+                <li>Python Development Course – GUVI (IITM Incubated) <a href="#">View</a></li>
+                <li>Data Analytics Essentials – Cisco Networking Academy <a href="#">View</a></li>
+                <li>Generative AI : Prompt Engineering Basics – IBM by Coursera <a href="#">View</a></li>
+                <li>Full Stack Development: Real-Time Project Workflow – Great Learning <a href="#">View</a></li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="languages" class="reveal">
+        <h2>Languages Known</h2>
+        <div class="languages">
+            <ul>
+                <li>Tamil (Native)</li>
+                <li>English (Fluent)</li>
+                <li>Arabic (Read)</li>
+                <li>German (Learning)</li>
+            </ul>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <p>Chennai, Tamil Nadu • kadermeerashahib108@gmail.com • +91-6382174238</p>
+        <div class="social-links">
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const icon = themeToggle.querySelector('i');
+            icon.classList.toggle('fa-moon');
+            icon.classList.toggle('fa-sun');
+        });
+
+        // Menu Toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Reveal on Scroll
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        reveals.forEach(reveal => observer.observe(reveal));
+    </script>
+</body>
+</html>

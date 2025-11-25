@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Responsive Website</title>
+
+<style>
+body{font-family:Arial;margin:0}
+header,footer{background:#4CAF50;color:#fff;text-align:center;padding:15px}
+nav a{margin:0 10px;}
+.container{display:grid;grid-template-columns:auto auto;gap:20px;padding:20px}
+.box{background:#eee;padding:15px;border-radius:8px}
+@media(max-width:768px){.container{grid-template-columns:1fr}}
+
+
+</style>
+</head>
+
+<body>
+<header>
+  <h1>My Responsive Website</h1>
+  <nav>
+    <a href="#">Home</a><a href="#">About</a><a href="#">Contact</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="box">
+    <h2>Welcome</h2>
+    <p>This is a simple responsive layout.</p>
+  </div>
+  <div class="box">
+    <h2>Side Info</h2>
+    <p>This section goes below on small screens.</p>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2025</p>
+</footer>
+</body>
+</html>

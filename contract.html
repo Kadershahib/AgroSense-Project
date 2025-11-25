@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contract Farming Portal</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+      font-size: 2.2rem;
+      font-weight: bold;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 30px rgba(0,0,0,0.6);
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 30px;
+    }
+
+    .form-box, .contracts-box {
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 0 20px rgba(0,255,255,0.2);
+      backdrop-filter: blur(12px);
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    h2 {
+      margin-top: 0;
+      text-align: center;
+      color: #00e0ff;
+      text-shadow: 0 0 10px #00e0ff;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #00e0ff, #00ff88);
+      font-weight: bold;
+      cursor: pointer;
+      color: #000;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #00ffcc;
+    }
+
+    .contract {
+      background: rgba(0,0,0,0.6);
+      border: 1px solid #00ffcc;
+      border-radius: 15px;
+      padding: 15px;
+      margin: 15px 0;
+      box-shadow: 0 0 15px rgba(0,255,200,0.3);
+      animation: slideUp 0.6s ease-in-out;
+    }
+
+    .contract h3 {
+      margin: 0;
+      color: #00ffcc;
+    }
+
+    .countdown {
+      font-weight: bold;
+      color: #ffcc00;
+      margin-top: 5px;
+    }
+
+    .nav-btns {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+    }
+
+    .nav-btns button {
+      background: linear-gradient(90deg, #ff00cc, #3333ff);
+      color: white;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    @keyframes slideUp {
+      from {opacity: 0; transform: translateY(30px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <header>🌾 Contract Farming Portal</header>
+  <div class="container">
+    <!-- Contract Form -->
+    <div class="form-box">
+      <h2>Create Contract</h2>
+      <label>Farmer Name</label>
+      <input type="text" id="farmer" placeholder="Enter farmer name"/>
+
+      <label>Buyer Name</label>
+      <input type="text" id="buyer" placeholder="Enter buyer name"/>
+
+      <label>Crop</label>
+      <input type="text" id="crop" placeholder="Enter crop"/>
+
+      <label>Quantity (in Tons)</label>
+      <input type="number" id="quantity" placeholder="Quantity"/>
+
+      <label>Contract Duration (seconds)</label>
+      <input type="number" id="duration" placeholder="e.g. 60"/>
+
+      <button onclick="addContract()">➕ Add Contract</button>
+    </div>
+
+    <!-- Contracts List -->
+    <div class="contracts-box">
+      <h2>Active Contracts</h2>
+      <div id="contracts"></div>
+    </div>
+  </div>
+
+  <!-- Back & Next Buttons -->
+  <div class="nav-btns">
+    <button onclick="alert('Back to Dashboard')">⬅ Back</button>
+    <button onclick="alert('Next Feature Coming...')">Next ➡</button>
+  </div>
+
+  <script>
+    const contractsContainer = document.getElementById("contracts");
+
+    function addContract() {
+      const farmer = document.getElementById("farmer").value;
+      const buyer = document.getElementById("buyer").value;
+      const crop = document.getElementById("crop").value;
+      const quantity = document.getElementById("quantity").value;
+      const duration = document.getElementById("duration").value;
+
+      if(!farmer || !buyer || !crop || !quantity || !duration){
+        alert("Please fill all fields!");
+        return;
+      }
+
+      const contractId = Date.now();
+      const expiry = Date.now() + duration * 1000;
+
+      const div = document.createElement("div");
+      div.classList.add("contract");
+      div.id = contractId;
+
+      div.innerHTML = `
+        <h3>🌱 ${crop} Contract</h3>
+        <p><strong>Farmer:</strong> ${farmer}</p>
+        <p><strong>Buyer:</strong> ${buyer}</p>
+        <p><strong>Quantity:</strong> ${quantity} Tons</p>
+        <p class="countdown" id="cd-${contractId}"></p>
+      `;
+
+      contractsContainer.appendChild(div);
+
+      const timer = setInterval(() => {
+        const now = Date.now();
+        const remaining = Math.floor((expiry - now) / 1000);
+
+        if (remaining > 0) {
+          document.getElementById(`cd-${contractId}`).innerText = 
+            `⏳ Expires in: ${remaining}s`;
+        } else {
+          document.getElementById(`cd-${contractId}`).innerText = 
+            "❌ Contract Expired";
+          clearInterval(timer);
+        }
+      }, 1000);
+
+      document.querySelectorAll("input").forEach(inp => inp.value = "");
+    }
+  </script>
+</body>
+</html>

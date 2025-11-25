@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Tools - AgroSense</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #a0e9a0, #e0fff0);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    h1 {
+      margin: 20px 0;
+      color: #2e7d32;
+      font-size: 2.5rem;
+      text-shadow: 1px 1px 5px greenyellow;
+    }
+
+    /* 🌞 Sun */
+    .sun {
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, #FFD700, #FFA500);
+      border-radius: 50%;
+      box-shadow: 0 0 60px 20px rgba(255,215,0,0.8);
+      animation: sunPulse 6s infinite alternate;
+      z-index: 0;
+    }
+    h1 {
+      font-size: 3rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #1b5e20, #2e7d32, #4caf50, #66bb6a, #81c784);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -500px 0; }
+      50% { background-position: 500px 0; }
+      100% { background-position: -500px 0; }
+    }
+
+    /* Glowing fireflies */
+    h1::before {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #fffc9e;
+      border-radius: 50%;
+      top: 50%;
+      left: 20%;
+      box-shadow: 0 0 8px #fffc9e, 50px 20px 12px #ffe066, -40px -30px 15px #fffa8b;
+      animation: fly 4s infinite ease-in-out;
+    }
+
+    @keyframes fly {
+      0% { transform: translate(0,0); opacity: 0.7; }
+      50% { transform: translate(30px,-20px); opacity: 1; }
+      100% { transform: translate(-20px,10px); opacity: 0.7; }
+    }
+
+    @keyframes sunPulse {
+      from { box-shadow: 0 0 50px 15px rgba(255,215,0,0.8); }
+      to { box-shadow: 0 0 90px 30px rgba(255,215,0,1); }
+    }
+
+    /* ☁️ Clouds */
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.9;
+      filter: blur(1.5px);
+      animation: cloudMove linear infinite;
+      z-index: 0;
+    }
+    .cloud.small { width: 100px; height: 60px; top: 80px; animation-duration: 12s; }
+    .cloud.large { width: 180px; height: 100px; top: 150px; animation-duration: 18s; }
+    @keyframes cloudMove {
+      from { left: -200px; }
+      to { left: 120%; }
+    }
+
+    /* 🌧 Rain */
+    .rain {
+      position: absolute;
+      width: 2px;
+      height: 15px;
+      background: rgba(0, 123, 255, 0.5);
+      top: -20px;
+      animation: rainFall linear infinite;
+    }
+    @keyframes rainFall {
+      to { transform: translateY(800px); }
+    }
+
+    /* 🌱 Tool Container */
+    .tool-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      padding: 30px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .tool-card {
+      background: rgba(255, 255, 255, 0.8);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      backdrop-filter: blur(5px);
+      text-decoration: none;
+      display: block;
+    }
+    .tool-card:hover {
+      transform: translateY(-8px) scale(1.05);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .tool-card h3 {
+      color: #388e3c;
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+    }
+    .tool-card p {
+      font-size: 0.95rem;
+      color: #333;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      background: #4caf50;
+      color: white;
+      font-size: 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.3s;
+      position: relative;
+      z-index: 2;
+    }
+    .back-btn:hover {
+      background: #2e7d32;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sun -->
+  <div class="sun"></div>
+
+  <!-- Clouds -->
+  <div class="cloud small"></div>
+  <div class="cloud large" style="top:100px;"></div>
+
+  <!-- Rain drops -->
+  <script>
+    for(let i=0;i<100;i++){
+      const rain = document.createElement('div');
+      rain.className = 'rain';
+      rain.style.left = Math.random()*100 + '%';
+      rain.style.animationDuration = (0.5 + Math.random()*0.5) + 's';
+      rain.style.animationDelay = Math.random()*2 + 's';
+      document.body.appendChild(rain);
+    }
+  </script>
+
+  <h1>🌱 Next-Gen Farming Solutions 🌱</h1>
+
+  <div class="tool-container">
+    <a class="tool-card" href="crop.html">
+      <h3>📊 Crop Growth Tracker</h3>
+      <p>Track crop progress and predict yields with AI support.</p>
+    </a>
+    <a class="tool-card" href="weather.html">
+      <h3>⛅ Weather Forecast</h3>
+      <p>Get live weather updates tailored for your farm.</p>
+    </a>
+    <a class="tool-card" href="irrigation.html">
+      <h3>💧 Irrigation Planner</h3>
+      <p>Plan water schedules and save resources.</p>
+    </a>
+    <a class="tool-card" href="pest.html">
+      <h3>🧑‍⚕️ Pest & Disease Detector</h3>
+      <p>Upload plant images to detect pests or diseases instantly.</p>
+    </a>
+    <a class="tool-card" href="sell.html">
+      <h3>🛒 Sell Produce</h3>
+      <p>Sell your crops directly through the e-marketplace.</p>
+    </a>
+    <a class="tool-card" href="marketprice.html">
+      <h3>📈 Market Price Updates</h3>
+      <p>Check real-time crop market prices near you.</p>
+    </a>
+    <a class="tool-card" href="soil.html">
+      <h3>🧑‍🌾 Soil Health Analyzer</h3>
+      <p>Enter soil details to get expert farming suggestions.</p>
+    </a>
+    <a class="tool-card" href="truck.html">
+      <h3>🚜 Equipment Rental</h3>
+      <p>Find and book tractors, tools, and equipment easily.</p>
+    </a>
+    <a class="tool-card" href="comm.html">
+      <h3>👨‍👩‍👧 Community Support</h3>
+      <p>Join discussions and share knowledge with other farmers.</p>
+    </a>
+    <a class="tool-card" href="tips.html">
+      <h3>💡 Smart Farming Tips</h3>
+      <p>Get AI-powered tips to improve your daily farming.</p>
+    </a>
+    <a class="tool-card" href="satt.html">
+      <h3>🛰️ Satellite Crop Monitoring</h3>
+      <p>Monitor crop health with satellite images and AI analysis.</p>
+    </a>
+    <a class="tool-card" href="loan.html">
+      <h3>💰 Loan & Subsidy Info</h3>
+      <p>Find government schemes, subsidies, and farming loan details.</p>
+    </a>
+  </div>
+
+  <a class="back-btn" href="index.html">⬅ Back to Roles</a>
+  <a class="back-btn" href="company.html">Next</a>
+
+</body>
+</html>

@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sustainable Farming Planner | Speechless Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        :root {
+            --primary: #10B981;
+            --primary-dark: #059669;
+            --primary-light: #34D399;
+            --secondary: #F59E0B;
+            --accent: #8B5CF6;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.8); }
+            100% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #10B981, #34D399, #8B5CF6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(16, 185, 129, 0.3);
+            border-radius: 50%;
+            animation: float-particle 15s infinite linear;
+        }
+        
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        
+        .hover-3d {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-3d:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .grid-pattern {
+            background-image: 
+                linear-gradient(rgba(16, 185, 129, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+    </style>
+</head>
+<body class="relative">
+    <!-- Animated Background -->
+    <div id="particles-container" class="fixed inset-0 z-0"></div>
+    <div class="grid-pattern fixed inset-0 z-0 opacity-20"></div>
+    
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 py-8 relative z-10">
+        <!-- Header -->
+        <header class="text-center mb-12" data-aos="fade-down">
+            <div class="flex items-center justify-center mb-6">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white text-2xl neon-glow floating">
+                    <i class="bi bi-tree"></i>
+                </div>
+                <h1 class="text-5xl font-black ml-4 gradient-text">AI Sustainable Farming Planner</h1>
+            </div>
+            <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                Transform your farming practices with AI-powered sustainability planning, resource optimization, and environmental impact analysis
+            </p>
+        </header>
+
+        <!-- Main Dashboard -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+            <!-- Farm Input Section -->
+            <div class="lg:col-span-2" data-aos="fade-right">
+                <div class="glass-morphism rounded-3xl p-8 hover-3d">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-2xl font-bold text-white">Farm Configuration</h2>
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-green-700 flex items-center justify-center text-white text-xl">
+                            <i class="bi bi-gear"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Farm Details -->
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Farm Location</label>
+                                <div class="relative">
+                                    <input type="text" class="w-full bg-gray-800 border border-gray-700 rounded-xl py-3 px-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Enter farm location">
+                                    <i class="bi bi-geo-alt absolute right-3 top-3 text-gray-400"></i>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Farm Size (acres)</label>
+                                <input type="range" min="1" max="1000" value="50" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider">
+                                <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                    <span>1 acre</span>
+                                    <span id="farm-size-value">50 acres</span>
+                                    <span>1000 acres</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Soil Type</label>
+                                <select class="w-full bg-gray-800 border border-gray-700 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                    <option>Clay</option>
+                                    <option>Sandy</option>
+                                    <option>Loamy</option>
+                                    <option>Peaty</option>
+                                    <option>Chalky</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Crop Selection -->
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Primary Crops</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="crop-option bg-gray-800 rounded-xl p-4 text-center cursor-pointer transition-all hover:bg-green-900/30 border border-gray-700 hover:border-green-500">
+                                        <i class="bi bi-wheat text-2xl text-yellow-400 mb-2"></i>
+                                        <div class="text-white font-medium">Wheat</div>
+                                    </div>
+                                    <div class="crop-option bg-gray-800 rounded-xl p-4 text-center cursor-pointer transition-all hover:bg-green-900/30 border border-gray-700 hover:border-green-500">
+                                        <i class="bi bi-corn text-2xl text-yellow-500 mb-2"></i>
+                                        <div class="text-white font-medium">Corn</div>
+                                    </div>
+                                    <div class="crop-option bg-gray-800 rounded-xl p-4 text-center cursor-pointer transition-all hover:bg-green-900/30 border border-gray-700 hover:border-green-500">
+                                        <i class="bi bi-tree text-2xl text-green-400 mb-2"></i>
+                                        <div class="text-white font-medium">Soybean</div>
+                                    </div>
+                                    <div class="crop-option bg-gray-800 rounded-xl p-4 text-center cursor-pointer transition-all hover:bg-green-900/30 border border-gray-700 hover:border-green-500">
+                                        <i class="bi bi-flower1 text-2xl text-purple-400 mb-2"></i>
+                                        <div class="text-white font-medium">Vegetables</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sustainability Goals -->
+                    <div class="mt-8">
+                        <h3 class="text-lg font-semibold text-white mb-4">Sustainability Goals</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-gray-800/50 rounded-xl p-4 border border-gray-700">
+                                <div class="flex items-center mb-2">
+                                    <i class="bi bi-droplet text-blue-400 text-xl mr-2"></i>
+                                    <span class="text-white font-medium">Water Conservation</span>
+                                </div>
+                                <div class="text-sm text-gray-400">Reduce water usage by 30%</div>
+                            </div>
+                            <div class="bg-gray-800/50 rounded-xl p-4 border border-gray-700">
+                                <div class="flex items-center mb-2">
+                                    <i class="bi bi-recycle text-green-400 text-xl mr-2"></i>
+                                    <span class="text-white font-medium">Soil Health</span>
+                                </div>
+                                <div class="text-sm text-gray-400">Improve soil organic matter</div>
+                            </div>
+                            <div class="bg-gray-800/50 rounded-xl p-4 border border-gray-700">
+                                <div class="flex items-center mb-2">
+                                    <i class="bi bi-lightning-charge text-yellow-400 text-xl mr-2"></i>
+                                    <span class="text-white font-medium">Energy Efficiency</span>
+                                </div>
+                                <div class="text-sm text-gray-400">Reduce energy consumption</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="generate-plan" class="w-full mt-8 bg-gradient-to-r from-green-500 to-green-700 hover:from-green-600 hover:to-green-800 text-white font-bold py-4 px-6 rounded-2xl transition-all duration-300 transform hover:scale-105 pulse-glow">
+                        <i class="bi bi-cpu mr-2"></i> Generate AI Sustainability Plan
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Sustainability Score -->
+            <div data-aos="fade-left">
+                <div class="glass-morphism rounded-3xl p-8 h-full hover-3d">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-2xl font-bold text-white">Sustainability Score</h2>
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-green-700 flex items-center justify-center text-white text-xl">
+                            <i class="bi bi-graph-up"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col items-center justify-center">
+                        <div class="relative w-48 h-48 mb-6">
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <!-- Background circle -->
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#1F2937" stroke-width="8"/>
+                                <!-- Progress circle -->
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="url(#gradient)" stroke-width="8" stroke-linecap="round" 
+                                        stroke-dasharray="283" stroke-dashoffset="85" transform="rotate(-90 50 50)"/>
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#10B981" />
+                                        <stop offset="100%" stop-color="#34D399" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span class="text-4xl font-bold text-white">78%</span>
+                                <span class="text-sm text-gray-400">Sustainability</span>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-300">Water Efficiency</span>
+                                    <span class="text-green-400">85%</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-300">Soil Health</span>
+                                    <span class="text-green-400">72%</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 72%"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-300">Carbon Footprint</span>
+                                    <span class="text-yellow-400">65%</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-yellow-500 h-2 rounded-full" style="width: 65%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Recommendations Section -->
+        <div class="mb-12" data-aos="fade-up">
+            <div class="glass-morphism rounded-3xl p-8 hover-3d">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold text-white">AI Sustainability Recommendations</h2>
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center text-white text-xl">
+                        <i class="bi bi-robot"></i>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-gradient-to-br from-green-900/30 to-green-800/20 rounded-2xl p-6 border border-green-800/50">
+                        <div class="w-14 h-14 rounded-xl bg-green-500/20 flex items-center justify-center text-green-400 text-2xl mb-4">
+                            <i class="bi bi-droplet"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-2">Water Management</h3>
+                        <p class="text-gray-400 text-sm">Implement drip irrigation to reduce water usage by 40%</p>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-yellow-900/30 to-yellow-800/20 rounded-2xl p-6 border border-yellow-800/50">
+                        <div class="w-14 h-14 rounded-xl bg-yellow-500/20 flex items-center justify-center text-yellow-400 text-2xl mb-4">
+                            <i class="bi bi-sun"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-2">Solar Power</h3>
+                        <p class="text-gray-400 text-sm">Install solar panels to reduce energy costs by 60%</p>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-blue-900/30 to-blue-800/20 rounded-2xl p-6 border border-blue-800/50">
+                        <div class="w-14 h-14 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400 text-2xl mb-4">
+                            <i class="bi bi-recycle"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-2">Crop Rotation</h3>
+                        <p class="text-gray-400 text-sm">Implement 4-season crop rotation for soil health</p>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-purple-900/30 to-purple-800/20 rounded-2xl p-6 border border-purple-800/50">
+                        <div class="w-14 h-14 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400 text-2xl mb-4">
+                            <i class="bi bi-bug"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-2">Pest Control</h3>
+                        <p class="text-gray-400 text-sm">Use integrated pest management to reduce chemicals</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Analytics -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            <!-- Resource Usage Chart -->
+            <div data-aos="fade-right">
+                <div class="glass-morphism rounded-3xl p-8 h-full hover-3d">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-2xl font-bold text-white">Resource Usage Analysis</h2>
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white text-xl">
+                            <i class="bi bi-bar-chart"></i>
+                        </div>
+                    </div>
+                    <div class="h-80">
+                        <canvas id="resourceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Environmental Impact -->
+            <div data-aos="fade-left">
+                <div class="glass-morphism rounded-3xl p-8 h-full hover-3d">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-2xl font-bold text-white">Environmental Impact</h2>
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-green-700 flex items-center justify-center text-white text-xl">
+                            <i class="bi bi-globe"></i>
+                        </div>
+                    </div>
+                    <div class="h-80">
+                        <canvas id="impactChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Plan Timeline -->
+        <div data-aos="fade-up">
+            <div class="glass-morphism rounded-3xl p-8 hover-3d">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold text-white">Sustainability Action Plan</h2>
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center text-white text-xl">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                </div>
+                
+                <div class="relative">
+                    <!-- Timeline -->
+                    <div class="space-y-8">
+                        <!-- Phase 1 -->
+                        <div class="flex">
+                            <div class="flex flex-col items-center mr-6">
+                                <div class="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center text-white font-bold z-10">
+                                    1
+                                </div>
+                                <div class="w-1 h-full bg-green-500/30 mt-2"></div>
+                            </div>
+                            <div class="flex-1 pb-8">
+                                <h3 class="text-xl font-semibold text-white mb-2">Immediate Actions (Month 1-3)</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="bg-gray-800/50 rounded-xl p-4">
+                                        <div class="flex items-center mb-2">
+                                            <i class="bi bi-droplet text-blue-400 mr-2"></i>
+                                            <span class="text-white font-medium">Install Smart Irrigation</span>
+                                        </div>
+                                        <p class="text-gray-400 text-sm">Reduce water consumption by 35%</p>
+                                    </div>
+                                    <div class="bg-gray-800/50 rounded-xl p-4">
+                                        <div class="flex items-center mb-2">
+                                            <i class="bi bi-recycle text-green-400 mr-2"></i>
+                                            <span class="text-white font-medium">Compost System</span>
+                                        </div>
+                                        <p class="text-gray-400 text-sm">Implement organic waste recycling</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Phase 2 -->
+                        <div class="flex">
+                            <div class="flex flex-col items-center mr-6">
+                                <div class="w-12 h-12 rounded-full bg-yellow-500 flex items-center justify-center text-white font-bold z-10">
+                                    2
+                                </div>
+                                <div class="w-1 h-full bg-yellow-500/30 mt-2"></div>
+                            </div>
+                            <div class="flex-1 pb-8">
+                                <h3 class="text-xl font-semibold text-white mb-2">Medium-term Goals (Month 4-9)</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="bg-gray-800/50 rounded-xl p-4">
+                                        <div class="flex items-center mb-2">
+                                            <i class="bi bi-sun text-yellow-400 mr-2"></i>
+                                            <span class="text-white font-medium">Solar Panel Installation</span>
+                                        </div>
+                                        <p class="text-gray-400 text-sm">Generate 60% of energy needs</p>
+                                    </div>
+                                    <div class="bg-gray-800/50 rounded-xl p-4">
+                                        <div class="flex items-center mb-2">
+                                            <i class="bi bi-tree text-green-400 mr-2"></i>
+                                            <span class="text-white font-medium">Crop Diversification</span>
+                                        </div>
+                                        <p class="text-gray-400 text-sm">Introduce cover crops and rotation</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Phase 3 -->
+                        <div class="flex">
+                            <div class="flex flex-col items-center mr-6">
+                                <div class="w-12 h-12 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold z-10">
+                                    3
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-xl font-semibold text-white mb-2">Long-term Vision (Year 1-2)</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="bg-gray-800/50 rounded-xl p-4">
+                                        <div class="flex items-center mb-2">
+                                            <i class="bi bi-lightning-charge text-purple-400 mr-2"></i>
+                                            <span class="text-white font-medium">Energy Independence</span>
+                                        </div>
+                                        <p class="text-gray-400 text-sm">100% renewable energy usage</p>
+                                    </div>
+                                    <div class="bg-gray-800/50 rounded-xl p-4">
+                                        <div class="flex items-center mb-2">
+                                            <i class="bi bi-award text-green-400 mr-2"></i>
+                                            <span class="text-white font-medium">Certification</span>
+                                        </div>
+                                        <p class="text-gray-400 text-sm">Organic and sustainability certification</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize AOS animations
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 20 + 5;
+                const left = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 20;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${left}%`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.background = `rgba(16, 185, 129, ${Math.random() * 0.3 + 0.1})`;
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Resource Usage Chart
+            const resourceCtx = document.getElementById('resourceChart').getContext('2d');
+            new Chart(resourceCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Water', 'Energy', 'Fertilizer', 'Pesticides', 'Labor'],
+                    datasets: [{
+                        label: 'Current Usage',
+                        data: [65, 45, 70, 60, 55],
+                        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Target Usage',
+                        data: [40, 30, 45, 35, 40],
+                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Environmental Impact Chart
+            const impactCtx = document.getElementById('impactChart').getContext('2d');
+            new Chart(impactCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Carbon Reduction', 'Water Saved', 'Soil Health', 'Biodiversity'],
+                    datasets: [{
+                        data: [35, 25, 20, 20],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(139, 92, 246, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(139, 92, 246, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Farm size slider
+        document.querySelector('.slider').addEventListener('input', function() {
+            document.getElementById('farm-size-value').textContent = `${this.value} acres`;
+        });
+
+        // Crop selection
+        document.querySelectorAll('.crop-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.crop-option').forEach(opt => {
+                    opt.classList.remove('bg-green-900/30', 'border-green-500');
+                    opt.classList.add('bg-gray-800', 'border-gray-700');
+                });
+                this.classList.remove('bg-gray-800', 'border-gray-700');
+                this.classList.add('bg-green-900/30', 'border-green-500');
+            });
+        });
+
+        // Generate plan button
+        document.getElementById('generate-plan').addEventListener('click', function() {
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="bi bi-hourglass-split mr-2"></i> Generating AI Plan...';
+            this.disabled = true;
+            
+            // Simulate AI processing
+            setTimeout(() => {
+                // Show success notification
+                showNotification('AI sustainability plan generated successfully!', 'success');
+                
+                // Reset button
+                this.innerHTML = originalText;
+                this.disabled = false;
+                
+                // Animate in results
+                document.querySelectorAll('[data-aos]').forEach(el => {
+                    el.classList.add('aos-animate');
+                });
+            }, 3000);
+        });
+
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-2xl text-white font-medium transform translate-x-full transition-transform duration-500 ${
+                type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            }`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="bi ${type === 'success' ? 'bi-check-circle' : 'bi-exclamation-triangle'} mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Animate out and remove
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 4000);
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            initializeCharts();
+        });
+    </script>
+</body>
+</html>

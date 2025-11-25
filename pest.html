@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧑‍⚕️ Pest & Disease Detector</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.5);
+      border-bottom: 2px solid #27ae60;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      color: #27ae60;
+      text-shadow: 0px 0px 12px #27ae60;
+    }
+
+    .detector-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+      padding: 40px;
+    }
+
+    .upload-card {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 25px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 650px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(39, 174, 96, 0.5);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 1.2s ease-in-out;
+    }
+
+    .upload-card h2 {
+      color: #27ae60;
+      margin-bottom: 15px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    label[for="imageUpload"] {
+      display: inline-block;
+      background: linear-gradient(45deg, #27ae60, #2ecc71);
+      padding: 15px 25px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    label[for="imageUpload"]:hover {
+      background: linear-gradient(45deg, #2ecc71, #27ae60);
+      box-shadow: 0 0 12px #2ecc71;
+    }
+
+    .preview {
+      margin-top: 20px;
+      max-height: 250px;
+    }
+
+    button {
+      background: linear-gradient(45deg, #00f2fe, #4facfe);
+      border: none;
+      padding: 12px 25px;
+      font-size: 1.1rem;
+      color: #000;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background: linear-gradient(45deg, #4facfe, #00f2fe);
+      box-shadow: 0 0 15px #00f2fe;
+    }
+
+    #result {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid #27ae60;
+      box-shadow: 0 0 10px #27ae60;
+      display: none;
+      text-align: left;
+    }
+
+    /* Animated scan effect */
+    .scanner {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      height: 300px;
+      margin-top: 25px;
+      border: 2px dashed #27ae60;
+      border-radius: 12px;
+      display: none;
+      overflow: hidden;
+    }
+
+    .scan-line {
+      position: absolute;
+      width: 100%;
+      height: 3px;
+      background: lime;
+      animation: scan 2s infinite linear;
+    }
+
+    @keyframes scan {
+      from { top: 0; }
+      to { top: 100%; }
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    /* Navigation */
+    .nav-buttons {
+      text-align: center;
+      margin: 30px;
+    }
+
+    .nav-buttons a {
+      margin: 0 15px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      background: #27ae60;
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .nav-buttons a:hover {
+      background: #2ecc71;
+      box-shadow: 0 0 12px #2ecc71;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧑‍⚕️ AI Pest & Disease Detector</h1>
+  </header>
+
+  <div class="detector-container">
+    <div class="upload-card">
+      <h2>Upload Plant Image 🌱</h2>
+      <input type="file" id="imageUpload" accept="image/*">
+      <label for="imageUpload">📷 Choose Image</label>
+      <img id="preview" class="preview" src="" alt="">
+      <button onclick="analyzeImage()">🔍 Analyze</button>
+    </div>
+
+    <div class="scanner" id="scanner">
+      <div class="scan-line"></div>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-buttons">
+    <a href="irrigation.html">⬅ Back</a>
+    <a href="sell.html">Next ➡</a>
+  </div>
+
+  <script>
+    const preview = document.getElementById("preview");
+    const upload = document.getElementById("imageUpload");
+
+    upload.addEventListener("change", () => {
+      const file = upload.files[0];
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+      }
+    });
+
+    function analyzeImage() {
+      if (!upload.files[0]) {
+        alert("Please upload a plant image first.");
+        return;
+      }
+
+      const scanner = document.getElementById("scanner");
+      const result = document.getElementById("result");
+
+      scanner.style.display = "block";
+      result.style.display = "none";
+
+      setTimeout(() => {
+        scanner.style.display = "none";
+        result.style.display = "block";
+        result.innerHTML = `
+          <h3>🧪 Analysis Result</h3>
+          <p><b>Disease Detected:</b> Leaf Blight</p>
+          <p><b>Cause:</b> Fungus infection in humid weather.</p>
+          <p><b>Recommended Treatment:</b></p>
+          <ul>
+            <li>Spray organic fungicide (Neem oil mix).</li>
+            <li>Remove and burn infected leaves.</li>
+            <li>Ensure proper spacing for airflow.</li>
+          </ul>
+          <p>✅ AI Confidence: 92%</p>
+        `;
+      }, 4000); // simulate AI scan
+    }
+  </script>
+</body>
+</html>

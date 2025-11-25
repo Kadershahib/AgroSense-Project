@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚀 Export Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      margin:0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0b0c10, #1f2833, #45a29e);
+      color:#fff;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align:center;
+      font-size:2.5rem;
+      font-weight:bold;
+      padding:25px;
+      background: linear-gradient(90deg,#ff6a00,#ee0979);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .filters {
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:15px;
+      margin-bottom:20px;
+    }
+    select, button {
+      padding:12px 18px;
+      border-radius:12px;
+      border:none;
+      font-size:1rem;
+      cursor:pointer;
+      transition:0.3s;
+    }
+    select { background:#1c1c1c; color:#fff; }
+    select:hover { background:#0ff; color:#111; }
+    button { background:#ff416c; color:#fff; }
+    button:hover { background:#ff4b2b; transform:scale(1.05); box-shadow:0 0 20px #ff4b2b; }
+
+    .dashboard {
+      display:grid;
+      grid-template-columns: repeat(auto-fit,minmax(320px,1fr));
+      gap:20px;
+      padding:20px;
+    }
+
+    .card {
+      background: rgba(0,0,0,0.35);
+      padding:20px;
+      border-radius:20px;
+      backdrop-filter:blur(10px);
+      box-shadow:0 0 25px rgba(255,255,255,0.1);
+      transition:0.3s;
+    }
+    .card:hover { transform:translateY(-10px); box-shadow:0 0 40px rgba(255,255,255,0.3); }
+
+    table {
+      width:100%;
+      border-collapse:collapse;
+      margin-top:15px;
+      text-align:center;
+    }
+    th,td {
+      padding:12px;
+      border-bottom:1px solid rgba(255,255,255,0.2);
+    }
+    th {
+      background: linear-gradient(90deg,#ff6a00,#ee0979);
+      color:#fff;
+    }
+    tr:hover { background: rgba(255,255,255,0.05); }
+
+    #exportStatus {
+      text-align:center;
+      margin-top:10px;
+      font-weight:bold;
+      color:#0ff;
+    }
+
+    canvas { max-height:300px; }
+
+    .nav-buttons {
+      text-align:center;
+      margin:25px;
+    }
+    .nav-btn {
+      display:inline-block;
+      background:#0ff;
+      color:#111;
+      padding:12px 25px;
+      border-radius:12px;
+      margin:0 10px;
+      font-weight:bold;
+      text-decoration:none;
+      transition:0.3s;
+    }
+    .nav-btn:hover { transform:scale(1.08); box-shadow:0 0 25px #0ff; }
+  </style>
+</head>
+<body>
+
+<header>📤 Export Dashboard</header>
+
+<div class="filters">
+  <select id="exportType">
+    <option value="csv">CSV</option>
+    <option value="pdf">PDF</option>
+    <option value="xlsx">Excel</option>
+  </select>
+  <select id="timeFilter">
+    <option value="week">This Week</option>
+    <option value="month">This Month</option>
+    <option value="year">This Year</option>
+  </select>
+  <button onclick="exportData()">⬇ Export</button>
+</div>
+
+<div class="dashboard">
+  <div class="card">
+    <h3>📈 Sales Chart</h3>
+    <canvas id="salesChart"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>🌍 Regional Distribution</h3>
+    <canvas id="regionChart"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>📊 Data Preview</h3>
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Region</th>
+          <th>Units Sold</th>
+          <th>Revenue (₹)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="exportStatus"></div>
+
+<div class="nav-buttons">
+  <a href="sales.html" class="nav-btn">⬅ Back</a>
+  <a href="next-feature.html" class="nav-btn">Next ➡</a>
+</div>
+
+<script>
+  const products = ['Fertilizer','Seeds','Equipment'];
+  const regions = ['North','South','East','West'];
+
+  function random(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  let data = [];
+  function generateData(){
+    data = [];
+    products.forEach(p=>{
+      regions.forEach(r=>{
+        data.push({
+          product:p,
+          region:r,
+          units: random(50,200),
+          revenue: random(10000,50000)
+        });
+      });
+    });
+  }
+  generateData();
+
+  // Fill table
+  function renderTable(){
+    const tbody = document.querySelector('#dataTable tbody');
+    tbody.innerHTML="";
+    data.forEach(d=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${d.product}</td><td>${d.region}</td><td>${d.units}</td><td>₹${d.revenue}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+  renderTable();
+
+  // Charts
+  const salesCtx = document.getElementById('salesChart').getContext('2d');
+  const regionCtx = document.getElementById('regionChart').getContext('2d');
+
+  const salesChart = new Chart(salesCtx,{
+    type:'bar',
+    data:{
+      labels:products,
+      datasets:[{ label:'Revenue', data: products.map(p=>data.filter(d=>d.product===p).reduce((a,b)=>a+b.revenue,0)), backgroundColor:['#ff6a00','#ee0979','#feda75'] }]
+    }
+  });
+
+  const regionChart = new Chart(regionCtx,{
+    type:'pie',
+    data:{
+      labels:regions,
+      datasets:[{ data: regions.map(r=>data.filter(d=>d.region===r).reduce((a,b)=>a+b.revenue,0)), backgroundColor:['#0ff','#0f0','#ff0','#f0f'] }]
+    }
+  });
+
+  // Live update simulation
+  setInterval(()=>{
+    generateData();
+    renderTable();
+    salesChart.data.datasets[0].data = products.map(p=>data.filter(d=>d.product===p).reduce((a,b)=>a+b.revenue,0));
+    salesChart.update();
+    regionChart.data.datasets[0].data = regions.map(r=>data.filter(d=>d.region===r).reduce((a,b)=>a+b.revenue,0));
+    regionChart.update();
+  },5000);
+
+  // Export
+  function exportData(){
+    const type=document.getElementById('exportType').value;
+    const status=document.getElementById('exportStatus');
+    status.innerText="Exporting...";
+    setTimeout(()=>{
+      if(type==='csv'){
+        let csv="Product,Region,Units,Revenue\n";
+        data.forEach(d=>{ csv+=`${d.product},${d.region},${d.units},${d.revenue}\n`; });
+        const blob=new Blob([csv],{type:"text/csv"});
+        const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download="export.csv"; a.click();
+      }else if(type==='xlsx'){
+        const ws=XLSX.utils.json_to_sheet(data);
+        const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Sheet1");
+        XLSX.writeFile(wb,"export.xlsx");
+      }else if(type==='pdf'){
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text("Export Dashboard Report",10,10);
+        data.forEach((d,i)=>{ doc.text(`${d.product} | ${d.region} | ${d.units} units | ₹${d.revenue}`,10,20+i*10); });
+        doc.save("export.pdf");
+      }
+      status.innerText="✅ Export Completed!";
+      setTimeout(()=>status.innerText="",2000);
+    },1000);
+  }
+</script>
+
+</body>
+</html>

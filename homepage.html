@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroSense: Intelligent Farming Support System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      background: #2e7d32;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      height: 100vh;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Background Gradient */
+    .background {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(76,175,80,0.4), rgba(139,195,74,0.3), rgba(255,235,59,0.25));
+      animation: moveBg 8s infinite alternate ease-in-out;
+      z-index: -4;
+    }
+    @keyframes moveBg {
+      0% { transform: scale(1); filter: blur(10px); }
+      100% { transform: scale(1.3); filter: blur(20px); }
+    }
+
+    /* Sun top-left */
+    .sun {
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, #ffeb3b, #ff9800);
+      border-radius: 50%;
+      box-shadow: 0 0 80px 30px rgba(255, 223, 0, 0.7);
+      z-index: -2;
+      animation: glow 4s infinite alternate;
+    }
+    @keyframes glow {
+      from { box-shadow: 0 0 50px 20px rgba(255, 223, 0, 0.6); }
+      to { box-shadow: 0 0 120px 50px rgba(255, 180, 0, 0.9); }
+    }
+    .sun::before {
+      content: "";
+      position: absolute;
+      top: -50px;
+      left: -50px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255, 223, 0, 0.3) 40%, transparent 70%);
+      border-radius: 50%;
+      animation: rays 6s infinite linear;
+    }
+    @keyframes rays {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Clouds */
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.8;
+      z-index: -1;
+      animation: moveClouds linear forwards;
+    }
+    @keyframes moveClouds {
+      from { left: -300px; }
+      to { left: 120%; }
+    }
+
+    /* Birds */
+    .bird {
+      position: absolute;
+      width: 40px;
+      height: 20px;
+      background: transparent;
+      border-top: 3px solid #000;
+      border-radius: 50%;
+      animation: fly linear forwards;
+    }
+    .bird::before {
+      content: '';
+      position: absolute;
+      width: 40px;
+      height: 20px;
+      border-top: 3px solid #000;
+      border-radius: 50%;
+      left: 20px;
+      top: 0;
+      transform: scaleX(-1);
+    }
+    @keyframes fly {
+      from { left: -100px; }
+      to { left: 120%; }
+    }
+
+    /* Rain drops */
+    .raindrop {
+      position: absolute;
+      width: 2px;
+      height: 15px;
+      background: rgba(255, 255, 255, 0.7);
+      top: -20px;
+      animation: fall linear forwards;
+      z-index: -3;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh); opacity: 0.3; }
+    }
+
+    /* Container */
+    .container {
+      position: relative;
+      z-index: 10;
+    }
+    h1 {
+      font-size: 3.2rem;
+      color: #fff;
+      text-transform: uppercase;
+      font-weight: bold;
+      text-shadow: 0 0 10px #ffeb3b, 0 0 20px #8bc34a, 0 0 30px #ff9800;
+      animation: neonFlicker 1.5s infinite alternate;
+    }
+    @keyframes neonFlicker {
+      0% { text-shadow: 0 0 10px #ffeb3b, 0 0 20px #8bc34a, 0 0 30px #ff9800; }
+      100% { text-shadow: 0 0 15px #ffeb3b, 0 0 25px #8bc34a, 0 0 35px #ff9800; }
+    }
+    p {
+      font-size: 1.5rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 10px;
+    }
+    .buttons {
+      margin-top: 30px;
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+    }
+    .btn {
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: white;
+      background: transparent;
+      border: 2px solid white;
+      cursor: pointer;
+      border-radius: 50px;
+      transition: 0.5s;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: 0.5s;
+    }
+    .btn:hover::before {
+      left: 100%;
+    }
+    .btn:hover {
+      transform: scale(1.1);
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 15px #ffeb3b;
+    }
+
+    /* Language Toggle Button */
+    #toggleLang {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 20;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      background: #ffeb3b;
+    }
+  </style>
+</head>
+<body>
+  <div class="background"></div>
+  <div class="sun"></div>
+
+  <!-- Language Toggle -->
+  <button id="toggleLang">🇬🇧 EN / 🇮🇳 TA</button>
+
+  <div class="container">
+    <h1>AgroSense: Intelligent Farming Support System with AI Integration</h1>
+    <p>Empowering Farmers with Smart AI Tools</p>
+    <div class="buttons">
+      <a href="login.html"><button class="btn">Enter❤️</button></a>
+      
+    </div>
+  </div>
+
+  <script>
+    // Clouds generator (fast speed)
+    function createCloud() {
+      const cloud = document.createElement("div");
+      cloud.classList.add("cloud");
+      let size = Math.random() * 100 + 60;
+      let topPos = Math.random() * 150 + 50;
+      let duration = Math.random() * 10 + 8;
+
+      cloud.style.width = size + "px";
+      cloud.style.height = size/2 + "px";
+      cloud.style.top = topPos + "px";
+      cloud.style.left = "-200px";
+      cloud.style.animationDuration = duration + "s";
+
+      document.body.appendChild(cloud);
+      setTimeout(() => cloud.remove(), duration * 1000);
+    }
+    setInterval(createCloud, 3000);
+
+    // Birds generator (fast speed)
+    function createBird() {
+      const bird = document.createElement("div");
+      bird.classList.add("bird");
+      let topPos = Math.random() * 120 + 100;
+      let duration = Math.random() * 6 + 5;
+
+      bird.style.top = topPos + "px";
+      bird.style.left = "-100px";
+      bird.style.animationDuration = duration + "s";
+
+      document.body.appendChild(bird);
+      setTimeout(() => bird.remove(), duration * 1000);
+    }
+    setInterval(createBird, 4000);
+
+    // Rain generator
+    function createRain() {
+      const drop = document.createElement("div");
+      drop.classList.add("raindrop");
+      drop.style.left = Math.random() * window.innerWidth + "px";
+      drop.style.animationDuration = Math.random() * 1 + 1 + "s";
+      document.body.appendChild(drop);
+      setTimeout(() => drop.remove(), 2000);
+    }
+    setInterval(createRain, 100);
+
+    // Translation Feature
+    const elementsToTranslate = [
+      {selector: 'h1', en: 'AgroSense: Intelligent Farming Support System with AI Integration', ta: 'அக்ரோசென்ஸ்: செயற்கை நுண்ணறிவு இணைந்த நுண்ணறிவு விவசாய ஆதரவு அமைப்பு'},
+      {selector: 'p', en: 'Empowering Farmers with Smart AI Tools', ta: 'விவசாயிகளுக்கு நுண்ணறிவு AI கருவிகளுடன் சக்தியூட்டல்'},
+      {selector: '.btn:nth-child(1)', en: 'Login', ta: 'உள்நுழைவு'},
+      {selector: '.btn:nth-child(2)', en: 'Sign Up', ta: 'பதிவு'}
+    ];
+
+    let currentLang = 'en';
+    document.getElementById('toggleLang').addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'ta' : 'en';
+      elementsToTranslate.forEach(item => {
+        const el = document.querySelector(item.selector);
+        if(el) el.innerText = currentLang === 'en' ? item.en : item.ta;
+      });
+    });
+  </script>
+</body>
+</html>

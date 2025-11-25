@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>🧠 AI Experiment Mode — AgroSense</title>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  :root{
+    --bg1: #021018;
+    --bg2: #04323a;
+    --accent: #2de39a;
+    --accent2: #6de6ff;
+    --panel: rgba(255,255,255,0.04);
+    --glass: rgba(255,255,255,0.03);
+    --muted: rgba(255,255,255,0.6);
+  }
+
+  html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,Arial;}
+  body{
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(7,51,40,0.55), transparent),
+                linear-gradient(120deg,var(--bg1), var(--bg2));
+    color:#eafaf1;
+    overflow-y:auto;
+  }
+
+  /* Particles top-right */
+  .particles { position: absolute; right:0; top:0; width:360px; height:220px; pointer-events:none; opacity:0.35; mix-blend-mode:screen; }
+
+  .wrap{
+    max-width:1200px;margin:28px auto;padding:22px;position:relative;
+  }
+
+  header.app {
+    display:flex;gap:16px;align-items:center;justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .brand {
+    display:flex;gap:14px;align-items:center;
+  }
+  .logo {
+    width:64px;height:64px;border-radius:14px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:#002b23;box-shadow:0 6px 30px rgba(45,227,154,0.12);
+    transform:rotate(-8deg);
+  }
+  .title {
+    font-size:1.4rem;line-height:1;
+  }
+  .subtitle { color:var(--muted); font-size:0.95rem; margin-top:3px; }
+
+  /* Layout */
+  .grid {
+    display:grid;
+    grid-template-columns: 380px 1fr;
+    gap:18px;
+  }
+
+  /* Left panel: controls */
+  .panel {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.01);
+  }
+  .panel h3 { margin:0 0 10px 0; font-size:1.05rem; color:var(--accent2); }
+  .control { margin-bottom:12px; }
+  label { font-size:0.85rem; color:var(--muted); display:block; margin-bottom:6px; }
+  select, input[type="text"], input[type="number"], .slider {
+    width:100%; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.04);
+    background:transparent;color:inherit;font-size:0.95rem;
+    outline:none;box-shadow:none;
+  }
+  .row { display:flex;gap:8px; }
+  .row .half { flex:1; }
+
+  /* buttons */
+  .btn {
+    display:inline-flex;align-items:center;gap:10px;
+    padding:10px 14px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),#69f3c8);
+    color:#002b23;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(45,227,154,0.12);
+  }
+  .btn.ghost{ background:transparent;color:var(--accent2); border:1px solid rgba(255,255,255,0.04); box-shadow:none; }
+  .btn.warn{ background:linear-gradient(90deg,#ffd166,#ff7b7b); color:#2b0b00; }
+
+  /* Simulation area */
+  .workspace {
+    display:flex;flex-direction:column;gap:12px;
+  }
+
+  .panel.big {
+    min-height:100px;
+  }
+
+  .panel.canvas {
+    padding:14px;
+  }
+
+  .charts {
+    display:grid;grid-template-columns: 1fr 1fr;gap:12px;
+  }
+  canvas{ background:transparent; }
+
+  /* logs and table */
+  .log {
+    font-family: monospace; font-size:0.85rem; color:#cfeee4; background:rgba(0,0,0,0.15);
+    padding:10px;border-radius:8px; max-height:140px; overflow:auto;
+  }
+  table.data-preview { width:100%; border-collapse:collapse; font-size:0.85rem; }
+  table.data-preview th, table.data-preview td { padding:6px 8px; border-bottom:1px dashed rgba(255,255,255,0.03); text-align:left; color:#e6fff6; }
+  .badge { display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03); color:var(--accent2); font-weight:700; }
+
+  footer.navs { margin-top:12px; display:flex;justify-content:space-between;gap:12px; }
+  footer.navs a { text-decoration:none; }
+
+  /* nice progress */
+  .progress-wrap { background:rgba(255,255,255,0.03);border-radius:10px;padding:8px;}
+  .progress-bar {
+    height:12px;background:linear-gradient(90deg,#00ffb3,#00a88f);border-radius:8px;width:0%;
+    box-shadow:0 6px 18px rgba(0,200,150,0.12);
+    transition:width 200ms linear;
+  }
+
+  /* responsive */
+  @media (max-width:1000px){
+    .grid{ grid-template-columns: 1fr; }
+    .particles{ display:none; }
+  }
+
+</style>
+</head>
+<body>
+<div class="particles" aria-hidden="true">
+  <!-- subtle SVG particles -->
+  <svg width="360" height="220" viewBox="0 0 360 220">
+    <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#2de39a"/><stop offset="1" stop-color="#6de6ff"/></linearGradient></defs>
+    <g fill="url(#g)" opacity="0.14">
+      <circle cx="50" cy="40" r="6"/><circle cx="120" cy="20" r="4"/><circle cx="200" cy="70" r="10"/><circle cx="310" cy="40" r="8"/>
+      <circle cx="270" cy="120" r="6"/><circle cx="70" cy="140" r="5"/><circle cx="150" cy="190" r="7"/>
+    </g>
+  </svg>
+</div>
+
+<div class="wrap">
+  <header class="app">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div>
+        <div class="title">🧠 AI Experiment Mode</div>
+        <div class="subtitle">Interactive experiments — simulate training, visualize metrics and export results</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:center;">
+      <div class="badge" id="statusBadge">Idle</div>
+      <button class="btn ghost" id="sampleBtn">Load Sample Data</button>
+      <input type="file" id="csvInput" accept=".csv" style="display:none" />
+      <button class="btn" id="uploadBtn">Upload CSV</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Controls -->
+    <aside class="panel">
+      <h3>Experiment Controls</h3>
+
+      <div class="control">
+        <label>Model</label>
+        <select id="modelSelect" >
+          <option value="linear">Linear Regression (fast)</option>
+          <option value="tree">Decision Tree (interpretable)</option>
+          <option value="nn">Neural Net (simulated)</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label>Hyperparameters</label>
+        <div class="row">
+          <div class="half">
+            <label style="font-size:0.78rem;color:var(--muted)">Learning rate</label>
+            <input id="lr" type="number" step="0.001" min="0.001" max="1" value="0.01" />
+          </div>
+          <div class="half">
+            <label style="font-size:0.78rem;color:var(--muted)">Epochs</label>
+            <input id="epochs" type="number" min="5" max="200" value="40" />
+          </div>
+        </div>
+      </div>
+
+      <div class="control">
+        <label>Sampling & options</label>
+        <div style="display:flex;gap:8px;">
+          <button class="btn ghost" id="augmentBtn">Data Augmentation</button>
+          <button class="btn ghost" id="shuffleBtn">Shuffle Data</button>
+        </div>
+      </div>
+
+      <div class="control">
+        <label>Run</label>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="runBtn">▶ Start Experiment</button>
+          <button class="btn warn" id="stopBtn" disabled>■ Stop</button>
+        </div>
+      </div>
+
+      <div class="control">
+        <label>Progress</label>
+        <div class="progress-wrap"><div id="progress" class="progress-bar"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-top:6px;">
+          <span id="epochInfo">Epoch 0 / 0</span><span id="metricInfo">Loss: - | Acc: -</span>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <h3>Experiment Logs</h3>
+      <div class="log" id="logArea" aria-live="polite"></div>
+
+      <footer class="navs">
+        <a href="index.html" class="btn ghost">⬅ Back</a>
+        <a href="next-feature.html" class="btn ghost">Next ➡</a>
+      </footer>
+    </aside>
+
+    <!-- Workspace -->
+    <section class="workspace">
+      <!-- Top: data preview & actions -->
+      <div class="panel big">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <h3>Dataset Preview <span style="font-size:0.9rem;color:var(--muted)">({<span id="rowsCount">0</span>} rows)</span></h3>
+            <div style="color:var(--muted);font-size:0.9rem">First 6 rows of uploaded or synthetic dataset</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn ghost" id="clearData">Clear</button>
+            <button class="btn" id="downloadResults">Download Results</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;overflow:auto;">
+          <table class="data-preview" id="previewTable" aria-label="Data preview">
+            <thead id="previewHead"></thead>
+            <tbody id="previewBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Middle: Charts -->
+      <div class="panel canvas">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <h3 style="margin:0">Training Visuals</h3>
+          <div style="font-size:0.9rem;color:var(--muted)">Live Loss & Accuracy</div>
+        </div>
+
+        <div class="charts" style="margin-top:12px">
+          <div class="panel" style="padding:12px;">
+            <canvas id="lossChart"></canvas>
+          </div>
+          <div class="panel" style="padding:12px;">
+            <canvas id="accChart"></canvas>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:12px;">
+          <div class="panel" style="flex:1;min-height:220px;">
+            <h4 style="margin:0 0 8px 0">Prediction Scatter</h4>
+            <canvas id="scatterChart"></canvas>
+          </div>
+
+          <div class="panel" style="width:320px;min-height:220px;">
+            <h4 style="margin:0 0 8px 0">Feature Importances</h4>
+            <div id="featList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom: console & explain -->
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0">Experiment Console</h3>
+          <div style="color:var(--muted)">Simulated, reproducible experiments</div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:12px;">
+          <div style="flex:1;">
+            <label style="font-size:0.85rem;color:var(--muted)">Seed / Notes</label>
+            <input id="noteInput" type="text" placeholder="Experiment note or random seed" />
+          </div>
+
+          <div style="width:220px;">
+            <label style="font-size:0.85rem;color:var(--muted)">Batch size</label>
+            <input id="batchSize" type="number" min="4" max="256" value="32" />
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:12px;align-items:center;">
+          <div style="flex:1">
+            <label style="font-size:0.85rem;color:var(--muted)">Quick controls</label>
+            <div style="display:flex;gap:8px;">
+              <button class="btn ghost" id="fastBtn">Fast mode (fewer epochs)</button>
+              <button class="btn ghost" id="stableBtn">Stable mode (smoother curves)</button>
+            </div>
+          </div>
+
+          <div style="width:240px;text-align:right">
+            <label style="font-size:0.85rem;color:var(--muted)">Realtime</label>
+            <div style="font-weight:700;color:var(--accent2)" id="realTimeIndicator">ON</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div><!-- grid -->
+</div><!-- wrap -->
+
+<script>
+/* -------------------------
+   Utilities & State
+   -------------------------*/
+let dataset = []; // array of rows {feat1:.., feat2:.., label:..}
+let columns = [];
+let running = false;
+let stopRequested = false;
+let experimentResults = {loss:[], acc:[], preds:[], importances:[]};
+
+const statusBadge = document.getElementById('statusBadge');
+const logArea = document.getElementById('logArea');
+const previewHead = document.getElementById('previewHead');
+const previewBody = document.getElementById('previewBody');
+const rowsCount = document.getElementById('rowsCount');
+const progressBar = document.getElementById('progress');
+const epochInfo = document.getElementById('epochInfo');
+const metricInfo = document.getElementById('metricInfo');
+const featList = document.getElementById('featList');
+const downloadBtn = document.getElementById('downloadResults');
+
+function log(msg){
+  const now = new Date().toLocaleTimeString();
+  logArea.innerHTML = `[${now}] ${msg}\n` + logArea.innerHTML;
+}
+
+/* -------------------------
+   CSV parsing (very small)
+   -------------------------*/
+function parseCSV(text){
+  const lines = text.trim().split(/\r?\n/).filter(Boolean);
+  if(lines.length<2) return [];
+  const hdr = lines[0].split(',').map(s=>s.trim());
+  const rows = lines.slice(1).map(l => {
+    const vals = l.split(',').map(s=>s.trim());
+    const obj = {};
+    hdr.forEach((h,i)=> obj[h]= isNaN(vals[i]) ? vals[i] : parseFloat(vals[i]) );
+    return obj;
+  });
+  return {hdr, rows};
+}
+
+/* -------------------------
+   Synthetic sample data
+   -------------------------*/
+function loadSample(){
+  columns = ['rainfall','soil_moisture','temp','fertilizer_kg','yield'];
+  dataset = [];
+  for(let i=0;i<180;i++){
+    const rainfall = +(50 + Math.sin(i/12)*30 + (Math.random()*20-10)).toFixed(2);
+    const soil = +(20 + rainfall*0.25 + (Math.random()*8-4)).toFixed(2);
+    const temp = +(22 + Math.cos(i/10)*6 + (Math.random()*3-1.5)).toFixed(2);
+    const fert = +(Math.random()*30 + 5).toFixed(2);
+    // yield correlated to rainfall, soil, fert (synthetic)
+    const y = +( (rainfall*0.04) + (soil*0.05) + (fert*0.08) + (Math.random()*2-1) ).toFixed(2);
+    dataset.push({rainfall, soil_moisture:soil, temp, fertilizer_kg:fert, yield:y});
+  }
+  renderPreview();
+  log('Loaded synthetic sample dataset ('+dataset.length+' rows).');
+  statusBadge.textContent = 'Data loaded';
+}
+
+/* -------------------------
+   Render preview table
+   -------------------------*/
+function renderPreview(){
+  rowsCount.textContent = dataset.length;
+  previewHead.innerHTML = '';
+  previewBody.innerHTML = '';
+  if(dataset.length===0) { previewHead.innerHTML=''; return; }
+
+  const hdrs = Object.keys(dataset[0]);
+  const th = document.createElement('tr');
+  hdrs.forEach(h => { const e = document.createElement('th'); e.textContent = h; th.appendChild(e); });
+  previewHead.appendChild(th);
+
+  dataset.slice(0,6).forEach(row => {
+    const tr = document.createElement('tr');
+    hdrs.forEach(h => {
+      const td = document.createElement('td'); td.textContent = row[h]; tr.appendChild(td);
+    });
+    previewBody.appendChild(tr);
+  });
+
+  // prepare columns global
+  columns = Object.keys(dataset[0]);
+}
+
+/* -------------------------
+   Charts setup
+   -------------------------*/
+const lossCtx = document.getElementById('lossChart').getContext('2d');
+const accCtx = document.getElementById('accChart').getContext('2d');
+const scatterCtx = document.getElementById('scatterChart').getContext('2d');
+
+const lossChart = new Chart(lossCtx, {
+  type: 'line',
+  data: { labels:[], datasets:[{label:'Loss', data:[], borderColor:'#ff6b6b', backgroundColor:'rgba(255,107,107,0.12)', tension:0.25}]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}}
+});
+const accChart = new Chart(accCtx, {
+  type: 'line',
+  data: { labels:[], datasets:[{label:'Accuracy', data:[], borderColor:'#66ffb3', backgroundColor:'rgba(102,255,179,0.10)', tension:0.25}]},
+  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}}
+});
+const scatterChart = new Chart(scatterCtx, {
+  type: 'scatter',
+  data: { datasets:[{label:'Actual vs Predicted', data:[], backgroundColor:'#ffd166'}] },
+  options:{responsive:true, maintainAspectRatio:false, scales:{x:{title:{display:true,text:'Actual'}}, y:{title:{display:true,text:'Predicted'}}}, plugins:{legend:{display:false}} }
+});
+
+/* -------------------------
+   Simulated training loop
+   -------------------------*/
+async function runExperiment(){
+  if(dataset.length===0){ alert('Load or upload dataset first.'); return; }
+  if(running) return;
+  running = true; stopRequested = false;
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('stopBtn').disabled = false;
+  statusBadge.textContent = 'Running';
+
+  // config
+  const model = document.getElementById('modelSelect').value;
+  const epochs = parseInt(document.getElementById('epochs').value) || 40;
+  const lr = parseFloat(document.getElementById('lr').value) || 0.01;
+  const fastMode = document.getElementById('fastBtn').dataset.active === '1';
+  const stableMode = document.getElementById('stableBtn').dataset.active === '1';
+
+  // clear previous charts
+  lossChart.data.labels = []; lossChart.data.datasets[0].data = [];
+  accChart.data.labels = []; accChart.data.datasets[0].data = [];
+  scatterChart.data.datasets[0].data = [];
+
+  experimentResults = {loss:[], acc:[], preds:[], importances:[]};
+
+  // simple mock of starting loss/acc based on model selected
+  let loss = model==='nn' ? 1.6 : model==='tree' ? 0.9 : 0.8;
+  let acc = model==='nn' ? 0.35 : model==='tree' ? 0.55 : 0.6;
+
+  // feature importances (random but reproducible-ish)
+  const feats = Object.keys(dataset[0]).filter(c=>c!=='yield');
+  const baseImportances = feats.map((f,i)=> Math.max(0.05, 1/(i+1) + (Math.random()*0.2-0.1) ) );
+  const norm = baseImportances.reduce((s,v)=>s+v,0);
+  let importances = baseImportances.map(v=>+(v/norm).toFixed(3));
+
+  // epoch loop
+  for(let e=1;e<=epochs;e++){
+    if(stopRequested) { log('Stop requested — halting experiment.'); break; }
+
+    // simulate computation time (shorter if fastMode)
+    await new Promise(r=> setTimeout(r, fastMode ? 120 : 380 ));
+
+    // simulate training progress: loss decreases, acc increases; add small randomness
+    const decay = (model==='nn' ? 0.92 : model==='tree' ? 0.96 : 0.94);
+    loss = Math.max(0.05, loss * (decay - Math.random()*0.01));
+    acc = Math.min(0.99, acc + (0.01 + Math.random()*0.02) * (model==='nn' ? 1.1 : 1.0));
+
+    // stableMode smooths the curves
+    if(stableMode){ loss = loss * 0.995 + 0.002; acc = acc*0.995 + 0.0005; }
+
+    // push to charts
+    lossChart.data.labels.push('e'+e);
+    lossChart.data.datasets[0].data.push(+loss.toFixed(3));
+    lossChart.update();
+
+    accChart.data.labels.push('e'+e);
+    accChart.data.datasets[0].data.push(+(acc*100).toFixed(2));
+    accChart.update();
+
+    // update prediction scatter with a few sample rows
+    const samples = dataset.slice(0,40);
+    const preds = samples.map(r => {
+      // simple synthetic predictor: weighted sum of numeric features
+      let actual = r.yield;
+      let pred = 0;
+      let weightSum = 0;
+      feats.forEach((f,i)=>{
+        const w = importances[i] * (1 + (Math.random()*0.3-0.15));
+        pred += (Number(r[f]) || 0) * w;
+        weightSum += w;
+      });
+      pred = pred/Math.max(0.0001, weightSum) + (Math.random()*0.6-0.3) * (1/(e/10+1));
+      return {x:actual, y:+pred.toFixed(2)};
+    });
+
+    scatterChart.data.datasets[0].data = preds;
+    scatterChart.update();
+
+    // feature importances slowly adapt (simulated learning)
+    importances = importances.map(v => Math.max(0.01, +(v * (1 + (Math.random()*0.06-0.03))).toFixed(3) ));
+    // normalize
+    const s = importances.reduce((a,b)=>a+b,0);
+    importances = importances.map(v => +(v/s).toFixed(3));
+
+    // update UI elements
+    progressBar.style.width = Math.round((e/epochs)*100) + '%';
+    epochInfo.textContent = `Epoch ${e} / ${epochs}`;
+    metricInfo.textContent = `Loss: ${loss.toFixed(3)} | Acc: ${(acc*100).toFixed(2)}%`;
+    renderImportances(feats, importances);
+
+    // store results
+    experimentResults.loss.push(+loss.toFixed(4));
+    experimentResults.acc.push(+(acc*100).toFixed(2));
+    experimentResults.preds = preds;
+    experimentResults.importances = importances;
+
+    log(`Epoch ${e}: loss=${loss.toFixed(3)} acc=${(acc*100).toFixed(2)}%`);
+  }
+
+  running = false;
+  stopRequested = false;
+  document.getElementById('runBtn').disabled = false;
+  document.getElementById('stopBtn').disabled = true;
+  statusBadge.textContent = 'Completed';
+  log('Experiment finished. You may download results.');
+}
+
+/* -------------------------
+   Helper: Render feature importances
+   -------------------------*/
+function renderImportances(feats, imps){
+  featList.innerHTML = '';
+  feats.forEach((f,i)=>{
+    const wrap = document.createElement('div');
+    wrap.style.display='flex';wrap.style.alignItems='center';wrap.style.justifyContent='space-between';
+    wrap.innerHTML = `<div style="min-width:80px">${f}</div><div style="flex:1;margin:0 10px;background:rgba(255,255,255,0.03);border-radius:8px;height:10px;overflow:hidden">
+      <div style="height:100%;width:${Math.round(imps[i]*100)}%;background:linear-gradient(90deg,#69f3c8,#2de39a)"></div>
+    </div><div style="min-width:48px;text-align:right">${Math.round(imps[i]*100)}%</div>`;
+    featList.appendChild(wrap);
+  });
+}
+
+/* -------------------------
+   Events & UI wiring
+   -------------------------*/
+document.getElementById('sampleBtn').addEventListener('click', ()=>{ loadSample(); });
+document.getElementById('uploadBtn').addEventListener('click', ()=>document.getElementById('csvInput').click());
+document.getElementById('csvInput').addEventListener('change', async function(e){
+  const f = this.files[0];
+  if(!f) return;
+  const txt = await f.text();
+  const parsed = parseCSV(txt);
+  if(!parsed.rows || parsed.rows.length===0){ alert('No rows found in CSV'); return; }
+  dataset = parsed.rows;
+  renderPreview();
+  log('CSV uploaded: ' + f.name + ' ('+dataset.length+' rows)');
+  statusBadge.textContent = 'Data loaded';
+});
+
+document.getElementById('runBtn').addEventListener('click', runExperiment);
+document.getElementById('stopBtn').addEventListener('click', ()=>{
+  if(!running) return;
+  stopRequested = true;
+  document.getElementById('stopBtn').disabled = true;
+  statusBadge.textContent = 'Stopping...';
+});
+
+document.getElementById('clearData').addEventListener('click', ()=>{ dataset=[]; renderPreview(); log('Dataset cleared.'); statusBadge.textContent='Idle'; rowsCount.textContent='0'; });
+
+document.getElementById('augmentBtn').addEventListener('click', ()=>{
+  if(dataset.length===0){ alert('Load data first'); return; }
+  // quick augmentation: small noise rows added
+  const n = Math.min(30, Math.max(5, Math.floor(dataset.length*0.1)));
+  for(let i=0;i<n;i++){
+    const r = {...dataset[Math.floor(Math.random()*dataset.length)]};
+    Object.keys(r).forEach(k=>{
+      if(k==='yield') r[k] = +(Number(r[k]) + (Math.random()*1.2-0.6)).toFixed(2);
+      else if(!isNaN(Number(r[k]))) r[k] = +(Number(r[k]) * (1 + (Math.random()*0.08-0.04))).toFixed(2);
+    });
+    dataset.push(r);
+  }
+  renderPreview(); log(`Augmented data with ${n} new rows.`);
+});
+document.getElementById('shuffleBtn').addEventListener('click', ()=>{
+  dataset = dataset.sort(()=>Math.random()-0.5);
+  renderPreview(); log('Shuffled dataset.');
+});
+
+document.getElementById('fastBtn').addEventListener('click', function(){
+  const el = this;
+  el.dataset.active = el.dataset.active==='1' ? '0' : '1';
+  el.style.background = el.dataset.active==='1' ? 'linear-gradient(90deg,#00ffb3,#2de39a)' : '';
+  if(el.dataset.active==='1'){ document.getElementById('epochs').value = Math.max(5, Math.min(40, parseInt(document.getElementById('epochs').value))); log('Fast mode ON');}
+});
+document.getElementById('stableBtn').addEventListener('click', function(){
+  const el = this;
+  el.dataset.active = el.dataset.active==='1' ? '0' : '1';
+  el.style.background = el.dataset.active==='1' ? 'linear-gradient(90deg,#6de6ff,#69f3c8)' : '';
+  log('Stable mode '+(el.dataset.active==='1'?'ON':'OFF'));
+});
+
+document.getElementById('downloadResults').addEventListener('click', ()=>{
+  if(!experimentResults || (!experimentResults.loss.length && !experimentResults.preds.length)){ alert('No results to download. Run an experiment first.'); return; }
+  // build CSV
+  let csv = 'epoch,loss,accuracy\n';
+  experimentResults.loss.forEach((l,i)=> csv += `${i+1},${l},${experimentResults.acc[i]||''}\n`);
+  csv += '\n#predictions(actual,predicted)\nactual,pred\n';
+  (experimentResults.preds||[]).forEach(p => csv += `${p.x},${p.y}\n`);
+  const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'experiment_results.csv'; a.click();
+  log('Results downloaded.');
+});
+
+/* -------------------------
+   On load: seed UI
+   -------------------------*/
+(function init(){
+  loadSample(); // load default sample
+  // small welcome logs
+  log('Welcome to AI Experiment Mode — use sample or upload your CSV (columns: numeric features + label).');
+  document.getElementById('csvInput').value = '';
+})();
+
+</script>
+</body>
+</html>

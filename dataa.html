@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agri Data Analytics 2.0</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap');
+
+body {
+  margin: 0;
+  font-family: 'Orbitron', sans-serif;
+  background: radial-gradient(circle at top right, #001f33, #000814, #001f33);
+  color: #d9faff;
+  overflow-x: hidden;
+}
+
+header {
+  text-align: center;
+  padding: 30px;
+  font-size: 2.5rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg,#00f7ff,#00ffaa,#ff33cc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 20px #00f7ff;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 25px;
+  padding: 25px 50px;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 0 25px rgba(0,255,204,0.2);
+  position: relative;
+  overflow: hidden;
+  transition: 0.3s;
+  backdrop-filter: blur(15px);
+}
+
+.card:hover {
+  box-shadow: 0 0 40px rgba(255,51,204,0.5);
+  transform: translateY(-8px);
+}
+
+.card h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 15px;
+  color: #00ffaa;
+}
+
+canvas {
+  margin-top: 10px;
+}
+
+.stats-panel {
+  display: flex;
+  justify-content: space-around;
+  margin: 30px auto;
+  width: 90%;
+  flex-wrap: wrap;
+}
+
+.stat-box {
+  background: rgba(0, 255, 204, 0.1);
+  padding: 20px 40px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(0, 255, 204, 0.3);
+  margin: 10px;
+  transition: 0.3s;
+}
+
+.stat-box:hover {
+  transform: scale(1.05);
+  background: rgba(255, 51, 204, 0.2);
+}
+
+.stat-box h3 {
+  color: #00ffaa;
+  margin-bottom: 10px;
+}
+
+.stat-box span {
+  font-size: 1.8rem;
+  color: #ff33cc;
+}
+
+.filters {
+  text-align: center;
+  margin: 15px 0 25px;
+}
+
+select {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid #00ffaa;
+  color: #fff;
+  padding: 10px 25px;
+  border-radius: 25px;
+  outline: none;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: 0.3s;
+}
+
+select:hover {
+  background: rgba(0, 255, 204, 0.2);
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  opacity: 0.6;
+  font-size: 0.9rem;
+}
+</style>
+</head>
+<body>
+
+<header>🌾 Agri Data Analytics 2.0 – Smart Intelligence Hub</header>
+
+<div class="filters">
+  <label for="region">Select Region: </label>
+  <select id="region" onchange="updateAllCharts()">
+    <option value="global">Global Overview</option>
+    <option value="south">South India</option>
+    <option value="north">North India</option>
+    <option value="east">East India</option>
+    <option value="west">West India</option>
+  </select>
+</div>
+
+<div class="stats-panel">
+  <div class="stat-box">
+    <h3>🌱 Productivity Index</h3>
+    <span id="prodIndex">92%</span>
+  </div>
+  <div class="stat-box">
+    <h3>💧 Water Efficiency</h3>
+    <span id="waterEff">88%</span>
+  </div>
+  <div class="stat-box">
+    <h3>🌡️ Climate Impact</h3>
+    <span id="climateImpact">Moderate</span>
+  </div>
+  <div class="stat-box">
+    <h3>💰 Market Growth</h3>
+    <span id="marketGrowth">+12%</span>
+  </div>
+</div>
+
+<div class="dashboard">
+  <div class="card"><h2>Crop Yield Performance</h2><canvas id="cropChart"></canvas></div>
+  <div class="card"><h2>Soil Nutrient Levels</h2><canvas id="soilChart"></canvas></div>
+  <div class="card"><h2>Water Usage Trend</h2><canvas id="waterChart"></canvas></div>
+  <div class="card"><h2>Revenue Radar</h2><canvas id="revChart"></canvas></div>
+  <div class="card"><h2>Climate Pattern (Polar)</h2><canvas id="climateChart"></canvas></div>
+  <div class="card"><h2>AI Forecast Gauge</h2><canvas id="gaugeChart"></canvas></div>
+</div>
+
+<footer>© 2025 AgroSense | AI-Driven Farming Analytics System</footer>
+
+<script>
+let charts = {};
+
+function randomData(len, min=10, max=100){
+  return Array.from({length: len}, ()=>Math.floor(Math.random()*(max-min)+min));
+}
+
+function createCharts(){
+  const chartData = {
+    cropChart: {type:'bar', labels:['Rice','Corn','Wheat','Cotton','Sugarcane'], color:'#00ffaa'},
+    soilChart: {type:'doughnut', labels:['N','P','K','Organic'], color:'#ff33cc'},
+    waterChart: {type:'line', labels:['Jan','Feb','Mar','Apr','May','Jun'], color:'#00f7ff'},
+    revChart: {type:'radar', labels:['Rice','Corn','Cotton','Wheat','Pulses'], color:'#ffaa00'},
+    climateChart: {type:'polarArea', labels:['Sunny','Rainy','Dry','Windy'], color:'#33ff99'},
+    gaugeChart: {type:'doughnut', labels:['Performance'], color:'#00eaff'}
+  };
+
+  for (let [id, config] of Object.entries(chartData)){
+    const ctx = document.getElementById(id).getContext('2d');
+    charts[id] = new Chart(ctx, {
+      type: config.type,
+      data: {
+        labels: config.labels,
+        datasets: [{
+          data: randomData(config.labels.length, 30, 120),
+          backgroundColor: [
+            '#00ffaa','#ff33cc','#33ccff','#ffaa00','#33ff99','#00eaff'
+          ],
+          borderColor: config.color,
+          borderWidth: 1.5
+        }]
+      },
+      options: {
+        plugins: {legend: {display: false}},
+        cutout: id==='gaugeChart'?'80%':undefined,
+        scales: id==='revChart'||id==='climateChart'?{r:{grid:{color:'rgba(255,255,255,0.1)'}}}:{},
+      }
+    });
+  }
+}
+
+function updateAllCharts(){
+  Object.values(charts).forEach(chart=>{
+    chart.data.datasets[0].data = randomData(chart.data.labels.length,30,120);
+    chart.update();
+  });
+  // Update metrics
+  document.getElementById("prodIndex").textContent = Math.floor(Math.random()*20+80)+"%";
+  document.getElementById("waterEff").textContent = Math.floor(Math.random()*20+75)+"%";
+  document.getElementById("marketGrowth").textContent = "+"+Math.floor(Math.random()*15)+"%";
+  document.getElementById("climateImpact").textContent = ["Mild","Moderate","Severe"][Math.floor(Math.random()*3)];
+}
+
+// Live update simulation
+setInterval(updateAllCharts, 5000);
+
+createCharts();
+</script>
+
+</body>
+</html>

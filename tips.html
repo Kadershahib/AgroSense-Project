@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💡 Smart Farming Tips</title>
+<style>
+  body {
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background: linear-gradient(160deg,#e8f5e9,#ffffff);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    color:#222;
+  }
+
+  h1 {
+    margin:30px 0 15px;
+    font-size:2.5rem;
+    text-align:center;
+    background:linear-gradient(90deg,#ff9800,#ff5722,#f44336);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    text-shadow:0 0 12px rgba(255,87,34,0.4);
+  }
+
+  .search-filter {
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .search-filter input, .search-filter select {
+    padding:10px 15px;
+    border-radius:12px;
+    border:1px solid #ff9800;
+    outline:none;
+    font-size:1rem;
+    flex:1;
+    min-width:200px;
+  }
+  .search-filter button {
+    padding:10px 15px;
+    border-radius:12px;
+    border:none;
+    font-size:1rem;
+    cursor:pointer;
+    background:linear-gradient(90deg,#ff9800,#f44336);
+    color:#fff;
+    font-weight:bold;
+    transition:0.3s;
+  }
+  .search-filter button:hover {
+    box-shadow:0 0 12px #ff9800;
+  }
+
+  .tip-container {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;
+    width:90%;
+    max-width:1200px;
+  }
+
+  .tip-card {
+    background:linear-gradient(145deg,#fff,#ffe0b2);
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.15);
+    transition:transform 0.3s,box-shadow 0.3s;
+    position:relative;
+  }
+  .tip-card:hover {
+    transform:translateY(-10px);
+    box-shadow:0 12px 30px rgba(0,0,0,0.3);
+  }
+  .tip-header {
+    font-size:1.2rem;
+    font-weight:600;
+    color:#e65100;
+    margin-bottom:8px;
+  }
+  .tip-body {
+    font-size:0.95rem;
+    color:#333;
+    margin-bottom:15px;
+  }
+  .tip-actions {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .tip-actions button {
+    border:none;
+    background:none;
+    cursor:pointer;
+    font-size:1rem;
+    font-weight:bold;
+    color:#e65100;
+    transition:0.3s;
+  }
+  .tip-actions button:hover {
+    color:#f44336;
+  }
+
+  .saved {
+    color:green !important;
+  }
+
+  .random-tip {
+    margin:25px 0;
+    padding:12px 20px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(90deg,#ff9800,#f44336);
+    color:#fff;
+    font-size:1.1rem;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+  }
+  .random-tip:hover {
+    box-shadow:0 0 15px #f44336;
+  }
+
+  .nav-buttons {
+    display:flex;
+    justify-content:space-between;
+    width:90%;
+    max-width:1200px;
+    margin:30px 0;
+  }
+  .nav-btn {
+    padding:12px 20px;
+    border-radius:12px;
+    border:none;
+    font-size:1rem;
+    font-weight:bold;
+    cursor:pointer;
+    color:#fff;
+    background:linear-gradient(90deg,#ff9800,#f44336);
+    text-decoration:none;
+    transition:0.3s;
+  }
+  .nav-btn:hover {
+    box-shadow:0 0 15px #f44336;
+  }
+</style>
+</head>
+<body>
+
+<h1>💡 Smart Farming Tips</h1>
+
+<div class="search-filter">
+  <input type="text" id="searchInput" placeholder="Search tips...">
+  <select id="categoryFilter">
+    <option value="all">All Categories</option>
+    <option value="crop">Crop Care</option>
+    <option value="irrigation">Irrigation</option>
+    <option value="pest">Pest Control</option>
+    <option value="market">Market</option>
+  </select>
+  <button onclick="applyFilters()">🔍 Search</button>
+</div>
+
+<div class="tip-container" id="tipContainer">
+  <!-- Tips injected here -->
+</div>
+
+<button class="random-tip" onclick="showRandomTip()">✨ Show Random Tip</button>
+
+<!-- Nav Buttons -->
+<div class="nav-buttons">
+  <a class="nav-btn" href="comm.html">⬅ Back</a>
+  <a class="nav-btn" href="#">Next ➡</a>
+</div>
+
+<script>
+  const tips = [
+    {category:"crop", header:"🌱 Rotate Crops", body:"Rotate your crops yearly to improve soil fertility and reduce disease risks."},
+    {category:"irrigation", header:"💧 Morning Watering", body:"Water crops early morning to reduce evaporation and maximize absorption."},
+    {category:"pest", header:"🐞 Natural Pest Control", body:"Encourage ladybugs and spiders to naturally reduce harmful pests."},
+    {category:"market", header:"📈 Watch Prices", body:"Check local market prices weekly to sell produce at the right time."},
+    {category:"crop", header:"🌿 Mulching", body:"Use organic mulch to retain soil moisture and prevent weed growth."},
+    {category:"irrigation", header:"🚰 Rainwater Harvesting", body:"Store rainwater and use it for irrigation during dry periods."},
+    {category:"pest", header:"🌻 Trap Crops", body:"Plant trap crops like mustard near main crops to attract pests away."},
+    {category:"market", header:"💹 Sell in Bulk", body:"Bulk selling to cooperatives can fetch better average prices."},
+  ];
+
+  let savedTips = [];
+
+  function renderTips(filterText="", category="all") {
+    const container = document.getElementById("tipContainer");
+    container.innerHTML="";
+    tips.filter(tip=>{
+      const matchesText = tip.header.toLowerCase().includes(filterText) || tip.body.toLowerCase().includes(filterText);
+      const matchesCategory = category==="all" || tip.category===category;
+      return matchesText && matchesCategory;
+    }).forEach((tip,index)=>{
+      const card=document.createElement("div");
+      card.className="tip-card";
+      card.innerHTML=`
+        <div class="tip-header">${tip.header}</div>
+        <div class="tip-body">${tip.body}</div>
+        <div class="tip-actions">
+          <button onclick="likeTip(this)">👍 Like</button>
+          <button onclick="saveTip(${index}, this)" class="${savedTips.includes(index)?'saved':''}">🔖 Save</button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function applyFilters() {
+    const text=document.getElementById("searchInput").value.toLowerCase();
+    const category=document.getElementById("categoryFilter").value;
+    renderTips(text,category);
+  }
+
+  function likeTip(btn) {
+    btn.textContent="❤️ Liked";
+    btn.style.color="red";
+  }
+
+  function saveTip(index,btn) {
+    if(savedTips.includes(index)) {
+      savedTips=savedTips.filter(i=>i!==index);
+      btn.classList.remove("saved");
+      btn.textContent="🔖 Save";
+    } else {
+      savedTips.push(index);
+      btn.classList.add("saved");
+      btn.textContent="✅ Saved";
+    }
+  }
+
+  function showRandomTip() {
+    const randomIndex=Math.floor(Math.random()*tips.length);
+    alert("💡 Smart Tip:\n\n"+tips[randomIndex].header+"\n"+tips[randomIndex].body);
+  }
+
+  // Initial render
+  renderTips();
+</script>
+
+</body>
+</html>

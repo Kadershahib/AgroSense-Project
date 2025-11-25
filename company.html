@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company / Seller / Buyer - AgroSense</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #f0f4ff, #e8faff);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    h1 {
+      margin: 20px 0;
+      font-size: 3rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #004d40, #00796b, #26a69a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s infinite linear;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    .tool-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      padding: 30px;
+    }
+    .tool-card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+    }
+    .tool-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+    .tool-card h3 {
+      color: #00796b;
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+    }
+    .tool-card p {
+      font-size: 0.95rem;
+      color: #333;
+    }
+    .back-btn {
+      display: inline-block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      background: #00796b;
+      color: white;
+      font-size: 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.3s;
+    }
+    .back-btn:hover {
+      background: #004d40;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🏢 Company / Seller / Buyer</h1>
+
+  <div class="tool-container">
+    <a href="inventory.html" class="tool-card">
+      <h3>📦 Inventory Manager</h3>
+      <p>Track and manage your product stock in real-time.</p>
+    </a>
+    <a href="market.html" class="tool-card">
+      <h3>🛒 E-Marketplace</h3>
+      <p>List products for buyers directly on AgroSense platform.</p>
+    </a>
+    <a href="payment.html" class="tool-card">
+      <h3>💵 Payments & Billing</h3>
+      <p>Handle secure payments and generate invoices easily.</p>
+    </a>
+    <a href="sales.html" class="tool-card">
+      <h3>📈 Sales Analytics</h3>
+      <p>View charts, sales trends, and performance reports.</p>
+    </a>
+    <a href="export.html" class="tool-card">
+      <h3>🌍 Export Dashboard</h3>
+      <p>Manage and track international trade/export requests.</p>
+    </a>
+    <a href="logic.html" class="tool-card">
+      <h3>🚚 Logistics Tracking</h3>
+      <p>Track shipments and delivery status in real-time.</p>
+    </a>
+    <a href="buyer.html" class="tool-card">
+      <h3>🔎 Buyer-Seller Match</h3>
+      <p>AI-powered system to connect buyers with trusted sellers.</p>
+    </a>
+    <a href="pricee.html" class="tool-card">
+      <h3>📊 Price Trends</h3>
+      <p>Analyze past and present crop price trends for business.</p>
+    </a>
+    <a href="contract.html" class="tool-card">
+      <h3>🤝 Contract Farming</h3>
+      <p>Sign digital agreements directly with farmers.</p>
+    </a>
+    <a href="subsidy.html" class="tool-card">
+      <h3>🧾 Subsidy & Tax Support</h3>
+      <p>Access subsidy info, tax support, and business policies.</p>
+    </a>
+    <a href="promotions.html" class="tool-card">
+      <h3>📢 Promotions</h3>
+      <p>Create and run promotional ads for your products.</p>
+    </a>
+    <a href="community.html" class="tool-card">
+      <h3>👥 Business Community</h3>
+      <p>Network and collaborate with other sellers and buyers.</p>
+    </a>
+  </div>
+
+  <a class="back-btn" href="index.html">⬅ Back to Roles</a>
+<a class="back-btn" href="researcher.html">Next</a>
+</body>
+</html>

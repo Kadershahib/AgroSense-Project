@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Market Price Updates</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 1rem;
+      text-align: center;
+      font-size: 2rem;
+      color: #4CAF50;
+      font-weight: bold;
+      text-shadow: 0 0 10px #4CAF50;
+    }
+
+    .ticker {
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      box-sizing: border-box;
+      background: rgba(255,255,255,0.05);
+      color: #4CAF50;
+      font-weight: bold;
+      padding: 8px 0;
+      margin-bottom: 1rem;
+    }
+
+    .ticker span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 15s linear infinite;
+    }
+
+    @keyframes ticker {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .controls input, .controls select, .controls button {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      margin: 5px;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    table th, table td {
+      padding: 15px;
+      text-align: center;
+    }
+
+    table th {
+      background: rgba(0,0,0,0.6);
+      color: #4CAF50;
+    }
+
+    table tr:nth-child(even) {
+      background: rgba(255,255,255,0.05);
+    }
+
+    .highlight-high { color: #4CAF50; font-weight: bold; }
+    .highlight-low { color: #FF5252; font-weight: bold; }
+
+    .chart-container {
+      background: rgba(255,255,255,0.08);
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+
+    .ai-box {
+      background: rgba(0,255,0,0.1);
+      border: 1px solid #4CAF50;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      margin: 20px 0;
+      font-style: italic;
+      font-weight: bold;
+      text-shadow: 0 0 5px #4CAF50;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+    }
+
+    .nav-buttons a {
+      text-decoration: none;
+      background: #4CAF50;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 30px;
+      transition: 0.3s;
+      box-shadow: 0 0 15px #4CAF50;
+    }
+
+    .nav-buttons a:hover {
+      background: #66ff66;
+      box-shadow: 0 0 20px #00ff00;
+    }
+  </style>
+</head>
+<body>
+
+  <header>📈 Real-Time Market Price Updates</header>
+
+  <!-- Ticker -->
+  <div class="ticker">
+    <span>🌾 Rice ₹52/kg | 🌽 Maize ₹28/kg | 🥔 Potato ₹20/kg | 🌶️ Chilli ₹110/kg | 🌴 Coconut ₹35/pc</span>
+  </div>
+
+  <div class="container">
+    <div class="controls">
+      <input type="text" id="searchCrop" placeholder="Search crop...">
+      <select id="locationSelect">
+        <option value="">Select Location</option>
+        <option>Chennai</option>
+        <option>Coimbatore</option>
+        <option>Madurai</option>
+        <option>Trichy</option>
+      </select>
+      <button onclick="exportCSV()">⬇️ Export CSV</button>
+    </div>
+
+    <!-- Market Table -->
+    <table id="marketTable">
+      <thead>
+        <tr>
+          <th>Crop</th>
+          <th>Price (₹/kg)</th>
+          <th>Location</th>
+          <th>Last Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Rice</td><td class="highlight-high">₹52</td><td>Chennai</td><td>Today</td></tr>
+        <tr><td>Maize</td><td>₹28</td><td>Coimbatore</td><td>Today</td></tr>
+        <tr><td>Potato</td><td class="highlight-low">₹20</td><td>Madurai</td><td>Today</td></tr>
+        <tr><td>Chilli</td><td>₹110</td><td>Trichy</td><td>Today</td></tr>
+        <tr><td>Coconut</td><td>₹35</td><td>Chennai</td><td>Today</td></tr>
+      </tbody>
+    </table>
+
+    <!-- Chart -->
+    <div class="chart-container">
+      <canvas id="priceChart"></canvas>
+    </div>
+
+    <!-- AI Suggestion -->
+    <div class="ai-box">
+      🤖 AI Suggestion: Based on current trends, selling **Chilli** next week will give you 12% more profit!
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-buttons">
+      <a href="sell.html">⬅️ Back</a>
+      <a href="soil.html">Next ➡️</a>
+    </div>
+  </div>
+
+  <script>
+    // Chart.js Example
+    const ctx = document.getElementById('priceChart');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets: [{
+          label: 'Rice',
+          data: [48, 50, 49, 51, 52, 53, 52],
+          borderColor: '#4CAF50',
+          fill: false,
+          tension: 0.3
+        },{
+          label: 'Chilli',
+          data: [100, 102, 104, 108, 110, 112, 111],
+          borderColor: '#FF5252',
+          fill: false,
+          tension: 0.3
+        }]
+      }
+    });
+
+    // Export CSV
+    function exportCSV() {
+      let csv = 'Crop,Price,Location,Last Updated\n';
+      document.querySelectorAll("#marketTable tbody tr").forEach(row => {
+        let cols = row.querySelectorAll("td");
+        csv += Array.from(cols).map(td => td.innerText).join(",") + "\n";
+      });
+      let blob = new Blob([csv], { type: 'text/csv' });
+      let link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'market-prices.csv';
+      link.click();
+    }
+  </script>
+</body>
+</html>

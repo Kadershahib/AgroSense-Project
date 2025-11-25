@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌾 Advanced Pest & Disease Database</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #001510, #00bf8f);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem;
+      font-size: 2rem;
+      font-weight: bold;
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid rgba(255,255,255,0.2);
+      letter-spacing: 1px;
+      color: #00ffae;
+      text-shadow: 0 0 10px #00ffaa, 0 0 20px #00ffaa;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .controls input, .controls select {
+      padding: 0.8rem;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      width: 250px;
+      transition: 0.3s;
+    }
+
+    .controls input:focus, .controls select:focus {
+      box-shadow: 0 0 10px #00ffaa;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 2rem;
+      padding: 2rem;
+      flex: 1;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.08);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 15px rgba(0,255,170,0.2);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 0 25px rgba(0,255,170,0.4);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: #00ffaa;
+    }
+
+    .severity {
+      margin: 0.5rem 0;
+      font-size: 0.95rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      display: inline-block;
+      font-weight: bold;
+    }
+
+    .low { background: rgba(0,255,0,0.2); color: #0f0; }
+    .medium { background: rgba(255,255,0,0.2); color: #ff0; }
+    .high { background: rgba(255,0,0,0.2); color: #f44; }
+
+    .details {
+      margin-top: 1rem;
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    @keyframes fadeIn {
+      from {opacity:0; transform:translateY(10px);}
+      to {opacity:1; transform:translateY(0);}
+    }
+
+    footer {
+      background: rgba(0,0,0,0.4);
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.9rem;
+      color: #aaa;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+  </style>
+</head>
+<body>
+  <header>🌱 Advanced Pest & Disease Database</header>
+
+  <div class="controls">
+    <input type="text" id="search" placeholder="🔍 Search pests or diseases...">
+    <select id="filterCrop" onchange="filterData()">
+      <option value="">🌾 Filter by Crop</option>
+      <option value="Rice">Rice</option>
+      <option value="Potato">Potato</option>
+      <option value="Tomato">Tomato</option>
+      <option value="Wheat">Wheat</option>
+      <option value="Maize">Maize</option>
+    </select>
+    <select id="filterType" onchange="filterData()">
+      <option value="">🦠 Filter by Type</option>
+      <option value="Pest">Pest</option>
+      <option value="Disease">Disease</option>
+    </select>
+  </div>
+
+  <div class="grid" id="database"></div>
+
+  <footer>© 2025 AgriSmart AI | Real-time Agricultural Intelligence</footer>
+
+  <script>
+    const data = [
+      {
+        name: "Brown Planthopper",
+        crop: "Rice",
+        type: "Pest",
+        severity: "High",
+        description: "Sucks plant sap causing hopper burn in rice fields.",
+        control: "Use resistant varieties, balanced nitrogen, maintain water, and apply recommended insecticides."
+      },
+      {
+        name: "Late Blight",
+        crop: "Potato",
+        type: "Disease",
+        severity: "High",
+        description: "Fungal disease causing dark lesions on leaves and stems.",
+        control: "Spray with Mancozeb, avoid late planting, and use resistant potato varieties."
+      },
+      {
+        name: "Fruit Borer",
+        crop: "Tomato",
+        type: "Pest",
+        severity: "Medium",
+        description: "Larvae bore into tomato fruits causing internal damage.",
+        control: "Use pheromone traps, release Trichogramma, apply neem sprays."
+      },
+      {
+        name: "Rust Disease",
+        crop: "Wheat",
+        type: "Disease",
+        severity: "Medium",
+        description: "Orange pustules on leaves reduce photosynthesis drastically.",
+        control: "Apply fungicides and grow resistant wheat cultivars."
+      },
+      {
+        name: "Stem Borer",
+        crop: "Maize",
+        type: "Pest",
+        severity: "High",
+        description: "Larvae bore into maize stems leading to poor grain filling.",
+        control: "Install pheromone traps and apply biological agents."
+      }
+    ];
+
+    const database = document.getElementById("database");
+
+    function displayData(items) {
+      database.innerHTML = "";
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${item.name} (${item.type})</h3>
+          <div class="severity ${item.severity.toLowerCase()}">Severity: ${item.severity}</div>
+          <div class="details">
+            <p><strong>Crop Affected:</strong> ${item.crop}</p>
+            <p><strong>Description:</strong> ${item.description}</p>
+            <p><strong>Control Measures:</strong> ${item.control}</p>
+          </div>
+        `;
+        card.onclick = () => {
+          const details = card.querySelector(".details");
+          details.style.display = details.style.display === "block" ? "none" : "block";
+        };
+        database.appendChild(card);
+      });
+    }
+
+    function filterData() {
+      const query = document.getElementById("search").value.toLowerCase();
+      const crop = document.getElementById("filterCrop").value;
+      const type = document.getElementById("filterType").value;
+
+      const results = data.filter(item =>
+        (item.name.toLowerCase().includes(query) ||
+        item.crop.toLowerCase().includes(query) ||
+        item.type.toLowerCase().includes(query)) &&
+        (crop ? item.crop === crop : true) &&
+        (type ? item.type === type : true)
+      );
+
+      displayData(results);
+    }
+
+    document.getElementById("search").addEventListener("input", filterData);
+
+    // Initial load
+    displayData(data);
+  </script>
+</body>
+</html>

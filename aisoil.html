@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced AI Soil Fertility Analyzer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --primary-dark: #1b5e20;
+            --secondary: #ff9800;
+            --accent: #ff5722;
+            --dark: #263238;
+            --light: #f5f5f5;
+            --gray: #90a4ae;
+            --danger: #f44336;
+            --warning: #ffc107;
+            --success: #4caf50;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-label {
+            font-weight: 500;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-label i {
+            color: var(--primary);
+        }
+
+        .input-field {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .range-value {
+            min-width: 50px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .range-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 5px;
+            background: #e0e0e0;
+            outline: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .range-slider::-webkit-slider-thumb:hover {
+            background: var(--primary-dark);
+            transform: scale(1.2);
+        }
+
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #f57c00;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+
+        .result-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .soil-health-score {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            position: relative;
+            background: conic-gradient(var(--success) 0% 70%, var(--warning) 70% 85%, var(--danger) 85% 100%);
+        }
+
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .score-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .score-label {
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-top: 10px;
+        }
+
+        .nutrient-chart {
+            height: 300px;
+            margin-bottom: 30px;
+        }
+
+        .recommendations {
+            margin-top: 20px;
+        }
+
+        .recommendation-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .recommendation-item:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .rec-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .rec-content h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: var(--primary-dark);
+        }
+
+        .rec-content p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .status-indicators {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .status-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+
+        .status-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .status-good {
+            color: var(--success);
+        }
+
+        .status-fair {
+            color: var(--warning);
+        }
+
+        .status-poor {
+            color: var(--danger);
+        }
+
+        .status-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .soil-image {
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1416879595882-3373a0480b5b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .history-section {
+            margin-top: 40px;
+        }
+
+        .history-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .history-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+
+        .history-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .history-date {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .history-score {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .history-details {
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .status-indicators {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-seedling"></i>
+                <h1>AI Soil Fertility Analyzer</h1>
+            </div>
+            <p class="tagline">Advanced soil analysis with AI-powered recommendations for optimal crop growth</p>
+        </header>
+
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Soil Analysis Input</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                </div>
+                <div class="input-section">
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-map-marker-alt"></i> Location</label>
+                        <input type="text" class="input-field" id="location" placeholder="Enter your farm location">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-leaf"></i> Crop Type</label>
+                        <select class="input-field" id="crop-type">
+                            <option value="">Select crop type</option>
+                            <option value="wheat">Wheat</option>
+                            <option value="corn">Corn</option>
+                            <option value="rice">Rice</option>
+                            <option value="soybean">Soybean</option>
+                            <option value="vegetables">Vegetables</option>
+                            <option value="fruits">Fruits</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-tint"></i> Soil Moisture (%)</label>
+                        <div class="range-container">
+                            <input type="range" min="0" max="100" value="45" class="range-slider" id="moisture">
+                            <span class="range-value" id="moisture-value">45%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-atom"></i> Nitrogen Level (ppm)</label>
+                        <div class="range-container">
+                            <input type="range" min="0" max="200" value="85" class="range-slider" id="nitrogen">
+                            <span class="range-value" id="nitrogen-value">85 ppm</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-atom"></i> Phosphorus Level (ppm)</label>
+                        <div class="range-container">
+                            <input type="range" min="0" max="150" value="40" class="range-slider" id="phosphorus">
+                            <span class="range-value" id="phosphorus-value">40 ppm</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-atom"></i> Potassium Level (ppm)</label>
+                        <div class="range-container">
+                            <input type="range" min="0" max="300" value="120" class="range-slider" id="potassium">
+                            <span class="range-value" id="potassium-value">120 ppm</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-ruler-combined"></i> Soil pH Level</label>
+                        <div class="range-container">
+                            <input type="range" min="3" max="10" value="6.5" step="0.1" class="range-slider" id="ph-level">
+                            <span class="range-value" id="ph-value">6.5</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-cloud"></i> Organic Matter (%)</label>
+                        <div class="range-container">
+                            <input type="range" min="0" max="10" value="3.5" step="0.1" class="range-slider" id="organic-matter">
+                            <span class="range-value" id="organic-value">3.5%</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="analyze-btn">
+                        <i class="fas fa-chart-line"></i> Analyze Soil Fertility
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Analysis Results</h2>
+                    <div class="card-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                </div>
+                <div class="result-section" id="result-section">
+                    <div class="soil-health-score">
+                        <div class="score-circle">
+                            <div class="score-text" id="score-text">78%</div>
+                        </div>
+                        <div class="score-label">Soil Health Score</div>
+                    </div>
+                    
+                    <div class="nutrient-chart">
+                        <canvas id="nutrientChart"></canvas>
+                    </div>
+                    
+                    <div class="status-indicators">
+                        <div class="status-item">
+                            <i class="fas fa-tint status-good"></i>
+                            <div class="status-value status-good" id="moisture-status">Good</div>
+                            <div class="status-label">Moisture</div>
+                        </div>
+                        <div class="status-item">
+                            <i class="fas fa-atom status-fair"></i>
+                            <div class="status-value status-fair" id="nitrogen-status">Fair</div>
+                            <div class="status-label">Nitrogen</div>
+                        </div>
+                        <div class="status-item">
+                            <i class="fas fa-atom status-poor"></i>
+                            <div class="status-value status-poor" id="phosphorus-status">Poor</div>
+                            <div class="status-label">Phosphorus</div>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendations">
+                        <h3>AI Recommendations</h3>
+                        <div class="recommendation-item">
+                            <div class="rec-icon">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <div class="rec-content">
+                                <h4>Increase Phosphorus</h4>
+                                <p>Apply bone meal or rock phosphate to increase phosphorus levels for better root development.</p>
+                            </div>
+                        </div>
+                        <div class="recommendation-item">
+                            <div class="rec-icon">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <div class="rec-content">
+                                <h4>Adjust Irrigation</h4>
+                                <p>Maintain soil moisture at 50-60% for optimal growth of your selected crop.</p>
+                            </div>
+                        </div>
+                        <div class="recommendation-item">
+                            <div class="rec-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <div class="rec-content">
+                                <h4>Add Organic Compost</h4>
+                                <p>Incorporate 2-3 inches of compost to improve soil structure and nutrient retention.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="soil-image" id="soil-image-placeholder">
+                    <p>Soil analysis results will appear here</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="history-section">
+            <h3 class="history-title">Previous Soil Analysis</h3>
+            <div class="history-grid">
+                <div class="history-card">
+                    <div class="history-date">June 15, 2023</div>
+                    <div class="history-score">82%</div>
+                    <div class="history-details">Wheat Field - North Section</div>
+                </div>
+                <div class="history-card">
+                    <div class="history-date">May 28, 2023</div>
+                    <div class="history-score">76%</div>
+                    <div class="history-details">Corn Field - East Section</div>
+                </div>
+                <div class="history-card">
+                    <div class="history-date">April 10, 2023</div>
+                    <div class="history-score">69%</div>
+                    <div class="history-details">Vegetable Garden</div>
+                </div>
+                <div class="history-card">
+                    <div class="history-date">March 22, 2023</div>
+                    <div class="history-score">71%</div>
+                    <div class="history-details">Rice Paddy - South Section</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>AI Soil Fertility Analyzer &copy; 2023 | Advanced Agricultural Technology</p>
+        </footer>
+    </div>
+
+    <script>
+        // Update range slider values
+        document.querySelectorAll('.range-slider').forEach(slider => {
+            const valueElement = document.getElementById(`${slider.id}-value`);
+            
+            slider.addEventListener('input', function() {
+                if (this.id === 'ph-level' || this.id === 'organic-matter') {
+                    valueElement.textContent = this.value + (this.id === 'organic-matter' ? '%' : '');
+                } else {
+                    valueElement.textContent = this.value + (this.id === 'moisture' ? '%' : ' ppm');
+                }
+            });
+        });
+
+        // Analyze button functionality
+        document.getElementById('analyze-btn').addEventListener('click', function() {
+            const location = document.getElementById('location').value;
+            const cropType = document.getElementById('crop-type').value;
+            
+            if (!location || !cropType) {
+                alert('Please enter location and select crop type for analysis.');
+                return;
+            }
+            
+            // Show loading state
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            this.disabled = true;
+            
+            // Simulate AI analysis delay
+            setTimeout(() => {
+                // Show results
+                document.getElementById('result-section').style.display = 'block';
+                document.getElementById('soil-image-placeholder').style.display = 'none';
+                
+                // Generate random but realistic soil health score
+                const moisture = parseInt(document.getElementById('moisture').value);
+                const nitrogen = parseInt(document.getElementById('nitrogen').value);
+                const phosphorus = parseInt(document.getElementById('phosphorus').value);
+                const potassium = parseInt(document.getElementById('potassium').value);
+                const phLevel = parseFloat(document.getElementById('ph-level').value);
+                const organicMatter = parseFloat(document.getElementById('organic-matter').value);
+                
+                // Calculate score based on inputs (simplified algorithm)
+                let score = 50;
+                
+                // Moisture contribution (optimal 50-70%)
+                if (moisture >= 50 && moisture <= 70) score += 15;
+                else if (moisture >= 40 && moisture <= 80) score += 10;
+                else if (moisture >= 30 && moisture <= 90) score += 5;
+                
+                // Nitrogen contribution (optimal 50-100 ppm)
+                if (nitrogen >= 50 && nitrogen <= 100) score += 10;
+                else if (nitrogen >= 30 && nitrogen <= 120) score += 5;
+                
+                // Phosphorus contribution (optimal 30-50 ppm)
+                if (phosphorus >= 30 && phosphorus <= 50) score += 10;
+                else if (phosphorus >= 20 && phosphorus <= 60) score += 5;
+                
+                // Potassium contribution (optimal 100-200 ppm)
+                if (potassium >= 100 && potassium <= 200) score += 10;
+                else if (potassium >= 80 && potassium <= 220) score += 5;
+                
+                // pH contribution (optimal 6.0-7.0)
+                if (phLevel >= 6.0 && phLevel <= 7.0) score += 10;
+                else if (phLevel >= 5.5 && phLevel <= 7.5) score += 5;
+                
+                // Organic matter contribution (optimal 3-5%)
+                if (organicMatter >= 3 && organicMatter <= 5) score += 5;
+                else if (organicMatter >= 2 && organicMatter <= 6) score += 3;
+                
+                // Ensure score is between 0-100
+                score = Math.min(Math.max(score, 0), 100);
+                
+                // Update score display
+                document.getElementById('score-text').textContent = `${Math.round(score)}%`;
+                
+                // Update status indicators
+                document.getElementById('moisture-status').textContent = 
+                    moisture >= 50 && moisture <= 70 ? 'Good' : moisture >= 40 && moisture <= 80 ? 'Fair' : 'Poor';
+                document.getElementById('moisture-status').className = 
+                    `status-value ${moisture >= 50 && moisture <= 70 ? 'status-good' : moisture >= 40 && moisture <= 80 ? 'status-fair' : 'status-poor'}`;
+                
+                document.getElementById('nitrogen-status').textContent = 
+                    nitrogen >= 50 && nitrogen <= 100 ? 'Good' : nitrogen >= 30 && nitrogen <= 120 ? 'Fair' : 'Poor';
+                document.getElementById('nitrogen-status').className = 
+                    `status-value ${nitrogen >= 50 && nitrogen <= 100 ? 'status-good' : nitrogen >= 30 && nitrogen <= 120 ? 'status-fair' : 'status-poor'}`;
+                
+                document.getElementById('phosphorus-status').textContent = 
+                    phosphorus >= 30 && phosphorus <= 50 ? 'Good' : phosphorus >= 20 && phosphorus <= 60 ? 'Fair' : 'Poor';
+                document.getElementById('phosphorus-status').className = 
+                    `status-value ${phosphorus >= 30 && phosphorus <= 50 ? 'status-good' : phosphorus >= 20 && phosphorus <= 60 ? 'status-fair' : 'status-poor'}`;
+                
+                // Update nutrient chart
+                updateNutrientChart(nitrogen, phosphorus, potassium);
+                
+                // Reset button
+                this.innerHTML = '<i class="fas fa-chart-line"></i> Analyze Soil Fertility';
+                this.disabled = false;
+            }, 2000);
+        });
+
+        // Initialize nutrient chart
+        let nutrientChart = null;
+
+        function updateNutrientChart(nitrogen, phosphorus, potassium) {
+            const ctx = document.getElementById('nutrientChart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (nutrientChart) {
+                nutrientChart.destroy();
+            }
+            
+            // Create new chart
+            nutrientChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Nitrogen', 'Phosphorus', 'Potassium'],
+                    datasets: [{
+                        label: 'Current Levels (ppm)',
+                        data: [nitrogen, phosphorus, potassium],
+                        backgroundColor: [
+                            'rgba(76, 175, 80, 0.7)',
+                            'rgba(255, 152, 0, 0.7)',
+                            'rgba(33, 150, 243, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(76, 175, 80, 1)',
+                            'rgba(255, 152, 0, 1)',
+                            'rgba(33, 150, 243, 1)'
+                        ],
+                        borderWidth: 1
+                    }, {
+                        label: 'Optimal Range (ppm)',
+                        data: [75, 40, 150],
+                        backgroundColor: [
+                            'rgba(76, 175, 80, 0.3)',
+                            'rgba(255, 152, 0, 0.3)',
+                            'rgba(33, 150, 243, 0.3)'
+                        ],
+                        borderColor: [
+                            'rgba(76, 175, 80, 1)',
+                            'rgba(255, 152, 0, 1)',
+                            'rgba(33, 150, 243, 1)'
+                        ],
+                        borderWidth: 1,
+                        type: 'line',
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Parts Per Million (ppm)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Soil Nutrient Analysis'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize with some default values for demo
+        window.onload = function() {
+            // Set up initial range values
+            document.querySelectorAll('.range-slider').forEach(slider => {
+                const valueElement = document.getElementById(`${slider.id}-value`);
+                if (slider.id === 'ph-level' || slider.id === 'organic-matter') {
+                    valueElement.textContent = slider.value + (slider.id === 'organic-matter' ? '%' : '');
+                } else {
+                    valueElement.textContent = slider.value + (slider.id === 'moisture' ? '%' : ' ppm');
+                }
+            });
+        };
+    </script>
+</body>
+</html>

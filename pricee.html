@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌾 Advanced Agri Price Trends</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+      color: white;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      background: linear-gradient(90deg, #a8e063, #56ab2f, #f4d03f);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #a8e063; }
+      to { text-shadow: 0 0 30px #f4d03f; }
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 15px;
+      flex-wrap: wrap;
+    }
+
+    .controls select, .controls button {
+      padding: 10px 15px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      background: #14532d;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .controls select:hover, .controls button:hover {
+      transform: scale(1.1);
+      background: #166534;
+    }
+
+    .chart-container {
+      width: 90%;
+      max-width: 1000px;
+      margin: 40px auto;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 450px !important;
+    }
+
+    .price-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin: 40px auto;
+      width: 90%;
+      max-width: 1200px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.08);
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      transition: transform 0.4s, background 0.4s;
+    }
+
+    .card:hover {
+      transform: translateY(-10px) scale(1.05);
+      background: rgba(255,255,255,0.15);
+    }
+
+    .card h2 {
+      margin: 10px 0;
+      font-size: 1.5rem;
+      color: #fcd34d;
+    }
+
+    .forecast {
+      text-align: center;
+      margin: 30px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      background: linear-gradient(90deg, #00f2fe, #4facfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 20px;
+    }
+
+    .nav-buttons button {
+      padding: 12px 20px;
+      border-radius: 15px;
+      border: none;
+      font-size: 1rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: #000;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .nav-buttons button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 15px rgba(0,242,254,0.7);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌾 Real-Time Agri Price Trends</h1>
+    <p>Helping Farmers Track Market Prices & Plan Better</p>
+  </header>
+
+  <div class="controls">
+    <select id="cropSelect">
+      <option value="rice">Rice</option>
+      <option value="wheat">Wheat</option>
+      <option value="maize">Maize</option>
+      <option value="cotton">Cotton</option>
+      <option value="sugarcane">Sugarcane</option>
+      <option value="vegetables">Vegetables</option>
+    </select>
+    <button id="refreshBtn">🔄 Refresh Data</button>
+  </div>
+
+  <div class="chart-container">
+    <canvas id="priceChart"></canvas>
+  </div>
+
+  <div class="nav-buttons">
+    <button id="backBtn">⬅️ Back</button>
+    <button id="nextBtn">➡️ Next</button>
+  </div>
+
+  <div class="price-cards" id="priceCards"></div>
+
+  <div class="forecast" id="forecastMsg">
+    🔮 Forecast: Expect stable growth in agri prices...
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const ctx = document.getElementById("priceChart").getContext("2d");
+
+    let priceChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [{
+          label: "Price",
+          data: [],
+          borderColor: "#fcd34d",
+          backgroundColor: "rgba(252, 211, 77, 0.2)",
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: "#fff",
+          pointRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: "white" } }
+        },
+        scales: {
+          x: { ticks: { color: "white" } },
+          y: { ticks: { color: "white" } }
+        }
+      }
+    });
+
+    const crops = ["rice", "wheat", "maize", "cotton", "sugarcane", "vegetables"];
+    let currentIndex = 0;
+
+    const cropBasePrices = {
+      rice: 2500,
+      wheat: 2200,
+      maize: 1800,
+      cotton: 6000,
+      sugarcane: 3200,
+      vegetables: 1500
+    };
+
+    function generateData(crop) {
+      let values = [];
+      let labels = [];
+      let base = cropBasePrices[crop] + (Math.random() * 500 - 250);
+      for (let i = 0; i < 15; i++) {
+        base += (Math.random() - 0.5) * 200;
+        values.push(base.toFixed(0));
+        labels.push("Day " + (i + 1));
+      }
+      return { labels, values };
+    }
+
+    function updateChart(crop) {
+      let { labels, values } = generateData(crop);
+      priceChart.data.labels = labels;
+      priceChart.data.datasets[0].data = values;
+      priceChart.data.datasets[0].label = crop.toUpperCase() + " Price (₹/Quintal)";
+      priceChart.update();
+
+      updateCards(crop, values);
+      updateForecast(crop, values);
+      document.getElementById("cropSelect").value = crop;
+    }
+
+    function updateCards(crop, values) {
+      let cards = document.getElementById("priceCards");
+      cards.innerHTML = "";
+      let current = values[values.length - 1];
+      let highest = Math.max(...values);
+      let lowest = Math.min(...values);
+
+      const details = [
+        { title: "Current Price", value: "₹" + current },
+        { title: "Highest Price", value: "₹" + highest },
+        { title: "Lowest Price", value: "₹" + lowest },
+        { title: "Volatility", value: "₹" + (highest - lowest).toFixed(0) }
+      ];
+
+      details.forEach(d => {
+        let div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `<h2>${d.value}</h2><p>${d.title}</p>`;
+        cards.appendChild(div);
+      });
+    }
+
+    function updateForecast(crop, values) {
+      let forecast = document.getElementById("forecastMsg");
+      let trend = values[values.length - 1] - values[0];
+      if (trend > 0) {
+        forecast.innerText = `🔮 Forecast: ${crop.toUpperCase()} prices are Rising 📈 Farmers can expect better returns.`;
+      } else {
+        forecast.innerText = `🔮 Forecast: ${crop.toUpperCase()} prices are Falling 📉 Farmers should store or wait for better market rates.`;
+      }
+    }
+
+    // Event listeners
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      updateChart(crops[currentIndex]);
+    });
+    document.getElementById("cropSelect").addEventListener("change", (e) => {
+      currentIndex = crops.indexOf(e.target.value);
+      updateChart(crops[currentIndex]);
+    });
+    document.getElementById("backBtn").addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + crops.length) % crops.length;
+      updateChart(crops[currentIndex]);
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % crops.length;
+      updateChart(crops[currentIndex]);
+    });
+
+    // Initial load
+    updateChart(crops[currentIndex]);
+  </script>
+</body>
+</html>

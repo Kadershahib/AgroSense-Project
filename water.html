@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Usage Optimizer</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: radial-gradient(circle at top, #00111a, #000);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      width: 400px;
+      background: rgba(0, 255, 255, 0.08);
+      border: 2px solid cyan;
+      border-radius: 20px;
+      box-shadow: 0 0 30px cyan;
+      padding: 25px;
+      text-align: center;
+      backdrop-filter: blur(20px);
+      transition: 0.5s;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      color: cyan;
+      text-shadow: 0 0 15px cyan;
+    }
+
+    .slider-group {
+      margin: 20px 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      height: 8px;
+      background: linear-gradient(90deg, cyan, #00ff9d);
+      border-radius: 5px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      border: 2px solid cyan;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      box-shadow: 0 0 10px #00fff7;
+    }
+
+    button {
+      background: linear-gradient(90deg, cyan, #00ff9d);
+      color: #000;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 25px;
+      font-size: 1em;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.4s;
+    }
+
+    button:hover {
+      box-shadow: 0 0 20px #00fff7;
+      transform: scale(1.05);
+    }
+
+    .result {
+      margin-top: 20px;
+      font-size: 1.2em;
+      color: #00ffe7;
+      text-shadow: 0 0 10px #00ffe7;
+      animation: fadeIn 1s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glow-circle {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,255,255,0.4), transparent);
+      animation: float 6s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-20px) translateX(10px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glow-circle" style="top: 10%; left: 20%;"></div>
+  <div class="glow-circle" style="bottom: 10%; right: 15%; animation-delay: 2s;"></div>
+
+  <div class="container">
+    <h1>💧 Water Usage Optimizer</h1>
+
+    <div class="slider-group">
+      <label>Daily Water Usage (Litres)</label>
+      <input type="range" id="usage" min="10" max="500" value="100" oninput="updateDisplay()">
+      <span id="usageVal">100L</span>
+    </div>
+
+    <div class="slider-group">
+      <label>Household Members</label>
+      <input type="range" id="members" min="1" max="10" value="3" oninput="updateDisplay()">
+      <span id="membersVal">3</span>
+    </div>
+
+    <button onclick="optimizeUsage()">Optimize</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    function updateDisplay() {
+      document.getElementById('usageVal').innerText = document.getElementById('usage').value + 'L';
+      document.getElementById('membersVal').innerText = document.getElementById('members').value;
+    }
+
+    function optimizeUsage() {
+      const usage = parseInt(document.getElementById('usage').value);
+      const members = parseInt(document.getElementById('members').value);
+      const optimized = Math.max(usage - (usage * 0.15 * members / 10), 30).toFixed(1);
+      
+      let message = `
+        💧 AI Suggestion:<br>
+        Reduce daily usage to <strong>${optimized}L</strong> per person<br>
+        🌿 Efficiency Level: <strong>${(100 - (optimized / usage) * 100).toFixed(1)}%</strong><br>
+        🌍 Impact: Significant water savings achieved!
+      `;
+
+      document.getElementById('result').innerHTML = message;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🤝 Buyer–Seller Match</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin:0;
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(135deg,#1f1c2c,#928dab);
+      color:#fff;
+    }
+    .container {
+      max-width:1300px;margin:40px auto;padding:30px;
+      background:rgba(255,255,255,0.08);
+      backdrop-filter:blur(18px);
+      border-radius:25px;
+      box-shadow:0 0 40px rgba(255,255,255,0.2);
+    }
+    h2 {
+      text-align:center;
+      font-size:2.5rem;
+      background:linear-gradient(90deg,#ffcc70,#ff8177,#cf556c);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      margin-bottom:20px;
+    }
+    .flex {display:flex;flex-wrap:wrap;gap:25px;justify-content:space-between;}
+    .panel {
+      flex:1;min-width:300px;padding:20px;
+      background:rgba(255,255,255,0.1);border-radius:18px;
+      box-shadow:0 0 20px rgba(0,0,0,0.3);
+      transition:0.3s;
+    }
+    .panel:hover {transform:translateY(-5px);box-shadow:0 0 30px rgba(255,200,200,0.5);}
+    h3 {margin-top:0;color:#ffeaa7;}
+    label {display:block;margin-top:10px;}
+    select,input {
+      width:100%;padding:10px;margin-top:5px;
+      border:none;border-radius:12px;
+      background:rgba(255,255,255,0.2);color:#fff;
+    }
+    button {
+      margin-top:15px;padding:12px 20px;border:none;border-radius:15px;
+      background:linear-gradient(90deg,#ff758c,#ff7eb3);color:#fff;
+      font-weight:bold;cursor:pointer;transition:0.3s;
+    }
+    button:hover {transform:scale(1.05);box-shadow:0 0 15px #ff99aa;}
+    table {width:100%;border-collapse:collapse;margin-top:20px;}
+    th,td {padding:12px;border-bottom:1px solid rgba(255,255,255,0.2);}
+    th {color:#ffcc70;}
+    .match {margin-top:20px;}
+    .status {
+      margin-top:20px;padding:15px;border-radius:15px;
+      background:rgba(0,0,0,0.4);font-weight:bold;text-align:center;
+    }
+    .progress {
+      margin-top:10px;display:flex;justify-content:space-between;
+      position:relative;
+    }
+    .progress::before {
+      content:"";position:absolute;top:50%;left:0;width:100%;height:4px;
+      background:rgba(255,255,255,0.2);z-index:1;
+    }
+    .step {
+      background:#444;color:#fff;border-radius:50%;
+      width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+      z-index:2;transition:0.4s;
+    }
+    .active {background:#ff758c;box-shadow:0 0 20px #ff99aa;}
+    canvas {margin-top:30px;background:#fff;border-radius:15px;padding:10px;}
+    .nav-buttons {margin-top:30px;text-align:center;}
+    .nav-buttons a {
+      margin:0 10px;padding:12px 20px;border-radius:12px;
+      text-decoration:none;font-weight:bold;
+      background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;
+      transition:0.3s;
+    }
+    .nav-buttons a:hover {box-shadow:0 0 15px #00c6ff;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🤝 Buyer–Seller Match</h2>
+    <div class="flex">
+      <!-- Buyer Input -->
+      <div class="panel">
+        <h3>🛒 Buyer Request</h3>
+        <label>Product</label>
+        <select id="buyerProduct">
+          <option>Wheat</option>
+          <option>Rice</option>
+          <option>Maize</option>
+          <option>Fertilizer</option>
+        </select>
+        <label>Quantity (kg)</label>
+        <input type="number" id="buyerQty" value="100">
+        <button onclick="findMatches()">Find Best Sellers</button>
+      </div>
+
+      <!-- Seller List -->
+      <div class="panel">
+        <h3>🏪 Sellers Available</h3>
+        <table id="sellerTable">
+          <thead><tr><th>Seller</th><th>Product</th><th>Qty</th><th>Price/kg</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Matches -->
+    <div class="panel match">
+      <h3>✨ Best Matches</h3>
+      <table id="matchTable">
+        <thead><tr><th>Seller</th><th>Price</th><th>Available Qty</th><th>Match Score</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Status -->
+    <div class="status" id="statusBox">🔍 Waiting for buyer request...</div>
+    <div class="progress" id="progressSteps">
+      <div class="step">1</div>
+      <div class="step">2</div>
+      <div class="step">3</div>
+      <div class="step">4</div>
+    </div>
+
+    <!-- Charts -->
+    <canvas id="demandChart" height="180"></canvas>
+    <canvas id="supplyChart" height="180"></canvas>
+
+    <!-- Nav -->
+    <div class="nav-buttons">
+      <a href="logictics">⬅ Back</a>
+      <a href="#">Next ➡</a>
+    </div>
+  </div>
+
+<script>
+const sellers=[
+ {name:"GreenFarm",product:"Wheat",qty:500,price:30},
+ {name:"AgroWorld",product:"Rice",qty:400,price:25},
+ {name:"FreshField",product:"Maize",qty:600,price:28},
+ {name:"BioGrow",product:"Fertilizer",qty:200,price:80},
+ {name:"HarvestHub",product:"Wheat",qty:350,price:27},
+ {name:"FarmDirect",product:"Rice",qty:700,price:24},
+];
+function renderSellers(){
+  const tbody=document.querySelector("#sellerTable tbody");
+  tbody.innerHTML="";
+  sellers.forEach(s=>{
+    tbody.innerHTML+=`<tr><td>${s.name}</td><td>${s.product}</td><td>${s.qty}</td><td>₹${s.price}</td></tr>`;
+  });
+}
+renderSellers();
+
+function findMatches(){
+  const product=document.getElementById("buyerProduct").value;
+  const qty=parseInt(document.getElementById("buyerQty").value);
+  const matches=sellers.filter(s=>s.product===product && s.qty>=qty);
+  matches.sort((a,b)=>a.price-b.price);
+  const tbody=document.querySelector("#matchTable tbody");
+  tbody.innerHTML="";
+  matches.forEach(m=>{
+    const score=Math.round((100-(m.price/50*100))+Math.min(100,(m.qty/qty*50)));
+    tbody.innerHTML+=`<tr>
+      <td>${m.name}</td>
+      <td>₹${m.price}</td>
+      <td>${m.qty}</td>
+      <td>${score}%</td>
+      <td><button onclick="placeOrder('${m.name}','${product}',${qty},${m.price})">Order</button></td>
+    </tr>`;
+  });
+  if(matches.length===0){
+    tbody.innerHTML=`<tr><td colspan="5">❌ No sellers match this request</td></tr>`;
+  }
+  drawCharts(product,qty);
+}
+function placeOrder(seller,product,qty,price){
+  document.getElementById("statusBox").innerText=`✅ Order placed with ${seller} for ${qty}kg ${product} @ ₹${price}/kg`;
+  simulateStatus();
+}
+function simulateStatus(){
+  const steps=document.querySelectorAll(".step");
+  steps.forEach(s=>s.classList.remove("active"));
+  let i=0;
+  const labels=["Order Confirmed","Packed","Shipped","Delivered"];
+  const status=document.getElementById("statusBox");
+  const interval=setInterval(()=>{
+    if(i<steps.length){
+      steps[i].classList.add("active");
+      status.innerText=`📦 ${labels[i]}...`;
+      i++;
+    }else{clearInterval(interval);}
+  },2000);
+}
+
+function drawCharts(product,qty){
+  const demandCtx=document.getElementById("demandChart").getContext("2d");
+  const supplyCtx=document.getElementById("supplyChart").getContext("2d");
+  new Chart(demandCtx,{
+    type:"bar",
+    data:{
+      labels:["Requested"],
+      datasets:[{label:"Demand (kg)",data:[qty],backgroundColor:"#ff758c"}]
+    },
+    options:{scales:{y:{ticks:{color:"#000"}}},plugins:{legend:{labels:{color:"#000"}}}}
+  });
+  const filtered=sellers.filter(s=>s.product===product);
+  new Chart(supplyCtx,{
+    type:"pie",
+    data:{
+      labels:filtered.map(f=>f.name),
+      datasets:[{data:filtered.map(f=>f.qty),backgroundColor:["#ff758c","#ffcc70","#a29bfe","#55efc4","#ffeaa7"]}]
+    },
+    options:{plugins:{legend:{labels:{color:"#000"}}}}
+  });
+}
+</script>
+</body>
+</html>

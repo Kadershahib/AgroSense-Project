@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Irrigation Techniques Advanced</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+  body{
+    margin:0;
+    font-family:'Roboto',sans-serif;
+    background: radial-gradient(circle, #0a1a2b, #1b2a3c, #2c3b4d);
+    color:#fff;
+    overflow-x:hidden;
+  }
+
+  h1{
+    text-align:center;
+    font-size:3rem;
+    margin:30px 0;
+    background: linear-gradient(90deg,#00fff5,#33ccff,#ff33aa);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:glow 2s infinite alternate;
+  }
+
+  @keyframes glow{
+    from{text-shadow:0 0 20px #00fff5;}
+    to{text-shadow:0 0 50px #ff33aa;}
+  }
+
+  .tabs{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    margin-bottom:40px;
+    flex-wrap:wrap;
+  }
+
+  .tab{
+    padding:15px 30px;
+    border-radius:40px;
+    cursor:pointer;
+    background:rgba(255,255,255,0.05);
+    font-weight:bold;
+    transition:0.3s;
+    box-shadow:0 0 10px #00fff5;
+  }
+
+  .tab.active{
+    background:linear-gradient(90deg,#00fff5,#ff33aa,#ffcc00);
+    color:#00111a;
+    box-shadow:0 0 30px #ff33aa;
+  }
+
+  .tab:hover{
+    transform:scale(1.1);
+    box-shadow:0 0 25px #33ccff;
+  }
+
+  .cards-container{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:30px;
+    padding:0 20px 50px;
+  }
+
+  .card{
+    perspective:1200px;
+    width:320px;
+  }
+
+  .card-inner{
+    background:rgba(255,255,255,0.05);
+    border-radius:25px;
+    padding:25px;
+    box-shadow:0 0 30px rgba(0,255,255,0.4);
+    transition: transform 0.5s, box-shadow 0.5s;
+    position:relative;
+    overflow:hidden;
+    transform-style:preserve-3d;
+  }
+
+  .card-inner:hover{
+    transform: rotateY(15deg) rotateX(10deg) translateZ(10px);
+    box-shadow:0 0 50px rgba(0,255,255,0.7);
+  }
+
+  .card-title{
+    font-size:1.5rem;
+    font-weight:bold;
+    margin-bottom:10px;
+    background: linear-gradient(90deg,#00fff5,#ff33aa);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .card-desc{
+    font-size:0.95rem;
+    line-height:1.4rem;
+    margin-bottom:20px;
+  }
+
+  .slider-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.85rem;
+    margin-bottom:5px;
+  }
+
+  input[type=range]{
+    width:100%;
+    -webkit-appearance:none;
+    height:10px;
+    border-radius:10px;
+    background:linear-gradient(90deg,#00fff5,#ff33aa);
+    outline:none;
+    cursor:pointer;
+    box-shadow:0 0 10px #00fff5;
+    transition:0.3s;
+  }
+
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    background:#ff33aa;
+    cursor:pointer;
+    box-shadow:0 0 15px #ff33aa;
+    transition:0.3s;
+  }
+
+  .water-bar{
+    height:10px;
+    border-radius:5px;
+    background:linear-gradient(90deg,#33ccff,#00fff5);
+    position:relative;
+    overflow:hidden;
+    margin-top:10px;
+  }
+
+  .flow{
+    width:20%;
+    height:100%;
+    background:#fff;
+    position:absolute;
+    left:-20%;
+    animation:flowAnim 2s linear infinite;
+  }
+
+  @keyframes flowAnim{
+    0%{left:-20%;}
+    100%{left:100%;}
+  }
+
+  canvas{
+    margin-top:20px;
+    border-radius:15px;
+    background:rgba(255,255,255,0.05);
+    box-shadow:0 0 30px rgba(255,255,255,0.2);
+  }
+
+</style>
+</head>
+<body>
+
+<h1>💧 Advanced Irrigation Techniques</h1>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTech('drip')">Drip</div>
+  <div class="tab" onclick="showTech('sprinkler')">Sprinkler</div>
+  <div class="tab" onclick="showTech('surface')">Surface</div>
+  <div class="tab" onclick="showTech('subsurface')">Subsurface</div>
+</div>
+
+<div class="cards-container" id="cardsContainer"></div>
+
+<script>
+const techniques={
+  drip:[
+    {title:"Low Flow Drip",desc:"Direct water delivery with high efficiency",eff:95},
+    {title:"Pressure Compensated",desc:"Consistent flow regardless of pressure",eff:92},
+    {title:"Multi-Outlet",desc:"Multiple drippers for better coverage",eff:90}
+  ],
+  sprinkler:[
+    {title:"Rotary Sprinkler",desc:"Rotates to cover large fields",eff:80},
+    {title:"Impact Sprinkler",desc:"Uniform coverage across crops",eff:78},
+    {title:"Oscillating Sprinkler",desc:"Best for gardens and nurseries",eff:75}
+  ],
+  surface:[
+    {title:"Furrow",desc:"Water flows along crop rows",eff:65},
+    {title:"Basin",desc:"Level field irrigation",eff:70},
+    {title:"Border Strip",desc:"For rectangular fields",eff:68}
+  ],
+  subsurface:[
+    {title:"Subsurface Drip",desc:"Water delivered underground to roots",eff:92},
+    {title:"Capillary Tubes",desc:"Controlled watering for high-value crops",eff:88},
+    {title:"Porous Pipe",desc:"Even underground water distribution",eff:90}
+  ]
+};
+
+const cardsContainer=document.getElementById('cardsContainer');
+
+function showTech(type){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+
+  cardsContainer.innerHTML='';
+  techniques[type].forEach(item=>{
+    const card=document.createElement('div');
+    card.className='card';
+    card.innerHTML=`
+      <div class="card-inner">
+        <div class="card-title">${item.title}</div>
+        <div class="card-desc">${item.desc}</div>
+        <div class="slider-label">
+          <span>Efficiency:</span>
+          <span>${item.eff}%</span>
+        </div>
+        <input type="range" min="0" max="100" value="${item.eff}">
+        <div class="water-bar"><div class="flow"></div></div>
+        <canvas id="chart-${item.title.replace(/\s/g,'')}" width="280" height="150"></canvas>
+      </div>
+    `;
+    cardsContainer.appendChild(card);
+
+    // Create Chart
+    const ctx=document.getElementById(`chart-${item.title.replace(/\s/g,'')}`).getContext('2d');
+    new Chart(ctx,{
+      type:'bar',
+      data:{
+        labels:['Efficiency','Water Usage','Cost'],
+        datasets:[{
+          label:'Metrics',
+          data:[item.eff,100-item.eff,Math.floor(Math.random()*50+50)],
+          backgroundColor:['#00fff5','#33ccff','#ff33aa']
+        }]
+      },
+      options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}
+    });
+  });
+}
+
+showTech('drip');
+</script>
+</body>
+</html>

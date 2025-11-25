@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Generator - Agriculture Cinematic Edition</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Playfair+Display:wght@400;700&display=swap');
+
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(to bottom, #6b8c42, #8dbd65, #a5d46a);
+        }
+
+        /* PARALLAX LAYERS */
+        .sky {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(to bottom, #87CEEB, #B0E2FF, #CAF1FF);
+            z-index: -5;
+        }
+
+        .clouds {
+            position: absolute;
+            top: 15%;
+            width: 100%;
+            height: 30%;
+            background: url('https://i.imgur.com/5tM7a6A.png');
+            background-size: cover;
+            opacity: 0.8;
+            animation: moveClouds 40s linear infinite;
+            z-index: -4;
+        }
+
+        @keyframes moveClouds {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100px); }
+        }
+
+        .hills {
+            position: absolute;
+            top: 30%;
+            width: 100%;
+            height: 40%;
+            background: url('https://i.imgur.com/3Q7J9fK.png');
+            background-size: cover;
+            opacity: 0.8;
+            animation: moveHills 30s linear infinite alternate;
+            z-index: -3;
+        }
+
+        @keyframes moveHills {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-20px); }
+        }
+
+        .farm {
+            position: absolute;
+            bottom: 25%;
+            width: 100%;
+            height: 35%;
+            background: url('https://i.imgur.com/8eZ8Wpe.png');
+            background-size: cover;
+            opacity: 0.9;
+            animation: moveFarm 20s ease-in-out infinite alternate;
+            z-index: -2;
+        }
+
+        @keyframes moveFarm {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(15px); }
+        }
+
+        /* WHEAT FIELD ANIMATION */
+        .wheat {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 250px;
+            background: url('https://i.imgur.com/zTyLIYc.png');
+            background-size: cover;
+            animation: waveWheat 3s ease-in-out infinite alternate;
+            z-index: -1;
+        }
+
+        @keyframes waveWheat {
+            0% { transform: skewX(0deg); filter: brightness(1); }
+            100% { transform: skewX(-3deg); filter: brightness(1.2); }
+        }
+
+        /* SUN ANIMATION */
+        .sun {
+            position: absolute;
+            top: 10%;
+            right: 10%;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #FFD700, #FFA500);
+            border-radius: 50%;
+            box-shadow: 0 0 40px #FFA500, 0 0 80px #FF8C00;
+            animation: sunPulse 4s ease-in-out infinite alternate;
+            z-index: -4;
+        }
+
+        @keyframes sunPulse {
+            0% { transform: scale(1); box-shadow: 0 0 40px #FFA500, 0 0 80px #FF8C00; }
+            100% { transform: scale(1.1); box-shadow: 0 0 60px #FFA500, 0 0 100px #FF8C00; }
+        }
+
+        /* REALISTIC FLYING BIRDS */
+        .bird {
+            position: absolute;
+            width: 50px;
+            height: 30px;
+            background: url('https://i.imgur.com/8eZ8Wpe.png');
+            background-size: cover;
+            animation: flyBird 12s linear infinite;
+        }
+
+        @keyframes flyBird {
+            0% { transform: translateX(-10vw) translateY(0); }
+            50% { transform: translateX(50vw) translateY(-40px); }
+            100% { transform: translateX(120vw) translateY(0); }
+        }
+
+        /* MAIN GLASS CONTAINER */
+        .container {
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            animation: floatCard 3s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        @keyframes floatCard {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-15px); }
+        }
+
+        h2 {
+            color: #2d5016;
+            font-size: 30px;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px #c6ff9e;
+            font-family: 'Playfair Display', serif;
+        }
+
+        input {
+            width: 85%;
+            padding: 14px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: 2px solid #6b8c42;
+            background: #f5ffeb;
+            box-shadow: 0 0 12px #c6ff9e;
+            color: #3a5a1c;
+            text-align: center;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 14px 25px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(45deg, #6b8c42, #8dbd65);
+            color: #fff;
+            box-shadow: 0 0 18px #a5d46a;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.12);
+            box-shadow: 0 0 28px #c6ff9e;
+        }
+
+        img {
+            margin-top: 22px;
+            max-width: 85%;
+            border-radius: 15px;
+            box-shadow: 0 0 20px #6b8c42;
+            display: none;
+        }
+
+        .back-btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #6b8c42;
+            border: none;
+            color: white;
+            margin-top: 15px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #6b8c42;
+        }
+
+        .back-btn:hover {
+            background: #5a7737;
+        }
+
+        /* FARM ANIMALS */
+        .cow {
+            position: absolute;
+            bottom: 30%;
+            left: 5%;
+            width: 80px;
+            height: 50px;
+            background: url('https://i.imgur.com/8eZ8Wpe.png');
+            background-size: cover;
+            animation: grazeCow 15s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes grazeCow {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(20px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* TRACTOR ANIMATION */
+        .tractor {
+            position: absolute;
+            bottom: 28%;
+            right: -100px;
+            width: 120px;
+            height: 70px;
+            background: url('https://i.imgur.com/8eZ8Wpe.png');
+            background-size: cover;
+            animation: driveTractor 25s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes driveTractor {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-100vw - 100px)); }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sky"></div>
+    <div class="clouds"></div>
+    <div class="hills"></div>
+    <div class="farm"></div>
+    <div class="wheat"></div>
+    <div class="sun"></div>
+
+    <!-- Birds -->
+    <div class="bird" style="top: 15%; animation-delay: 0s;"></div>
+    <div class="bird" style="top: 22%; animation-delay: 3s;"></div>
+    
+    <!-- Farm Animals -->
+    <div class="cow"></div>
+    <div class="tractor"></div>
+
+    <div class="container">
+        <h2>🌾 AI Agriculture Image Generator 🌾</h2>
+
+        <input type="text" id="prompt" placeholder="Enter farm related text...">
+        <center><button onclick="generateImage()">Generate Image</button></center>
+
+        <img id="resultImage">
+        
+    </div>
+
+    <script>
+        async function generateImage() {
+            const prompt = document.getElementById("prompt").value;
+
+            if (!prompt) {
+                alert("Please enter text.");
+                return;
+            }
+
+            const apiKey = "418cb936836cdb09294a1aa7cd5d4efe39d7d6a67032a441ad20d5f424500eaa1f19896e8f039479ade76365669a02b6";
+
+            const formData = new FormData();
+            formData.append("prompt", prompt);
+
+            try {
+                const response = await fetch("https://clipdrop-api.co/text-to-image/v1", {
+                    method: "POST",
+                    headers: { "x-api-key": apiKey },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const imageUrl = URL.createObjectURL(blob);
+
+                    const resultImage = document.getElementById("resultImage");
+                    resultImage.src = imageUrl;
+                    resultImage.style.display = "block";
+                }
+            } catch (error) {
+                console.log(error);
+                alert("Error generating image.");
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+<style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: lightgreen;
+            text-align: center;
+            padding: 50px;
+        }
+        
+</style>
+<html>
+<body>
+    <div class="container">
+        <h2>Welcome to AWT Practice</h2>
+        <p>Enter your name:</p>
+        <input type="text" id="nameInput" placeholder="Type your name here">
+        <br>
+        <button onclick="showMessage()">Submit</button>
+        <p id="output"></p>
+    </div>
+
+    <script>
+        function showMessage() {
+            let name = document.getElementById("nameInput").value;
+            if(name.trim() !== "") {
+                document.getElementById("output").innerText = "Hello, " + name + "! Welcome to Advanced Web Technology.";
+            } else {
+                document.getElementById("output").innerText = "Please enter your name.";
+            }
+        }
+    </script>
+</body>
+</html>
